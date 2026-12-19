@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+.supabase/
+supabase/.temp/
+.DS_Store
+.env.*
+!.env.example
+*.pem
+*.key
+APIKey*.csv
+/0
+release/

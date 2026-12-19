@@ -1,0 +1,4 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(payment/start|payment-success|thank-you|payment-failed)/?$ index.html [L]
+</IfModule>
