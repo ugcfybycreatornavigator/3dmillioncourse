@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { ArrowRight, Box, Layers, LifeBuoy } from "lucide-react";
 import "./payment-return.css";
 import { db } from "./lib";
 
@@ -45,16 +46,62 @@ export function PaymentStart() {
   </section></main>;
 }
 
+function Celebration() {
+  return <div aria-hidden="true" className="thanks-art">
+    <svg viewBox="0 0 300 142" width="300" height="142" fill="none">
+      <ellipse cx="150" cy="131" rx="54" ry="5" fill="#f3ecdc"/>
+      <g transform="rotate(-8 150 74)" stroke="#2a2318" strokeWidth="2.6" strokeLinejoin="round">
+        <path d="M98 57 144 19Q150 14 156 19L202 57V111Q202 118 195 118H105Q98 118 98 111Z" fill="#f3a923"/>
+        <rect x="110" y="28" width="80" height="78" rx="7" fill="#fffdf7"/>
+        <path d="M125 43H158M125 51H173" strokeLinecap="round" stroke="#c9c4b9" strokeWidth="3"/>
+        <path d="M98 57 150 91 202 57V111Q202 118 195 118H105Q98 118 98 111Z" fill="#ffda64"/>
+        <path d="M100 115 144 83Q150 79 156 83L200 115Q198 118 194 118H106Q102 118 100 115Z" fill="#ffc539"/>
+      </g>
+      <path fill="#ffbf24" d="M217 14Q217 29 232 29Q217 29 217 44Q217 29 202 29Q217 29 217 14M75 78Q75 89 86 89Q75 89 75 100Q75 89 64 89Q75 89 75 78"/>
+      <g strokeLinecap="round" strokeWidth="4">
+        <path d="M76 30q-14 0-10 10t-13 8M233 90q12-8 15 2t14 0" stroke="#8461dc"/>
+        <path d="m91 11 4 9m129 92 7 6" stroke="#ff7858"/>
+        <path d="m45 73 6-1m197-15 8-5" stroke="#289e91"/>
+      </g>
+    </svg>
+    {Array.from({length: 48}, (_, i) => {
+      const side = i % 2 ? 1 : -1;
+      return <i key={i} style={{
+        "--dx": side * (48 + (i * 83) % 320) + "px",
+        "--dy": -(76 + (i * 37) % 184) + "px",
+        "--spin": side * (210 + i * 19) + "deg",
+        animationDelay: (i % 7) * 35 + "ms",
+      }}/>;
+    })}
+  </div>;
+}
+
 export function Confirmation({ failed = false }) {
+  if (!failed) return <main className="thanks-page">
+    <Link className="thanks-brand" to="/" aria-label="3dmillionaire home">
+      <Layers size={23} strokeWidth={2.5}/>3dmillionaire
+    </Link>
+    <section aria-labelledby="thanks-title">
+      <Celebration/>
+      <h1 id="thanks-title">Thank you!</h1>
+      <p>Once we verify your payment, we’ll send your course access link to the email you used at checkout.</p>
+      <div className="thanks-course">
+        <Box size={24} aria-hidden="true"/>
+        <div><small>Your course</small><strong>3D Printing Millionaire</strong></div>
+      </div>
+      <Link className="thanks-login" to="/login?next=/app/learning">
+        Sign in to my courses <ArrowRight size={19} aria-hidden="true"/>
+      </Link>
+      <p className="thanks-tip">Can’t find the email? Check Spam or Promotions.</p>
+    </section>
+    <footer><Link to="/contact"><LifeBuoy size={16}/>Contact support</Link><span/><Link to="/">Back home</Link></footer>
+  </main>;
   return <main className="payment-return"><section>
     <strong>3dmillionaire</strong>
-    <h1>{failed ? "Payment incomplete" : "Thank you!"}</h1>
-    <p>{failed
-      ? "If you weren’t charged, you can try again without filling out the form. If money left your account, contact support before paying again."
-      : "Once your payment is verified, we’ll email your course access details. Use the email you entered at checkout to sign in."}</p>
+    <h1>Payment incomplete</h1>
+    <p>If you weren’t charged, you can try again without filling out the form. If money left your account, contact support before paying again.</p>
     <div>
-      {failed ? <Link to="/payment/start" replace>Retry payment</Link>
-        : <Link to="/login?next=/app/learning">Student login</Link>}
+      <Link to="/payment/start" replace>Retry payment</Link>
       <Link to="/">Return home</Link>
     </div>
     <Link to="/contact">Contact support</Link>
