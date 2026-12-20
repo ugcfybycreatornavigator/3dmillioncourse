@@ -234,11 +234,6 @@ export function CourseLandingPage() {
                     </span>
                   </div>
                 </div>
-
-                <Link className="sw5-rate-signup" href="/login">
-                  <span>Sign Up Now</span>
-                  <span aria-hidden="true" className="sw5-arrow">↗</span>
-                </Link>
               </div>
             </div>
 
