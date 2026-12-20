@@ -1,6 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { money } from '../../lib';
-import { pay } from '../../Hosted';
 
 export interface EnrollCourse {
   id: string;
@@ -45,9 +43,7 @@ export function EnrollmentFormModal({ isOpen, course, onClose }: EnrollmentFormM
   const mountedRef = useRef(false);
   const [iframeReady, setIframeReady] = useState(false);
   const [shouldWarm, setShouldWarm] = useState(false);
-  const [actionError, setActionError] = useState('');
   const formId = (import.meta.env.VITE_DEFTFORM_ID?.trim() || DEFAULT_DEFTFORM_ID).replace(/[^a-zA-Z0-9-]/g, '');
-  const shareUrl = getDirectFormUrl(formId, false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -141,7 +137,6 @@ export function EnrollmentFormModal({ isOpen, course, onClose }: EnrollmentFormM
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (isOpen) {
-      setActionError('');
       if (!dialog.open) dialog.showModal();
     } else if (dialog.open) dialog.close();
   }, [isOpen]);
@@ -157,7 +152,6 @@ export function EnrollmentFormModal({ isOpen, course, onClose }: EnrollmentFormM
         </div>
         <button type="button" className="sw5-modal-close" aria-label="Close enrollment form" onClick={onClose}>×</button>
       </div>
-      {course && <div className="sw5-enroll-summary"><span>Course access</span><strong>{money(course.price)}</strong></div>}
       <div className={'sw5-deftform-frame' + (iframeReady ? ' is-ready' : '')}>
         {!iframeReady && <div className="sw5-deftform-skeleton" aria-hidden="true">
           <span className="lbl"/><span className="fld"/><span className="lbl"/><span className="fld"/>
@@ -165,13 +159,6 @@ export function EnrollmentFormModal({ isOpen, course, onClose }: EnrollmentFormM
         </div>}
         <div className="sw5-deftform-host" ref={hostRef}/>
       </div>
-      {actionError && <p role="alert" className="sw5-enroll-error">{actionError}</p>}
-      <p className="sw5-enroll-note">
-        <a className="sw5-enroll-inline-link" href={shareUrl} target="_blank" rel="noopener noreferrer">Open form in a new tab ↗</a>
-        {course && <> · <button type="button" className="sw5-enroll-inline-link" onClick={() => {
-          try { pay(course); } catch (e) { setActionError(e instanceof Error ? e.message : 'Payment unavailable'); }
-        }}>Already submitted? Open Razorpay ↗</button></>}
-      </p>
     </dialog>
   );
 }

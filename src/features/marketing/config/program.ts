@@ -3,9 +3,11 @@ import { DEVICE_PRODUCTS_IMAGE } from './assets';
 const httpsUrl = (value: string | undefined) => { try { const url = new URL(value || ''); return url.protocol === 'https:' ? url.href : ''; } catch { return ''; } };
 export const INTRO_VIDEO_URL = httpsUrl(import.meta.env.VITE_INTRO_VIDEO_URL);
 
+export const ENROLLMENT_CTA = 'Start Your 3D Printing Business';
+
 export const course = {
   brand: BRAND_CONFIG.name,
-  hero: { headline: 'Build Your Own 3D Printing Business From Home.', description: "A practical, step-by-step Program to help you start your own product manufacturing business using 3D printing, even if you're a complete beginner.", cta: 'Start Your 3D Printing Business' },
+  hero: { headline: 'Build Your Own 3D Printing Business From Home.', description: "A practical, step-by-step Program to help you start your own product manufacturing business using 3D printing, even if you're a complete beginner.", cta: ENROLLMENT_CTA },
   transformation: {
     heading: 'From a complete beginner to starting your own 3D printing business.',
     headingPrefix: 'From a complete beginner to',
@@ -28,11 +30,11 @@ export const course = {
       'A proven playbook to find your first 100 customers',
       'A step-by-step 30-day roadmap to work towards ₹1 lakh/month in sales',
     ],
-    cta: 'Start Your 3D Printing Business',
+    cta: ENROLLMENT_CTA,
     disclaimer: 'The course provides practical knowledge, tools and an actionable business roadmap. Revenue and business results depend on individual execution, investment, market demand and other factors. No income is guaranteed.'
   },
   opportunities: {
-    heading: 'See What You Can Build With 3D Printing', description: 'Unlock four different business opportunities with just one 3D printer. Pick your favourite or explore them all.', cta: 'Explore Your Business Opportunity',
+    heading: 'See What You Can Build With 3D Printing', description: 'Unlock four different business opportunities with just one 3D printer. Pick your favourite or explore them all.', cta: ENROLLMENT_CTA,
     items: [
       ['01', 'Your Own D2C Brand', 'D2C & Consumer Products', 'Create your own consumer brand across a variety of product categories.', DEVICE_PRODUCTS_IMAGE],
       ['02', 'Personalized & B2B Corporate Gifting', 'Gifting & Corporate', "Custom products for individuals and big companies, made and delivered with 3D printing.", '/images/audience-entrepreneurs.webp'],
@@ -52,13 +54,14 @@ export const course = {
   },
   practical: { heading: 'Practical, Business-First Learning.', description: 'No technical jargon or theory. Just live demos, pricing formulas, and actionable steps.' },
   founderStory: {
-    heading: 'My Journey: From 1 Printer To A ₹2 Crore Brand.',
-    description: 'I bought my first 3D printer just for fun. Within a year, we built a ₹2 crore yearly revenue brand, with zero outside funding. Every rupee came from the business itself.',
-    points: ['Started with 1 machine, just out of curiosity.', 'Grew to 50 machines in one year.', 'Moved from an 80 sq ft cabin to a 2,500 sq ft building.', 'Built profitable D2C and B2B businesses.'],
-    cta: 'Watch my bootstrap journey',
-    image: '/images/founder-factory.jpg',
-    imageAlt: 'Founder 3D printing factory and print farm operations',
-    videoUrl: httpsUrl(import.meta.env.VITE_FACTORY_VIDEO_URL),
+    heading: 'My Journey From One 3D Printer to a',
+    description: 'I bought my first 3D printer for fun. A year later, our brand was bringing in ₹2 crore in annual revenue. We funded every step by reinvesting what we earned.',
+    points: [
+      'My first workshop was an 80 sq ft cabin.',
+      'In one year, we grew from one printer to 50.',
+      'We moved into a 2,500 sq ft building.',
+      'We turned a profit selling to both consumers and businesses.',
+    ],
   },
   whyNow: {
     heading: 'Why Now Is the Best Time to Start',
@@ -83,7 +86,7 @@ export const course = {
       ['WhatsApp Support', 'Get help quickly from our team, right on WhatsApp.'],
     ],
   },
-  experience: { heading: 'Inside The 3D Printing Millionaire Experience', description: 'Preview the live machine demonstrations, product builds, and practical business training.', cta: 'Start Building Your 3D Printing Business' },
+  experience: { heading: 'Inside The 3D Printing Millionaire Experience', description: 'Preview the live machine demonstrations, product builds, and practical business training.', cta: ENROLLMENT_CTA },
   audience: {
     heading: 'A Business Opportunity For People Who Want To Build Something Of Their Own.', description: "Whether you're looking for a second source of income, starting your first business or expanding an existing one, 3D printing opens up an entirely new world of possibilities.", subheading: 'Who Is This Course For?',
     items: [
@@ -135,14 +138,14 @@ export const course = {
       'Business resources and calculators.',
       '5 FREE bonuses.',
     ],
-    cta: 'START YOUR 3D PRINTING BUSINESS',
+    cta: ENROLLMENT_CTA,
   },
-  beginner: { heading: "You Don't Need To Be An Engineer. You Need The Willingness To Build.", description: 'No prior 3D printing, design, or business experience needed. We guide you step by step.', cta: 'Start Your 3D Printing Journey' },
+  beginner: { heading: "You Don't Need To Be An Engineer. You Need The Willingness To Build.", description: 'No prior 3D printing, design, or business experience needed. We guide you step by step.', cta: ENROLLMENT_CTA },
   home: {
     heading: "You Don't Need To Quit Your Job To Start Your Own Business.", description: 'Start manufacturing and selling products right from home—no factory or big investment required.',
-    points: ['No factory or commercial space needed', 'No large team required to start', 'No engineering or design degree needed', 'No massive upfront inventory'], support: 'Start small, manufacture on demand, and grow one order at a time.', emphasis: 'All you need is one machine, the right model, and a clear roadmap.', cta: 'Start Your 3D Printing Business'
+    points: ['No factory or commercial space needed', 'No large team required to start', 'No engineering or design degree needed', 'No massive upfront inventory'], support: 'Start small, manufacture on demand, and grow one order at a time.', emphasis: 'All you need is one machine, the right model, and a clear roadmap.', cta: ENROLLMENT_CTA
   },
-  final: { heading: 'Waiting For The Perfect Time To Start?', description: 'Start with one machine, learn the core skills, and launch one product at a time.', emphasis: 'Start with one machine. Learn the right skills. Build one product at a time.', points: ['Find the right business model', 'Manufacture and price your products', 'Follow a 30-day launch roadmap'], close: 'Your business journey can start right at home.', cta: 'Start Your 3D Printing Business' },
+  final: { heading: 'Waiting For The Perfect Time To Start?', description: 'Start with one machine, learn the core skills, and launch one product at a time.', emphasis: 'Start with one machine. Learn the right skills. Build one product at a time.', points: ['Find the right business model', 'Manufacture and price your products', 'Follow a 30-day launch roadmap'], close: 'Your business journey can start right at home.', cta: ENROLLMENT_CTA },
   faqs: [
     ['When will I have access to the full course?', 'Three modules are available now. You’ll have access to the full course by 25 December 2026.'],
     ['Who is this course for?', 'Students, working professionals, homemakers, shop owners and aspiring entrepreneurs who want to start a 3D printing business.'], ['Do I need prior 3D printing experience?', 'Not at all. We start from the basics and guide you step by step.'], ['What will I learn?', "You'll learn business models, machine selection, product creation, pricing, customer acquisition and how to launch your business."], ['Do I need to own a 3D printer?', "No. You'll learn which machine to buy and how to choose the right one for your business."], ['How long is the course?', "The live Program includes six sessions of up to one hour each, plus separate doubt-solving sessions."], ['Is the course theoretical or practical?', "It's practical. You'll see live machine demonstrations, product creation, pricing examples and real business applications."], ['How much investment is required to start?', 'It depends on your chosen business model. Some setups can start with a machine costing around ₹20,000–₹30,000.'], ['Will I learn how to get customers?', "Yes. You'll get a practical first-100-customers playbook covering Instagram, WhatsApp, local businesses and B2B sales."], ['Will this course guarantee ₹1 lakh per month?', 'No income is guaranteed. We provide the knowledge, tools and a 30-day roadmap to help you work towards that business target.']

@@ -1,11 +1,13 @@
 'use client';
 
+import { useMetaPage } from '../../metaPixel';
+import { Volume2, VolumeX } from 'lucide-react';
 import { DEVICE_PRODUCTS_IMAGE } from './config/assets';
 
 import { MarketingImage as Image, MarketingLink as Link } from './adapters';
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 
-import { course, INTRO_VIDEO_URL } from './config/program';
+import { course, ENROLLMENT_CTA, INTRO_VIDEO_URL } from './config/program';
 import { FACEBOOK_DISCLAIMER } from './config/brand';
 import { useNavigate } from 'react-router-dom';
 import { list } from '../../lib';
@@ -16,8 +18,39 @@ import { PublicCommunitySection } from './PublicCommunitySection';
 
 import './workshop.css';
 
+const introSource = INTRO_VIDEO_URL || '/videos/hero-intro-v4.mp4';
+
+function HeroVideo() {
+  const video = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(true);
+
+  const toggleSound = () => {
+    const player = video.current;
+    if (!player) return;
+    player.muted = !player.muted;
+    setMuted(player.muted);
+    // A tap also starts playback when device settings prevent autoplay.
+    if (player.paused) void player.play().catch(() => {
+      player.muted = true;
+      setMuted(true);
+    });
+  };
+
+  return (
+    <>
+      <video ref={video} src={introSource} autoPlay muted={muted} loop playsInline
+        disablePictureInPicture disableRemotePlayback preload="auto"
+        aria-label="3D Printing Millionaire course introduction" />
+      <button type="button" className="sw5-intro-sound" onClick={toggleSound}
+        aria-label={muted ? 'Unmute video' : 'Mute video'}>
+        {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
+      </button>
+    </>
+  );
+}
+
 const Cta = () => (
-  <button className="sw5-btn" type="button" data-enroll>Start Your 3D Printing Business<span aria-hidden="true" className="sw5-arrow">↗</span></button>
+  <button className="sw5-btn" type="button" data-enroll>{ENROLLMENT_CTA}<span aria-hidden="true" className="sw5-arrow">↗</span></button>
 );
 
 const paths = [
@@ -47,6 +80,7 @@ function BonusArt({ index }: { index: number }) {
 }
 
 export function CourseLandingPage() {
+  useMetaPage('landing');
   const headlineWords = course.hero.headline.split(' ');
   const navigate = useNavigate();
   const [enrollmentOpen, setEnrollmentOpen] = useState(false);
@@ -108,9 +142,6 @@ export function CourseLandingPage() {
       openEnrollment();
     }
   };
-  const [videoModalOpen, setVideoModalOpen] = useState(false);
-  const modalRef = useRef<HTMLDialogElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = rootRef.current;
@@ -121,12 +152,6 @@ export function CourseLandingPage() {
     root.querySelectorAll('main > section:not(.sw5-hero) > .sw5-w').forEach(el => observer.observe(el));
     return () => observer.disconnect();
   }, []);
-
-  useEffect(() => {
-    const dialog = modalRef.current;
-    if (videoModalOpen && dialog && !dialog.open) dialog.showModal();
-    if (!videoModalOpen && dialog?.open) dialog.close();
-  }, [videoModalOpen]);
 
   return (
     <div className="sw5" ref={rootRef} onClickCapture={onEnrolClick}>
@@ -158,7 +183,7 @@ export function CourseLandingPage() {
             <p className="sw5-h1s">{course.hero.description}</p>
 
             <div className="sw5-vid sw5-intro" aria-label="Course introduction">
-              {INTRO_VIDEO_URL ? <video controls playsInline preload="metadata" poster="/images/hero-course.webp" src={INTRO_VIDEO_URL} /> : <><Image src="/images/hero-course.webp" alt="3D printing and product design workstation" fill sizes="(max-width: 860px) 100vw, 780px" priority /><div className="sw5-intro-label"><span>THE COMPLETE Program</span><b>Learn. Create. Build.</b></div></>}
+              <HeroVideo />
             </div>
 
             <div className="sw5-hero-action">
@@ -300,10 +325,7 @@ export function CourseLandingPage() {
             </div>
 
             <div className="sw5-cta">
-              <button className="sw5-btn" type="button" data-enroll>
-                {course.transformation.cta}
-                <span aria-hidden="true" className="sw5-arrow">↗</span>
-              </button>
+              <Cta />
             </div>
             <p className="sw5-fine">{course.transformation.disclaimer}</p>
           </div>
@@ -343,30 +365,20 @@ export function CourseLandingPage() {
 
         {/* Section 11: Founder Story Split (Cream, Image Right) */}
         <section className="sw5-sec sw5-cream" id="founder-story">
+          <span className="sw5-founder-tag">100% BOOTSTRAPPED</span>
           <div className="sw5-w sw5-two">
             <div className="sw5-founder-copy">
-              <span className="sw5-founder-tag">100% BOOTSTRAPPED</span>
-              <h2 className="sw5-h2">My Journey: From 1 Printer To A <span className="sw5-hl">₹2 Crore</span> Brand.</h2>
+              <h2 className="sw5-h2">{course.founderStory.heading} <span className="sw5-hl">₹2Cr</span> Bootstrapped Brand</h2>
               <p className="sw5-sub">{course.founderStory.description}</p>
               <ul className="sw5-chk">
                 {course.founderStory.points.map((pt) => (
                   <li key={pt}>{pt}</li>
                 ))}
               </ul>
-              <div className="sw5-cta l">
-                <button
-                  type="button"
-                  className="sw5-btn"
-                  ref={triggerRef}
-                  onClick={() => setVideoModalOpen(true)}
-                >
-                  {course.founderStory.cta}
-                </button>
-              </div>
             </div>
-
             <PrinterBuildShowcase />
           </div>
+          <div className="sw5-w sw5-cta"><Cta /></div>
         </section>
 
         <section className="sw5-sec sw5-sand sw5-c" id="why-now">
@@ -713,14 +725,8 @@ export function CourseLandingPage() {
       <footer className="sw5-ft">
         <p>{course.transformation.disclaimer}</p>
         <p className="facebook-disclaimer">{FACEBOOK_DISCLAIMER}</p><LegalLinks />
-        <nav aria-label="Footer navigation"><Link href="/future-prod">Explore our learning platform</Link><Link href="/programs/learning-journey">Learning journey</Link><Link href="/resources/material-guide">Material guide</Link><button type="button" data-enroll>Start Your 3D Printing Business</button></nav><p>© 2026 {course.brand}. All rights reserved.</p>
+        <nav aria-label="Footer navigation"><Link href="/future-prod">Explore our learning platform</Link><Link href="/programs/learning-journey">Learning journey</Link><Link href="/resources/material-guide">Material guide</Link><button type="button" data-enroll>{ENROLLMENT_CTA}</button></nav><p>© 2026 {course.brand}. All rights reserved.</p>
       </footer>
-
-      <dialog ref={modalRef} className="sw5-native-dialog" aria-labelledby="founder-video-title" onClose={() => { setVideoModalOpen(false); triggerRef.current?.focus(); }} onClick={event => { if (event.target === event.currentTarget) setVideoModalOpen(false); }}>
-        <div className="sw5-modal-head"><b id="founder-video-title">{course.founderStory.cta}</b><button type="button" className="sw5-modal-close" aria-label="Close video modal" onClick={() => setVideoModalOpen(false)}>×</button></div>
-        <div className="sw5-modal-player">{videoModalOpen && course.founderStory.videoUrl ? <video src={course.founderStory.videoUrl} controls autoPlay playsInline /> : <div className="sw5-modal-empty"><Image src={course.founderStory.image} alt={course.founderStory.imageAlt} width={720} height={480} /><small>Factory journey video will be available once it is connected.</small></div>}</div>
-      </dialog>
-
 
       <EnrollmentFormModal isOpen={modalOpen} course={selectedCourse} onClose={closeEnrollment} />
 

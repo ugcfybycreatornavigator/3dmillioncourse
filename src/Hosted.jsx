@@ -1,3 +1,4 @@
+import { openCheckout, useMetaPage } from './metaPixel';
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Box, Layers, LifeBuoy } from "lucide-react";
@@ -26,18 +27,21 @@ function checkoutUrl() {
 
 export function pay(c) {
   if (!c?.published || !hosted(c)) throw Error("Course unavailable.");
-  location.assign(checkoutUrl());
+  openCheckout(checkoutUrl());
 }
 
 export function PaymentStart() {
   const [error, setError] = useState("");
+  const started = React.useRef(false);
   useEffect(() => {
+    if (started.current) return;
+    started.current = true;
     if (window.parent !== window) {
       // Deftform may redirect just the embedded frame.
       window.parent.postMessage("enrollment:submitted", location.origin);
       return;
     }
-    try { location.replace(checkoutUrl()); }
+    try { openCheckout(checkoutUrl(), true); }
     catch (e) { setError(e.message); }
   }, []);
   return <main className="payment-return"><section>
@@ -77,6 +81,7 @@ function Celebration() {
 }
 
 export function Confirmation({ failed = false }) {
+  useMetaPage(failed ? null : 'thanks');
   if (!failed) return <main className="thanks-page">
     <Link className="thanks-brand" to="/" aria-label="3dmillionaire home">
       <Layers size={23} strokeWidth={2.5}/>3dmillionaire
