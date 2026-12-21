@@ -70,6 +70,10 @@ export function trackPage(page) {
       trackSingle(workshopPixelId, 'PageView');
       return;
     }
+    if (page === 'workshop-thanks') {
+      trackOnce(workshopPixelId, 'Lead', workshopLeadKey, workshopLeadSent, v => { workshopLeadSent = v; });
+      return;
+    }
     trackSingle(pixelId, 'PageView');
     if (page === 'checkout') {
       purchaseSent = false;
@@ -82,7 +86,6 @@ export function trackPage(page) {
     } else if (page === 'thanks') {
       // A return-page conversion is not proof of payment or course entitlement.
       trackOnce(pixelId, 'Purchase', purchaseKey, purchaseSent, v => { purchaseSent = v; }, { value: 5000, currency: 'INR' });
-      trackOnce(workshopPixelId, 'Lead', workshopLeadKey, workshopLeadSent, v => { workshopLeadSent = v; });
     }
   } catch { /* Analytics must never block enrollment. */ }
 }

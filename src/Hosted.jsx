@@ -87,8 +87,8 @@ function Celebration() {
   </div>;
 }
 
-export function Confirmation({ failed = false }) {
-  useMetaPage(failed ? null : 'thanks');
+export function Confirmation({ failed = false, workshop = false }) {
+  useMetaPage(failed ? null : workshop ? 'workshop-thanks' : 'thanks');
   if (!failed) return <main className="thanks-page">
     <Link className="thanks-brand" to="/" aria-label="3dmillionaire home">
       <BrandLogo/>

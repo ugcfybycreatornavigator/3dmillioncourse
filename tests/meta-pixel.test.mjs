@@ -16,7 +16,7 @@ function setupEnv() {
   return { storage, scripts, redirects };
 }
 
-test('Meta checkout, return aliases and refresh protection', async () => {
+test('Old thank-you keeps only pixel 1114141651676309 with refresh protection', async () => {
   const { scripts, redirects } = setupEnv();
   const { trackPage, openCheckout } = await import('../src/metaPixel.js');
   trackPage('landing');
@@ -39,12 +39,10 @@ test('Meta checkout, return aliases and refresh protection', async () => {
     ['trackSingle', '1114141651676309', 'InitiateCheckout'],
     ['trackSingle', '1114141651676309', 'PageView'],
     ['trackSingle', '1114141651676309', 'Purchase', { value: 5000, currency: 'INR' }],
-    ['init', '1158226827130720'],
-    ['trackSingle', '1158226827130720', 'Lead'],
   ]);
 });
 
-test('Workshop pixel initializes only 1158226827130720 on /workshop and fires Lead on thank-you', async () => {
+test('Workshop and /thankyou-workshop use only pixel 1158226827130720 with refresh protection', async () => {
   const { scripts } = setupEnv();
   const mod = await import('../src/metaPixel.js?workshop');
   mod.trackPage('workshop');
@@ -53,19 +51,13 @@ test('Workshop pixel initializes only 1158226827130720 on /workshop and fires Le
     ['init', '1158226827130720'],
     ['trackSingle', '1158226827130720', 'PageView'],
   ]);
-  mod.trackPage('thanks');
+  mod.trackPage('workshop-thanks');
   assert.deepEqual(window.fbq.queue.map(a => [...a]).slice(2), [
-    ['init', '1114141651676309'],
-    ['trackSingle', '1114141651676309', 'PageView'],
-    ['trackSingle', '1114141651676309', 'Purchase', { value: 5000, currency: 'INR' }],
     ['trackSingle', '1158226827130720', 'Lead'],
   ]);
-  // Refreshing thank-you must not fire Lead again for the same session.
+  // Refreshing /thankyou-workshop must not fire Lead again for the same session.
   const refreshed = await import('../src/metaPixel.js?workshop-reload');
   window = {};
-  refreshed.trackPage('thanks');
-  assert.deepEqual(window.fbq.queue.map(a => [...a]), [
-    ['init', '1114141651676309'],
-    ['trackSingle', '1114141651676309', 'PageView'],
-  ]);
+  refreshed.trackPage('workshop-thanks');
+  assert.equal(window.fbq, undefined);
 });
