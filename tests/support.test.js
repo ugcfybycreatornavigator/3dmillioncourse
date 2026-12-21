@@ -6,7 +6,10 @@ const sql=read('supabase/migrations/202612210006_support.sql')
 test('support is available in learner and admin navigation',()=>{
  const app=read('src/main.jsx')
  assert.ok(app.includes("'/app/support'"))
- assert.ok(app.includes('path="support" element={<Support'))
+ assert.ok(app.includes('aria-haspopup="dialog"'))
+ assert.ok(app.includes('<SupportPopup open={supportOpen}'))
+ assert.ok(app.includes('path="support" element={<Navigate'))
+ assert.ok(!app.includes("to='/app/support'"))
  assert.ok(app.includes("section==='Support'?<Support admin"))
 })
 test('tickets and screenshots are private with authenticated RPC writes',()=>{
@@ -24,4 +27,11 @@ test('row pagination and ticket API names match the migration',()=>{
   assert.ok(api.includes('db.rpc("'+name+'"'))
   assert.ok(sql.includes('create function public.'+name+'('))
  }
+})
+
+test('VSL footer includes the income and Meta disclosures',()=>{
+ const landing=read('src/features/marketing/CourseLandingPage.tsx')
+ const footer=landing.split('<footer className="vsl-disclaimer"')[1].split('</footer>')[0]
+ assert.ok(footer.includes('course.transformation.disclaimer'))
+ assert.ok(footer.includes('FACEBOOK_DISCLAIMER'))
 })

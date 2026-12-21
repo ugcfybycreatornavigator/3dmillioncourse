@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import React, { useState, useEffect, useRef } from "react";
 import {
   ArrowLeft,
@@ -212,7 +213,65 @@ function Attachment({ id }) {
   );
 }
 
-export default function Support({ user, profile, admin = false }) {
+export function SupportPopup({ open, dismiss, user, profile }) {
+  const dialog = useRef(null);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    const el = dialog.current;
+    if (!open) {
+      el.close();
+      return;
+    }
+    setMounted(true);
+    el.showModal();
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+      el.close();
+    };
+  }, [open]);
+  return createPortal(
+    <dialog
+      className="support-popup"
+      ref={dialog}
+      aria-label="Learner support"
+      onCancel={(event) => {
+        if (event.target === dialog.current) {
+          event.preventDefault();
+          dismiss();
+        }
+      }}
+      onClick={(event) => {
+        if (event.target === dialog.current) dismiss();
+      }}
+    >
+      <div className="support-window">
+        <div className="support-top">
+          <span>
+            <Headphones size={19} />
+          </span>{" "}
+          Learner support
+          <button type="button" aria-label="Close support" onClick={dismiss}>
+            <X size={20} />
+          </button>
+        </div>
+        <div className="support-body">
+          {mounted && <Support user={user} profile={profile} visible={open} />}
+        </div>
+      </div>
+    </dialog>,
+    document.body,
+  );
+}
+
+export default function Support({
+  user,
+  profile,
+  admin = false,
+  visible = true,
+}) {
+  const root = useRef(null);
   const [rows, setRows] = useState(null),
     [thread, setThread] = useState(null),
     [view, setView] = useState("list");
@@ -225,6 +284,7 @@ export default function Support({ user, profile, admin = false }) {
   const active = rows?.find((t) => t.id === view);
   const isThread = view !== "list" && view !== "new";
   useEffect(() => {
+    if (!visible) return;
     let live = true;
     async function load() {
       const seq = ++tick.current;
@@ -252,12 +312,13 @@ export default function Support({ user, profile, admin = false }) {
       live = false;
       clearInterval(timer);
     };
-  }, [view, refresh, user.id, admin]);
+  }, [view, refresh, user.id, admin, visible]);
   function go(next) {
     setThread(null);
     setError("");
     setView(next);
-    window.scrollTo(0, 0);
+    if (admin) window.scrollTo(0, 0);
+    else root.current?.parentElement?.scrollTo(0, 0);
   }
   async function save(args) {
     if (busy) return false;
@@ -292,7 +353,7 @@ export default function Support({ user, profile, admin = false }) {
       setBusy(false);
     }
   }
-  const visible = rows?.filter(
+  const filtered = rows?.filter(
     (t) =>
       (filter === "All" || t.status === filter) &&
       [t.subject, t.category, number(t.id), t.requester, t.email]
@@ -301,7 +362,7 @@ export default function Support({ user, profile, admin = false }) {
         .includes(query.trim().toLowerCase()),
   );
   return (
-    <section className="helpdesk">
+    <section className="helpdesk" ref={root}>
       <header>
         <div>
           {view !== "list" && (
@@ -320,7 +381,7 @@ export default function Support({ user, profile, admin = false }) {
                 ? active?.subject || "Ticket"
                 : admin
                   ? "Support inbox"
-                  : "Support"}
+                  : "My tickets"}
           </h1>
           <p>
             {view === "new"
@@ -409,8 +470,8 @@ export default function Support({ user, profile, admin = false }) {
           <div className="card help-list">
             {!rows ? (
               !error && <p role="status">Loading tickets…</p>
-            ) : visible.length ? (
-              visible.map((t) => (
+            ) : filtered.length ? (
+              filtered.map((t) => (
                 <button key={t.id} onClick={() => go(t.id)}>
                   <div>
                     <small>

@@ -77,7 +77,8 @@
   border-radius: 11px;
   padding: 11px 13px;
 }
-.helpdesk .help-controls select, .helpdesk .help-filters select {
+.helpdesk .help-controls select,
+.helpdesk .help-filters select {
   width: auto;
   cursor: pointer;
 }
@@ -304,5 +305,132 @@
   }
   .help-filters select {
     width: 100%;
+  }
+}
+
+dialog.support-popup {
+  width: min(680px, calc(100vw - 32px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: #fafafa;
+  color: var(--ink);
+  box-shadow: 0 24px 100px #0d132d40;
+  overflow: hidden;
+}
+.support-popup::backdrop {
+  background: #10162789;
+  backdrop-filter: blur(5px);
+}
+.support-window {
+  display: flex;
+  flex-direction: column;
+  max-height: min(90dvh, 880px);
+}
+.support-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 22px;
+  background: #fff;
+  border-bottom: 1px solid #18181b12;
+  font-size: 15px;
+  font-weight: 700;
+}
+.support-top span,
+.support-top button {
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+}
+.support-top span {
+  width: 36px;
+  height: 36px;
+  background: var(--tint, #f0f4ff);
+  color: var(--accent);
+}
+.support-top button {
+  margin-left: auto;
+  width: 42px;
+  height: 42px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+}
+.support-top button:hover {
+  background: #1717170a;
+  color: var(--ink);
+}
+.support-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 24px;
+}
+.support-body .helpdesk header {
+  margin-bottom: 18px;
+  gap: 14px;
+}
+.support-body .helpdesk h1 {
+  font-size: 24px;
+}
+.support-body .helpdesk header p {
+  font-size: 14px;
+}
+.support-body .helpdesk header > div:first-child {
+  flex-basis: 275px;
+}
+.support-body .helpdesk .card {
+  background: white;
+  border: 1px solid #18181b17;
+  box-shadow: 0 2px 5px #17171704;
+}
+.support-body .help-empty {
+  padding: 32px 16px;
+}
+.support-body .help-empty h2 {
+  font-size: 19px;
+}
+.support-body .help-empty p {
+  font-size: 14px;
+}
+.support-body .help-compose textarea {
+  max-height: 32dvh;
+}
+.support-body .help-compose textarea[rows="6"] {
+  height: 118px;
+}
+.support-body .helpdesk .help-back {
+  min-height: 32px;
+  margin-bottom: 4px;
+}
+@media (max-width: 640px) {
+  dialog.support-popup {
+    width: 100%;
+    margin: auto 0 0;
+    border-radius: 22px 22px 0 0;
+  }
+  .support-window {
+    max-height: calc(100dvh - max(12px, env(safe-area-inset-top)));
+  }
+  .support-top {
+    padding: 10px 16px;
+  }
+  .support-body {
+    padding: 16px 14px calc(20px + env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .support-popup[open] {
+    animation: support-open 0.18s ease-out;
+  }
+  @keyframes support-open {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
   }
 }

@@ -8746,3 +8746,24 @@
   .sw5-vsl .sw5-hero-action { margin-top: 26px; }
   .sw5-vsl .sw5-hero-action .sw5-btn { min-width: 459px; }
 }
+
+.sw5.sw5-vsl .vsl-disclaimer {
+  background: #0b0b0d;
+  padding: 48px 24px calc(18px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+.sw5.sw5-vsl .vsl-disclaimer p {
+  max-width: 960px;
+  margin: 0 auto;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #939397;
+  text-wrap: pretty;
+}
+.sw5.sw5-vsl .vsl-disclaimer p:first-child { max-width: 900px; }
+.sw5.sw5-vsl .vsl-disclaimer p + p { margin-top: 10px; }
+@media (max-width: 600px) {
+  .sw5.sw5-vsl .vsl-disclaimer { padding: 28px 20px calc(24px + env(safe-area-inset-bottom)); }
+  .sw5.sw5-vsl .vsl-disclaimer p + p { margin-top: 14px; }
+}

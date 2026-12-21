@@ -1,4 +1,4 @@
-import Support from './features/support/Support';
+import Support,{SupportPopup} from './features/support/Support';
 import {Headphones} from 'lucide-react';
 import PrivacyPolicyPage from './features/marketing/privacy-policy';
 import TermsPage from './features/marketing/terms-and-conditions';
@@ -311,16 +311,20 @@ function Shell(){
 function StudentWorkspace(){
  const {user,profile,admin,signout,notify}=useApp(),[open,setOpen]=useState(false),nav=useNavigate(),loc=useLocation();
  const [toolsOpen,setToolsOpen]=useState(true),[launchOpen,setLaunchOpen]=useState(true);
+ const [supportOpen,setSupportOpen]=useState(false);
+ useEffect(()=>{if(loc.pathname.replace(/\/$/,'')==='/app/support')setSupportOpen(true)},[loc.pathname]);
  const inLesson=loc.pathname.startsWith('/app/learn/');
  const isBentoRoute=/^\/app\/tools\/bento-builder\/?$/.test(loc.pathname);
- const links=[[LayoutDashboard,'Overview','/app'],[BookOpen,'My learning','/app/learning'],[Users,'Community','/app/community'],[Megaphone,'Announcements','/app/announcements'],[Headphones,'Support','/app/support']];
+ const links=[[LayoutDashboard,'Overview','/app'],[BookOpen,'My learning','/app/learning'],[Users,'Community','/app/community'],[Megaphone,'Announcements','/app/announcements']];
  const close=()=>setOpen(false);
  return <div className="shell cf-upgraded-shell">
+ <SupportPopup open={supportOpen} dismiss={()=>setSupportOpen(false)} user={user} profile={profile}/>
  <aside className={'sidebar cf-learning-sidebar '+(open?'visible':'')}>
   <Brand/><div className="sidecaption">LEARNING WORKSPACE</div>
   <nav aria-label="Student navigation">
    {links.map(([I,t,to])=><NavLink key={to} end={to==='/app'} to={to} onClick={close}
      className={({isActive})=>isActive||(inLesson&&to==='/app/learning')?'active':undefined}><I size={19}/>{t}</NavLink>)}
+   <button type="button" className="cf-side-group" aria-haspopup="dialog" onClick={()=>{close();setSupportOpen(true)}}><Headphones size={19}/><span>Support</span></button>
    <div className="sidecaption">3D PRINTING WORKSPACE</div>
    <button type="button" className="cf-side-group" aria-expanded={toolsOpen} onClick={()=>setToolsOpen(x=>!x)}><Box size={19}/> 3D Tools <ChevronRight className={toolsOpen?'expanded':''} size={16}/></button>
    {toolsOpen&&<div className="cf-side-subnav">
@@ -348,7 +352,7 @@ function StudentWorkspace(){
    <Route path="learning" element={<Dashboard learning/>}/>
    <Route path="notifications" element={<Navigate to="/app/learning" replace state={{openNotifications:true}}/>}/>
    <Route path="learn/:id" element={<Learn key={loc.pathname+loc.search}/>}/>
-   <Route path="support" element={<Support key={user.id} user={user} profile={profile}/>}/>
+   <Route path="support" element={<Navigate to="/app/learning" replace/>}/>
    <Route path="community" element={<CommunityV2 user={user} scope="dashboard" admin={admin} profile={profile} notify={notify} embedded key="dashboard-community"/>}/>
    <Route path="announcements" element={<CommunityV2 user={user} scope="public" admin={admin} profile={profile} notify={notify} embedded view="announcements" key="announcements"/>}/>
    <Route path="tools" element={<Lab userId={user.id} section="tools"/>}/>

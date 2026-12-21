@@ -698,6 +698,12 @@ export function CourseLandingPage({ heroOnly = false, hiddenFromSearch = false }
         </section></>}
       </main>
 
+      {heroOnly && (
+        <footer className="vsl-disclaimer" aria-label="Disclaimer">
+          <p>{course.transformation.disclaimer}</p>
+          <p>{FACEBOOK_DISCLAIMER}</p>
+        </footer>
+      )}
       {/* Section 23: Footer */}
       {!heroOnly && <><footer className="sw5-ft">
         <p>{course.transformation.disclaimer}</p>
