@@ -8785,3 +8785,8 @@
   border-left: 1px solid #d7c9ab55;
   padding-left: 18px;
 }
+
+@media (max-width: 420px) {
+  .sw5-vsl .workshop-schedule { flex-direction: column; gap: 5px; }
+  .sw5-vsl .workshop-schedule span + span { border-left: 0; padding-left: 0; }
+}

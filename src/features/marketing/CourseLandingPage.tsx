@@ -61,7 +61,11 @@ export function CourseLandingPage({ heroOnly = false, hiddenFromSearch = false, 
     return () => robots.remove();
   }, [hiddenFromSearch]);
   useMetaPage('landing');
-  const headlineWords = course.hero.headline.split(' ');
+  const hero = workshop ? {
+    headline: 'Start Your Own 3D Printing Business From Home',
+    description: 'Understand the fundamentals of 3D printing and learn how to select machines, create products using AI, calculate product costs and find potential customers. Explore how this technology can help you build your own product-based business.',
+  } : course.hero;
+  const headlineWords = hero.headline.split(' ');
   const navigate = useNavigate();
   const [enrollmentOpen, setEnrollmentOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
@@ -163,7 +167,7 @@ export function CourseLandingPage({ heroOnly = false, hiddenFromSearch = false, 
               <span className="sw5-gold">{headlineWords.slice(5).join(' ')}</span>
             </h1>
 
-            <p className="sw5-h1s">{course.hero.description}</p>
+            <p className="sw5-h1s">{hero.description}</p>
 
             <div className="sw5-vid sw5-intro" aria-label="Course introduction">
               <HeroVideo src={introSource} />
@@ -173,8 +177,8 @@ export function CourseLandingPage({ heroOnly = false, hiddenFromSearch = false, 
               <Cta />
               {workshop ? (
                 <p className="sw5-hero-proof workshop-schedule">
-                  <span><CalendarDays size={16} aria-hidden="true" />Date</span>
-                  <span><Clock size={16} aria-hidden="true" />Time</span>
+                  <span><CalendarDays size={16} aria-hidden="true" /><time dateTime="2026-12-27">Sunday, 27 December 2026</time></span>
+                  <span><Clock size={16} aria-hidden="true" /><time dateTime="11:00">11 AM</time></span>
                 </p>
               ) : (
                 <p className="sw5-hero-proof">6 hours of modules &bull; Lifetime access &bull; Beginner friendly</p>
