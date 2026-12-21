@@ -1,1 +1,1 @@
-{"headers":[{"source":"/vsl","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow"}]}],"rewrites":[{"source":"/((?!assets/).*)","destination":"/index.html"}]}
+{"headers":[{"source":"/vsl","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow"}]},{"source":"/lp1","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow"}]}],"rewrites":[{"source":"/((?!assets/).*)","destination":"/index.html"}]}

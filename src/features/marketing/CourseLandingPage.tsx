@@ -50,15 +50,15 @@ function BonusArt({ index }: { index: number }) {
   return <div className="bonus-art bonus-printer" aria-hidden="true"><svg viewBox="0 0 330 220" fill="none"><defs><linearGradient id="printerFrame" x2="1" y2="1"><stop stopColor="#a7a8a5" /><stop offset="1" stopColor="#4b4c4c" /></linearGradient></defs><ellipse cx="166" cy="206" rx="128" ry="9" fill="#000" opacity=".5" /><path d="M60 180V32H270V180M60 94H270" stroke="url(#printerFrame)" strokeWidth="12" strokeLinejoin="round" /><circle cx="239" cy="23" r="22" fill="#d6a84d" /><circle cx="239" cy="23" r="15" stroke="#f7da8c" strokeWidth="2" /><circle cx="239" cy="23" r="7" fill="#24211a" /><path d="M238 23Q165 49 165 92" stroke="#e8e2d2" strokeWidth="2" /><rect x="146" y="83" width="38" height="40" rx="5" fill="#f4f2ec" /><rect x="154" y="92" width="22" height="20" rx="3" fill="#3a3a35" /><circle cx="165" cy="102" r="4" fill="#65ad8a" /><path d="M151 151h28l6 32h-40z" fill="#d9ad58" /><path d="M151 158h29m-31 8h33m-35 8h36" stroke="#f6dc94" /><rect x="43" y="181" width="244" height="24" rx="5" fill="#e5e4df" /><rect x="231" y="187" width="31" height="11" rx="2" fill="#305c4e" /></svg><span>WORTH<br />₹30K+</span></div>;
 }
 
-export function CourseLandingPage({ heroOnly = false }: { heroOnly?: boolean }) {
+export function CourseLandingPage({ heroOnly = false, hiddenFromSearch = false }: { heroOnly?: boolean; hiddenFromSearch?: boolean }) {
   useEffect(() => {
-    if (!heroOnly) return;
+    if (!hiddenFromSearch) return;
     const robots = document.createElement('meta');
     robots.name = 'robots';
     robots.content = 'noindex, nofollow';
     document.head.append(robots);
     return () => robots.remove();
-  }, [heroOnly]);
+  }, [hiddenFromSearch]);
   useMetaPage('landing');
   const headlineWords = course.hero.headline.split(' ');
   const navigate = useNavigate();

@@ -7,8 +7,13 @@ const read=p=>readFileSync(path.join(root,p),'utf8');
 const main=read('src/main.jsx');
 const landing=read('src/features/marketing/CourseLandingPage.tsx');
 const css=read('src/features/marketing/workshop.css');
-test('Landing "/" uses original yellow marketing component, not dashboard',()=>{
- assert.match(main,/<Route path="\/" element=\{<CourseLandingPage\/>\}/);
+test('Homepage uses VSL and the full landing page is unlisted',()=>{
+ assert.ok(main.includes('<Route path="/" element={<CourseLandingPage heroOnly/>}/>'));
+ assert.ok(main.includes('<Route path="/lp1" element={<CourseLandingPage hiddenFromSearch/>}/>'));
+ assert.ok(main.includes('<Route path="/vsl" element={<CourseLandingPage heroOnly hiddenFromSearch/>}/>'));
+ const config=JSON.parse(read('vercel.json'));
+ assert.ok(config.headers.some(rule=>rule.source==='/lp1'&&rule.headers.some(h=>h.key==='X-Robots-Tag'&&h.value.includes('noindex'))));
+ assert.ok(!config.headers.some(rule=>rule.source==='/'));
  assert.match(main,/<Route path="\/academy" element=\{<Home\/>\}/);
  assert.match(landing,/6 Hours of Modules/);
  assert.match(landing,/Millionaire/);
