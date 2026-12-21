@@ -23,10 +23,17 @@ export async function handle(req:Request, db=service) {
  const email=field(/^(your[ _-]?)?e-?mail([ _-]?address)?$/i).toLowerCase();
  if(email.length>200||!/^[-a-z0-9._+%]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email))return reply({},422);
  const name=field(/^(your[ _-]?)?(full[ _-]?)?name$/i).slice(0,120);
- // The existing submission trigger creates the receipt in this transaction.
+ const rawPhone=field(/^(your[ _-]?)?(whatsapp|mobile|phone|contact)([ _-]?(phone|mobile))?([ _-]?(number|no))?$/i).replace(/[\s()-]/g,'');
+ const phone=/^[6-9]\d{9}$/.test(rawPhone)?'+91'+rawPhone:
+  /^\+?[1-9]\d{10,14}$/.test(rawPhone)?'+'+rawPhone.replace(/^\+/,''):null;
+ const choices=event.data.flat(2).filter((f:any)=>f?.custom_key==='whatsapp_opt_in');
+ const answer=choices.length===1?choices[0].response:null;
+ const choice=Array.isArray(answer)&&answer.length===1?answer[0]:answer;
+ const optIn=!!phone&&(choice===true||typeof choice==='string'&&/^(yes|true|1|on)$/i.test(choice.trim()));
+ // An absent phone or opt-in never blocks the email receipt.
  const {error}=await db().from('crm_leads').upsert({
   visitor_key:event.id,name:name||null,email,source:'deftform',stage:'submitted',
-  submitted_at:new Date().toISOString()
+  phone,whatsapp_opt_in:optIn,submitted_at:new Date().toISOString()
  },{onConflict:'visitor_key',ignoreDuplicates:true});
  return error?reply({},503):reply({received:true});
 }

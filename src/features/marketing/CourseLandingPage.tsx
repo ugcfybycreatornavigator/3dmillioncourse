@@ -1,7 +1,7 @@
 'use client';
 
 import { useMetaPage } from '../../metaPixel';
-import { Volume2, VolumeX } from 'lucide-react';
+import { HeroVideo } from './HeroVideo';
 import { DEVICE_PRODUCTS_IMAGE } from './config/assets';
 
 import { MarketingImage as Image, MarketingLink as Link } from './adapters';
@@ -19,35 +19,6 @@ import { PublicCommunitySection } from './PublicCommunitySection';
 import './workshop.css';
 
 const introSource = INTRO_VIDEO_URL || '/videos/hero-intro-v4.mp4';
-
-function HeroVideo() {
-  const video = useRef<HTMLVideoElement>(null);
-  const [muted, setMuted] = useState(true);
-
-  const toggleSound = () => {
-    const player = video.current;
-    if (!player) return;
-    player.muted = !player.muted;
-    setMuted(player.muted);
-    // A tap also starts playback when device settings prevent autoplay.
-    if (player.paused) void player.play().catch(() => {
-      player.muted = true;
-      setMuted(true);
-    });
-  };
-
-  return (
-    <>
-      <video ref={video} src={introSource} autoPlay muted={muted} loop playsInline
-        disablePictureInPicture disableRemotePlayback preload="auto"
-        aria-label="3D Printing Millionaire course introduction" />
-      <button type="button" className="sw5-intro-sound" onClick={toggleSound}
-        aria-label={muted ? 'Unmute video' : 'Mute video'}>
-        {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
-      </button>
-    </>
-  );
-}
 
 const Cta = () => (
   <button className="sw5-btn" type="button" data-enroll>{ENROLLMENT_CTA}<span aria-hidden="true" className="sw5-arrow">↗</span></button>
@@ -183,7 +154,7 @@ export function CourseLandingPage() {
             <p className="sw5-h1s">{course.hero.description}</p>
 
             <div className="sw5-vid sw5-intro" aria-label="Course introduction">
-              <HeroVideo />
+              <HeroVideo src={introSource} />
             </div>
 
             <div className="sw5-hero-action">

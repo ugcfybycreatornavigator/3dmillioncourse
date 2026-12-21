@@ -54,7 +54,6 @@ Deno.serve(async (req) => {
         socketTimeout: 20000,
         logger: false,
       });
-      await transport.verify();
       let setup;
       if (!u.confirmed) {
         const link = await db.auth.admin.generateLink({
