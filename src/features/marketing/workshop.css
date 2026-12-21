@@ -8735,3 +8735,14 @@
   .intro-controls output { margin: 0; font-size: 11px; }
   .intro-player .intro-controls select { min-width: 40px; font-size: 12px; }
 }
+
+.sw5.sw5-vsl { padding-bottom: 0 !important; background: #0b0b0d; }
+.sw5-vsl .sw5-hero { min-height: 100svh; padding-top: clamp(32px, 4vw, 44px); }
+.sw5-vsl .sw5-hero .sw5-hero-action { order: 3; }
+.sw5-vsl .sw5-hero .sw5-intro { margin-bottom: 0; }
+@media (min-width: 960px) {
+  .sw5-vsl .sw5-hero { padding-bottom: 20px; }
+  .sw5-vsl .sw5-hero .sw5-intro { width: min(858px, 100%); max-width: 858px; }
+  .sw5-vsl .sw5-hero-action { margin-top: 26px; }
+  .sw5-vsl .sw5-hero-action .sw5-btn { min-width: 459px; }
+}

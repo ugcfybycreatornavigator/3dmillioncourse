@@ -50,7 +50,15 @@ function BonusArt({ index }: { index: number }) {
   return <div className="bonus-art bonus-printer" aria-hidden="true"><svg viewBox="0 0 330 220" fill="none"><defs><linearGradient id="printerFrame" x2="1" y2="1"><stop stopColor="#a7a8a5" /><stop offset="1" stopColor="#4b4c4c" /></linearGradient></defs><ellipse cx="166" cy="206" rx="128" ry="9" fill="#000" opacity=".5" /><path d="M60 180V32H270V180M60 94H270" stroke="url(#printerFrame)" strokeWidth="12" strokeLinejoin="round" /><circle cx="239" cy="23" r="22" fill="#d6a84d" /><circle cx="239" cy="23" r="15" stroke="#f7da8c" strokeWidth="2" /><circle cx="239" cy="23" r="7" fill="#24211a" /><path d="M238 23Q165 49 165 92" stroke="#e8e2d2" strokeWidth="2" /><rect x="146" y="83" width="38" height="40" rx="5" fill="#f4f2ec" /><rect x="154" y="92" width="22" height="20" rx="3" fill="#3a3a35" /><circle cx="165" cy="102" r="4" fill="#65ad8a" /><path d="M151 151h28l6 32h-40z" fill="#d9ad58" /><path d="M151 158h29m-31 8h33m-35 8h36" stroke="#f6dc94" /><rect x="43" y="181" width="244" height="24" rx="5" fill="#e5e4df" /><rect x="231" y="187" width="31" height="11" rx="2" fill="#305c4e" /></svg><span>WORTH<br />₹30K+</span></div>;
 }
 
-export function CourseLandingPage() {
+export function CourseLandingPage({ heroOnly = false }: { heroOnly?: boolean }) {
+  useEffect(() => {
+    if (!heroOnly) return;
+    const robots = document.createElement('meta');
+    robots.name = 'robots';
+    robots.content = 'noindex, nofollow';
+    document.head.append(robots);
+    return () => robots.remove();
+  }, [heroOnly]);
   useMetaPage('landing');
   const headlineWords = course.hero.headline.split(' ');
   const navigate = useNavigate();
@@ -115,6 +123,7 @@ export function CourseLandingPage() {
   };
   const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    if (heroOnly) return;
     const root = rootRef.current;
     if (!root || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const observer = new IntersectionObserver(entries => entries.forEach(entry => {
@@ -122,29 +131,31 @@ export function CourseLandingPage() {
     }), { threshold: 0.08 });
     root.querySelectorAll('main > section:not(.sw5-hero) > .sw5-w').forEach(el => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [heroOnly]);
 
   return (
-    <div className="sw5" ref={rootRef} onClickCapture={onEnrolClick}>
+    <div className={heroOnly ? 'sw5 sw5-vsl' : 'sw5'} ref={rootRef} onClickCapture={onEnrolClick}>
       <a className="sw5-skip" href="#main-content">Skip to content</a>
       {/* Section 01: Announcement Bar */}
-      <div className="sw5-bar">
+      {!heroOnly && <><div className="sw5-bar">
         <i aria-hidden="true" />
         <span className="sw5-bar-brand">{course.brand}</span>
         <span className="sw5-bar-promise">6 Hours of Modules &bull; Live 20 December</span>
-      </div>
+      </div></>}
 
       <main id="main-content">
         {courseError && <div className="toast" role="alert">{courseError} <a href="/contact">Support</a><button onClick={() => setCourseError('')} aria-label="Dismiss">×</button></div>}
         {/* Sections 02-05: Hero, Brand Wordmark, Video & Trust Pills */}
         <section className="sw5-dark sw5-hero">
           <div className="sw5-w">
-            <div className="sw5-logo-wrap" aria-label={course.brand}>
-              <span className="sw5-logo-badge" aria-hidden="true">3D</span>
-              <span className="sw5-logo-text">
-                3d<span className="sw5-gold">millionaire</span>
-              </span>
-            </div>
+            {!heroOnly && (
+              <div className="sw5-logo-wrap" aria-label={course.brand}>
+                <span className="sw5-logo-badge" aria-hidden="true">3D</span>
+                <span className="sw5-logo-text">
+                  3d<span className="sw5-gold">millionaire</span>
+                </span>
+              </div>
+            )}
 
             <h1 className="sw5-h1">
               {headlineWords.slice(0, 5).join(' ')}{' '}
@@ -162,7 +173,7 @@ export function CourseLandingPage() {
               <p className="sw5-hero-proof">6 hours of modules &bull; Lifetime access &bull; Beginner friendly</p>
             </div>
 
-            <div className="sw5-rate">
+            {!heroOnly && <><div className="sw5-rate">
               <div className="sw5-rate-unified">
                 <div className="sw5-rate-item">
                   <span className="sw5-rate-icon" aria-hidden="true">
@@ -214,11 +225,11 @@ export function CourseLandingPage() {
                 From 3D Printer to a Profitable Manufacturing Business — Self-Paced, Step-by-Step.
               </p>
               <span className="sw5-att-rule sw5-att-rule-r" aria-hidden="true" />
-            </div>
+            </div></>}
           </div>
         </section>
 
-        {/* Section 08: Business Opportunities 2-Column Grid */}
+        {!heroOnly && <>{/* Section 08: Business Opportunities 2-Column Grid */}
         <section className="sw5-sec sw5-cream sw5-c" id="opportunities">
           <div className="sw5-w">
             <h2 className="sw5-h2">{course.opportunities.heading}</h2>
@@ -684,15 +695,15 @@ export function CourseLandingPage() {
               <span>Start From Home</span>
             </div>
           </div>
-        </section>
+        </section></>}
       </main>
 
       {/* Section 23: Footer */}
-      <footer className="sw5-ft">
+      {!heroOnly && <><footer className="sw5-ft">
         <p>{course.transformation.disclaimer}</p>
         <p className="facebook-disclaimer">{FACEBOOK_DISCLAIMER}</p><LegalLinks />
         <nav aria-label="Footer navigation"><Link href="/future-prod">Explore our learning platform</Link><Link href="/programs/learning-journey">Learning journey</Link><Link href="/resources/material-guide">Material guide</Link><button type="button" data-enroll>{ENROLLMENT_CTA}</button></nav><p>© 2026 {course.brand}. All rights reserved.</p>
-      </footer>
+      </footer></>}
 
       <EnrollmentFormModal isOpen={modalOpen} course={selectedCourse} onClose={closeEnrollment} />
 
