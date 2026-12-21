@@ -8772,21 +8772,43 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
-  font-size: 14px;
-  font-weight: 500;
+  width: fit-content;
+  max-width: 100%;
+  margin: 18px auto 0 !important;
+  gap: 20px;
+  padding: 14px 22px;
+  border: 1px solid #b9904e;
+  border-radius: 14px;
+  background: linear-gradient(110deg, #342813, #211c14);
+  color: #fff6df;
+  font-size: clamp(17px, 1.5vw, 20px);
+  font-weight: 700;
+  line-height: 1.4;
 }
 .sw5-vsl .workshop-schedule span {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 9px;
+}
+.sw5-vsl .workshop-schedule svg {
+  width: 1.15em;
+  height: 1.15em;
+  color: #ffcf72;
+  flex-shrink: 0;
 }
 .sw5-vsl .workshop-schedule span + span {
-  border-left: 1px solid #d7c9ab55;
-  padding-left: 18px;
+  border-left: 1px solid #b9904e;
+  padding-left: 20px;
+  color: #ffda87;
 }
-
-@media (max-width: 420px) {
-  .sw5-vsl .workshop-schedule { flex-direction: column; gap: 5px; }
-  .sw5-vsl .workshop-schedule span + span { border-left: 0; padding-left: 0; }
+@media (max-width: 540px) {
+  .sw5-vsl .workshop-schedule {
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 24px;
+  }
+  .sw5-vsl .workshop-schedule span + span {
+    border-left: 0;
+    padding-left: 0;
+  }
 }

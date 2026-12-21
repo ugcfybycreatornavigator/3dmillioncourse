@@ -177,8 +177,8 @@ export function CourseLandingPage({ heroOnly = false, hiddenFromSearch = false, 
               <Cta />
               {workshop ? (
                 <p className="sw5-hero-proof workshop-schedule">
-                  <span><CalendarDays size={16} aria-hidden="true" /><time dateTime="2026-12-27">Sunday, 27 December 2026</time></span>
-                  <span><Clock size={16} aria-hidden="true" /><time dateTime="11:00">11 AM</time></span>
+                  <span><CalendarDays size={16} aria-hidden="true" /><time dateTime="2026-12-27">27 December 2026</time></span>
+                  <span><Clock size={16} aria-hidden="true" /><time dateTime="11:00">11 AM Sunday</time></span>
                 </p>
               ) : (
                 <p className="sw5-hero-proof">6 hours of modules &bull; Lifetime access &bull; Beginner friendly</p>
