@@ -22,19 +22,19 @@ test('admin allowlist migration securely restricts promotion to verified allowli
   assert.match(migration, /claim_admin_access/);
   assert.match(migration, /revoke all on function public\.claim_admin_access\(\) from public, anon;/);
   assert.match(migration, /grant execute on function public\.claim_admin_access\(\) to authenticated;/);
-  assert.doesNotMatch(migration, /Admin@2026/);
+  assert.doesNotMatch(migration, /\bpassword\s*[:=]\s*["'][^"']+["']/i);
 });
 
-test('AdminAuth supports password login, email OTP login, and verified account signup without hardcoded passwords', () => {
+test('AdminAuth supports password login, email OTP login, and existing account verification without registration', () => {
   assert.match(adminAuth, /signInWithPassword/);
   assert.match(adminAuth, /signInWithOtp/);
   assert.match(adminAuth, /shouldCreateUser:\s*false/);
   assert.match(adminAuth, /verifyOtp\(\{\s*email:\s*pendingEmail,\s*token:\s*code,\s*type:\s*otpType\s*\}\)/);
   assert.match(adminAuth, /const otpType = mode === 'verify-otp' \? 'email' : 'signup';/);
-  assert.match(adminAuth, /db\.auth\.signUp\(/);
+  assert.doesNotMatch(adminAuth, /db\.auth\.signUp\(|Create admin account/i);
   assert.match(adminAuth, /syncAdminAccess/);
   assert.match(adminAuth, /AdminAccessDenied/);
-  assert.doesNotMatch(adminAuth, /Admin@2026/);
+  assert.doesNotMatch(adminAuth, /\bpassword\s*[:=]\s*["'][^"']+["']/i);
 });
 
 test('app routes /admin/login and protects /admin/* with dedicated login and access denied state', () => {
@@ -42,5 +42,5 @@ test('app routes /admin/login and protects /admin/* with dedicated login and acc
   assert.match(app, /path="\/admin\/\*" element=\{<Protected loginPath="\/admin\/login"><AdminShell\/><\/Protected>\}/);
   assert.match(app, /<AdminAccessDenied/);
   assert.match(app, /refreshRole/);
-  assert.doesNotMatch(app, /Admin@2026/);
+  assert.doesNotMatch(app, /\bpassword\s*[:=]\s*["'][^"']+["']/i);
 });

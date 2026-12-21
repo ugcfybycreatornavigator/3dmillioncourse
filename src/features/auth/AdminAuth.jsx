@@ -29,10 +29,7 @@ function adminAuthErrorMessage(err) {
   }
   if (code === 'invalid_credentials') return 'Incorrect email or password.';
   if (code === 'otp_disabled' || code === 'signups_not_allowed' || /signups not allowed for otp/i.test(raw)) {
-    return 'No account found for this email yet. Switch to Create account first.';
-  }
-  if (code === 'user_already_exists' || /already registered/i.test(raw)) {
-    return 'An account with this email already exists. Switch to Sign in to use password or OTP.';
+    return 'Email sign-in is unavailable. Use your password or contact support.';
   }
   return raw;
 }
@@ -67,11 +64,11 @@ export default function AdminAuth({
   signout,
 }) {
   const nav = useNavigate();
-  // mode: 'login' | 'signup' | 'forgot' | 'verify-signup' | 'verify-otp'
+  // mode: 'login' | 'forgot' | 'verify-signup' | 'verify-otp'
   const [mode, setMode] = useState('login');
   // loginMethod: 'password' | 'otp'
   const [loginMethod, setLoginMethod] = useState('password');
-  const [name, setName] = useState('');
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [pendingEmail, setPendingEmail] = useState('');
@@ -205,7 +202,7 @@ export default function AdminAuth({
     }
 
     const cleanEmail = email.trim().toLowerCase();
-    const cleanName = name.trim();
+
     if (!cleanEmail) {
       setAuthError('Enter a valid email address.');
       return;
@@ -219,26 +216,6 @@ export default function AdminAuth({
         if (error) throw error;
         if (mountedRef.current) {
           setAuthInfo('If an account exists for that email, a password reset link has been sent.');
-        }
-      } else if (mode === 'signup') {
-        const { data, error } = await db.auth.signUp({
-          email: cleanEmail,
-          password,
-          options: {
-            data: { name: cleanName || 'Administrator' },
-            emailRedirectTo: location.origin + '/admin',
-          },
-        });
-        if (error) throw error;
-        if (!data?.session) {
-          if (mountedRef.current) {
-            setEmail(cleanEmail);
-            openVerify(cleanEmail, 'verify-signup', { initialCooldown: 60 });
-          }
-        } else {
-          await syncAdminAccess().catch(() => {});
-          refreshRole?.();
-          nav('/admin', { replace: true });
         }
       } else if (loginMethod === 'otp') {
         const { error } = await db.auth.signInWithOtp({
@@ -318,9 +295,7 @@ export default function AdminAuth({
   const kicker = isVerify ? 'VERIFY YOUR EMAIL' : 'ADMINISTRATION STUDIO';
   const heading = isVerify
     ? 'Check your inbox'
-    : mode === 'signup'
-      ? 'Create admin account'
-      : mode === 'forgot'
+    : mode === 'forgot'
         ? 'Reset admin password'
         : 'Admin sign in';
 
@@ -355,9 +330,7 @@ export default function AdminAuth({
             </p>
           ) : (
             <p className="muted">
-              {mode === 'signup'
-                ? 'Only allowlisted emails receive Admin Studio access after verification.'
-                : mode === 'forgot'
+              {mode === 'forgot'
                   ? 'Enter your admin email to receive a password reset link.'
                   : 'Sign in with your password or a one-time 6-digit email code.'}
             </p>
@@ -418,9 +391,6 @@ export default function AdminAuth({
                 </button>
               </div>
               <div className="authswitch">
-                <button type="button" onClick={() => switchMode(mode === 'verify-otp' ? 'login' : 'signup')}>
-                  Use a different email
-                </button>
                 <button type="button" onClick={() => switchMode('login')}>
                   Back to sign in
                 </button>
@@ -459,20 +429,6 @@ export default function AdminAuth({
                 </div>
               )}
 
-              {mode === 'signup' && (
-                <label className="field">
-                  <span>Full name</span>
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    autoComplete="name"
-                    required
-                    maxLength={120}
-                  />
-                </label>
-              )}
-
               <label className="field">
                 <span>Admin email</span>
                 <input
@@ -486,14 +442,14 @@ export default function AdminAuth({
                 />
               </label>
 
-              {(mode === 'signup' || (mode === 'login' && loginMethod === 'password')) && (
+              {mode === 'login' && loginMethod === 'password' && (
                 <label className="field">
                   <span>Password</span>
                   <input
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                    autoComplete="current-password"
                     required
                     minLength={8}
                   />
@@ -532,30 +488,26 @@ export default function AdminAuth({
                   ? 'Please wait…'
                   : mode === 'forgot'
                     ? 'Send reset email'
-                    : mode === 'signup'
-                      ? 'Create admin account'
-                      : loginMethod === 'otp'
+                    : loginMethod === 'otp'
                         ? 'Send 6-digit login code'
                         : 'Sign in to Admin Studio'}
                 <ArrowRight size={17} />
               </button>
 
-              <div className="authswitch">
-                <button type="button" onClick={() => switchMode(mode === 'login' ? 'signup' : 'login')}>
-                  {mode === 'login' ? 'Create admin account' : 'Back to sign in'}
-                </button>
-                {mode === 'login' && loginMethod === 'password' && (
-                  <button type="button" onClick={() => switchMode('forgot')}>
-                    Forgot password?
-                  </button>
-                )}
-              </div>
             </form>
           )}
 
-          <Link className="back" to="/">
-            <ChevronLeft size={16} /> Back to website
-          </Link>
+          <div className="authswitch admin-auth-links">
+            <Link className="back" to="/">
+              <ChevronLeft size={16} aria-hidden="true" /> Back to website
+            </Link>
+            {mode === 'forgot' && (
+              <button type="button" onClick={() => switchMode('login')}>Back to sign in</button>
+            )}
+            {db && mode === 'login' && loginMethod === 'password' && (
+              <button type="button" onClick={() => switchMode('forgot')}>Forgot password?</button>
+            )}
+          </div>
         </div>
       </main>
     </div>

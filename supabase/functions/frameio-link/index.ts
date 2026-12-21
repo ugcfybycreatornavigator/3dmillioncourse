@@ -1,3 +1,4 @@
+import {viewerMark} from '../_shared/viewer-mark.js';
 import {shareUrl} from '../_shared/frame-share.js';
 import {cors,reply,service,userFor} from '../_shared/common.ts';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -7,6 +8,17 @@ function parseFileId(input:unknown):string{
  let u:URL;try{u=new URL(val)}catch{throw Error('Invalid Frame.io File ID or URL')}
  if(u.protocol!=='https:'||u.username||u.password||u.port||!['frame.io','app.frame.io','next.frame.io'].includes(u.hostname.toLowerCase())||/\/(share|shares|review|reviews)\//i.test(u.pathname))throw Error('Share links cannot be embedded; use the Frame.io V4 file URL/ID');
  const ids=u.pathname.split('/').filter(x=>uuid.test(x));if(!ids.length)throw Error('File URL must contain a V4 File ID (UUID)');return ids[ids.length-1].toLowerCase();
+}
+// Short links send framing restrictions on the redirect itself. Only follow
+// one redirect, and only accept a validated Frame.io review destination.
+async function reviewViewer(input:string){
+ const url=new URL(input);
+ if(url.hostname!=='f.io')return input;
+ const res=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(8000)});
+ const viewer=shareUrl(res.headers.get('location'));
+ await res.body?.cancel();
+ if(!viewer||new URL(viewer).hostname==='f.io')throw Error('Frame.io review is unavailable');
+ return viewer;
 }
 async function playbackURL(fileId:string){
  const account=Deno.env.get('FRAMEIO_ACCOUNT_ID'),token=Deno.env.get('FRAMEIO_ACCESS_TOKEN');
@@ -33,7 +45,8 @@ export async function handler(req:Request){
   const {data:lesson,error:le}=await s.from('lessons').select('id,frameio_ready').eq('id',body.lesson_id).maybeSingle();if(le)throw le;if(!lesson)return reply({error:'Lesson not found'},404);
   if(body.action==='save'){
    let source=shareUrl(body.url);
-   if(!source){
+   if(source)source=await reviewViewer(source);
+   else{
     const fileId=parseFileId(body.url);
     await playbackURL(fileId);
     source='https://next.frame.io/files/'+fileId;
@@ -50,9 +63,17 @@ export async function handler(req:Request){
   if(body.action==='get')return reply({url:link?.share_url||'',ready:!!link});
   if(!link?.share_url||!lesson.frameio_ready)return reply({error:'No Frame.io file configured'},404);
   const share=shareUrl(link.share_url);
-  const asset=share?{share}:await playbackURL(parseFileId(link.share_url));
+  const asset=share?{share:await reviewViewer(share)}:await playbackURL(parseFileId(link.share_url));
   if(!isAdmin){const {error:pe}=await s.rpc('frameio_register_open',{who:user.id,lid:lesson.id});if(pe)throw pe;}
-  return reply(asset);
+  let phone=user.phone_confirmed_at ? user.phone?.replace(/\D/g,'').slice(-4) : null;
+  if(!phone && !isAdmin){
+   const {data:suffix,error}=await s.rpc('lesson_phone_suffix',{who:user.id,lid:lesson.id});
+   if(error)console.warn('Phone suffix unavailable',error.code);
+   phone=suffix;
+  }
+  const response=reply({...asset,watermark:viewerMark(user.id,phone)});
+  response.headers.set('Cache-Control','private, no-store');
+  return response;
  }catch(e){console.error('Frame.io inline error',String(e));return reply({error:e instanceof Error?e.message:'Request failed'},400)}
 }
 Deno.serve(handler);

@@ -17,3 +17,8 @@ The app posts to a private incoming workflow URL. This is a proposed mapping. Ve
 5. Verify a controlled opt-in test and a verified test payment in the provider logs and on the phone. A sent row means webhook acceptance only. Review interrupted processing jobs against the provider before replaying them.
 
 Run `deno test --allow-env --node-modules-dir=none --no-lock tests/turbodev.deno.ts` for simulated delivery.
+
+## Lesson replies
+Apply 202612210003_lesson_notifications.sql after lesson_questions. A first answer queues one email to the question author's confirmed account address in the same transaction. The idempotency key uses the existing SMTP queue prefix followed by lesson-answer and the question UUID. The scheduled course-enquiry-receipts worker handles delivery and retries. Email content excludes the question and answer. Students sign in and open Notifications to read the reply.
+
+The inbox reads only the viewer's own accessible questions. Answer edits reset the unread flag. Visibility changes do not send mail or reset read status. The student workspace refreshes on focus and every 30 seconds while visible. Run tests/lesson-questions.sql in a seeded test project for a rolled-back integration check. It does not send email.

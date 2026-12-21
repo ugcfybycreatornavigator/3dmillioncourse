@@ -1,0 +1,57 @@
+.playerlayout .playerleft { grid-template-columns:minmax(0,1fr) }
+.playerlayout .playercard,.playerlayout .curriculum { overflow:hidden; border-radius:18px }
+.playerlayout .playerbody,.playerlayout .curriculum { overflow-wrap:anywhere }
+.playerlayout .playerbody p { white-space:pre-line;line-height:1.65 }
+.playerlayout .playerbody .actions { flex-wrap:wrap;gap:10px;margin-top:20px }
+.playerlayout .currhead {padding:20px}
+.playerlayout .currhead .progressbar {margin-bottom:0}
+.lesson-stage { background:#090e1c;color:white;overflow:hidden }
+.lesson-stage iframe {width:100%;border:0;display:block;aspect-ratio:16/9;min-height:320px}
+.lesson-stage iframe {min-height:clamp(480px,64vh,660px)}
+.lesson-stage:fullscreen {display:flex;flex-direction:column}
+.lesson-stage:fullscreen iframe {flex:1;min-height:0;aspect-ratio:auto}
+.lesson-tools,.lesson-tools button,.lesson-qa header,.qa-actions,.qa-actions label,
+.qa-actions small,.qa-byline,.qa-byline span,.qa-tabs {display:flex;align-items:center;gap:8px}
+.lesson-tools {justify-content:flex-end;flex-wrap:wrap;gap:0;padding:0 10px}
+.lesson-tools small {margin-right:auto;display:flex;gap:7px;align-items:center;color:#becae2;padding:10px 4px;font-size:12px;flex:1 1 210px}
+.lesson-tools small svg {flex:none}
+.lesson-stage:fullscreen .lesson-tools small {display:none}
+.lesson-tools button {padding:0 10px;min-height:44px;font-size:13px;color:#e2ebff}
+.lesson-qa {padding:clamp(16px,2vw,26px);overflow-wrap:anywhere;min-width:0}
+.adminshell .lesson-qa {max-width:940px;margin:auto}
+.lesson-qa header {gap:13px;margin-bottom:20px}
+.lesson-qa header span {display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:14px;background:#edf3ff;color:var(--blue)}
+.lesson-qa header button {margin-left:auto;flex-shrink:0}
+.lesson-qa h2 {font-size:22px;margin:0 0 4px}
+.lesson-qa p {margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+.lesson-qa form {padding:14px;background:#f8faff;border:1px solid #dce5f4;border-radius:14px}
+.lesson-qa textarea {display:block;resize:vertical;min-height:90px;width:100%;border-radius:10px;padding:13px;font-size:15px;line-height:1.5;background:white;color:var(--ink);border:1px solid #d7dfed}
+.lesson-qa :focus-visible,.lesson-stage button:focus-visible {outline:3px solid #709cff;outline-offset:2px}
+.qa-actions {justify-content:space-between;flex-wrap:wrap;margin-top:12px}
+.qa-actions label,.lesson-qa small,.qa-byline {font-size:13px;color:var(--muted)}
+.qa-actions input[type=checkbox] {width:18px;height:18px;accent-color:var(--blue);flex:none}
+.qa-actions svg {flex-shrink:0}
+.qa-actions .btn {min-height:42px;padding:10px 17px;font-size:14px}
+.qa-tabs {margin-top:16px;border-bottom:1px solid var(--line);gap:16px;flex-wrap:wrap}
+.qa-tabs button {font-size:13px;font-weight:700;color:var(--muted);min-height:44px;padding:0;border-bottom:2px solid transparent}
+.qa-tabs button[aria-pressed=true] {color:var(--blue);border-color:currentColor}
+.lesson-qa article {padding:20px 0;border-bottom:1px solid var(--line)}
+.lesson-qa article:last-child {border:0;padding-bottom:0}
+.qa-byline {flex-wrap:wrap;margin:6px 0}
+.qa-byline strong {color:var(--ink)}
+.qa-byline span {margin-left:auto;font-size:12px;padding:4px 9px;background:#f0f4fa;border-radius:9px}
+.lesson-qa .qa-text {white-space:pre-wrap;font-size:15px;color:var(--ink);margin:10px 0 14px}
+.qa-answer {background:#f3f7ff;border-radius:0 12px 12px 0;border-left:3px solid var(--blue);color:var(--blue);font-size:13px;padding:14px 16px}
+.qa-answer .qa-text {margin-bottom:0}
+.lesson-qa .qa-empty {text-align:center;padding:23px 0 4px}
+.lesson-qa [role=status] {color:#12725c;margin-top:12px}
+.lesson-qa [role=alert] {color:#ac273b;margin-top:12px}
+@media(max-width:650px){
+  .lesson-stage iframe {min-height:clamp(390px,54svh,510px)}
+  .qa-actions .btn {width:100%}
+  .qa-tabs {gap:12px}
+  .lesson-qa header span {display:none}
+  .lesson-qa textarea {font-size:16px}
+  .lesson-qa form {padding:10px}
+  .playerlayout {grid-template-columns:minmax(0,1fr)}
+}

@@ -11,13 +11,13 @@ export function MediaField({lesson,onChange,onError,onBusy=()=>{}}){
     return()=>{active=false};
   },[lesson?.id,lesson?.persisted]);
   async function submit(){try{const validated=normalizeFrameShare(url);setBusy(true);onBusy(true);if(demo){onChange({frameio_ready:true});setSaved(true);return}
-    const r=await frameCall({action:'save',lesson_id:lesson.id,url:validated});onChange({frameio_ready:r.ready});setSaved(!!r.ready);onError(validated.startsWith('https:')?'Share saved. Students can open it in Frame.io.':'Video saved for inline playback.');
+    const r=await frameCall({action:'save',lesson_id:lesson.id,url:validated});onChange({frameio_ready:r.ready});setSaved(!!r.ready);onError(validated.startsWith('https:')?'Review saved for in-course viewing.':'Video saved for inline playback.');
   }catch(e){onError(e.message)}finally{setBusy(false);onBusy(false)}}
   async function clear(){if(!confirm('Remove Frame.io link from this lesson?'))return;try{setBusy(true);onBusy(true);if(!demo)await frameCall({action:'remove',lesson_id:lesson.id});setUrl('');setSaved(false);onChange({frameio_ready:false})}catch(e){onError(e.message)}finally{setBusy(false);onBusy(false)}}
-  return <div className="mediafield frameio-field"><h3>Lesson video</h3><p className="muted">Share links open in Frame.io. For inline playback, use a V4 asset URL or file ID.</p>
+  return <div className="mediafield frameio-field"><h3>Lesson video</h3><p className="muted">A review link embeds the Frame.io viewer inside the lesson. Use a V4 file ID for direct playback with API access.</p>
     <label className="field"><span>Frame.io link or file ID</span><input type="text" placeholder="https://f.io/…" value={url} onChange={e=>{setUrl(e.target.value);setSaved(false)}} disabled={busy||(!demo&&!loaded)}/></label>
     <div className="actions"><button type="button" className="btn" disabled={busy||!url.trim()||(!demo&&!lesson.persisted)} onClick={submit}>{busy?'Saving…':'Save video file'}</button><button type="button" className="btn secondary" disabled={busy||(!saved&&!lesson.frameio_ready)} onClick={clear}>Remove video</button></div>
-    <p className="muted small">{saved?'Video linked. ':url.trim()?'Unsaved link. ':''}Check the share permissions in Frame.io. Students can copy the link.</p>
+    <p className="muted small">{saved?'Video linked. ':url.trim()?'Unsaved link. ':''}Review links can be copied. Check sharing and commenting permissions in Frame.io.</p>
     <p className="muted small"><ShieldCheck size={14}/> Inline video is not DRM-protected: screenshots, capture, or copying temporary media URLs cannot be prevented.</p>
   </div>
 }

@@ -18,3 +18,36 @@ test('share URLs retain their case and selected video',()=>{
  for(const url of ['https://f.io.example.org/yrwl_sB8','https://f.io@evil.com/yrwl_sB8','http://f.io/yrwl_sB8','https://f.io/foo/bar'])
   assert.throws(()=>normalizeFrameShare(url));
 });
+
+test('review viewer stays in the lesson and short links are resolved server-side',()=>{
+ const player=read('../src/main.jsx').split('function InlineFramePlayer')[1].split('function Learn()')[0];
+ assert.match(player,/shareUrl\(asset\?\.share\)/);
+ assert.match(player,/<iframe src=\{viewer\}/);
+ assert.doesNotMatch(player,/target="_blank"|allow-top-navigation|allow-popups/);
+ const handler=read('../supabase/functions/frameio-link/index.ts');
+ assert.match(handler,/redirect:'manual'/);
+ assert.match(handler,/shareUrl\(res.headers.get\('location'\)\)/);
+});
+
+import {viewerMark} from '../supabase/functions/_shared/viewer-mark.js';
+test('account watermark is stable, distinguishes users and excludes full phone numbers',()=>{
+ const mark=viewerMark(id,'+91 98765 43210');
+ assert.match(mark,/^ID \d{12,13} · ••3210$/);
+ assert.ok(mark.startsWith(viewerMark(id,null)));
+ assert.notEqual(viewerMark(id),viewerMark('12345678-90ab-4abc-915a-42abbbba5a98'));
+ assert.equal(viewerMark(id,'3210'),mark);
+});
+
+import {tracePattern,columns,rows,phases} from '../src/integrations/frameio/trace.js';
+test('viewer texture varies by account and phase and keeps local brightness balanced',()=>{
+ const mark=viewerMark(id);
+ const cells=tracePattern(mark,0);
+ assert.equal(cells.length,columns*rows);
+ assert.deepEqual(cells,tracePattern(mark,0));
+ assert.notDeepEqual(cells,tracePattern(mark+'9',0));
+ for(let phase=1;phase<phases;phase++)assert.notDeepEqual(cells,tracePattern(mark,phase));
+ for(let i=0;i<cells.length;i+=2){
+   assert.equal(Math.abs(cells[i]),1);
+   assert.equal(cells[i]+cells[i+1],0);
+ }
+});
