@@ -1,0 +1,84 @@
+.lesson-video {
+  position: relative;
+  grid-area: 1/1;
+  min-width: 0;
+  width: 100%;
+  aspect-ratio: 16/9;
+  max-height: 72svh;
+  background: radial-gradient(ellipse at center, #292724, #0e0e0e 80%);
+  overflow: hidden;
+}
+.lesson-video.portrait {
+  aspect-ratio: 4/3;
+}
+.lesson-video video,
+.lesson-stage .lesson-video video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  min-height: 0;
+  max-height: none;
+  background: transparent;
+}
+.lesson-video .video-status {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: #151411e8;
+  border: 1px solid #ffffff30;
+  color: #fff;
+  border-radius: 28px;
+  padding: 12px 18px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.lesson-video span.video-status {
+  pointer-events: none;
+}
+.lesson-video span.video-status svg {
+  animation: video-spin 1s linear infinite;
+}
+@keyframes video-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.mega-preview .lesson-video {
+  border-radius: 12px;
+}
+.lesson-stage:is(.expanded-stage, :fullscreen) .lesson-video {
+  aspect-ratio: auto;
+  max-height: none;
+  height: 100%;
+}
+@media (max-width: 620px) {
+  .lesson-video.portrait {
+    aspect-ratio: 9/16;
+    max-height: 68svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lesson-video span.video-status svg {
+    animation: none;
+  }
+}
+
+.study-room .lesson-stage:has(.lesson-video) .lesson-tools {
+  background: #121212;
+  border-top: 1px solid #ffffff14;
+  gap: 6px;
+  padding: 5px 10px;
+}
+.study-room .lesson-stage:has(.lesson-video) .lesson-tools button {
+  color: #f6f5f2;
+  min-height: 44px;
+  padding-inline: 12px;
+  font-size: 13px;
+}

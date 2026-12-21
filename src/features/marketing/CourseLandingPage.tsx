@@ -1,5 +1,6 @@
 'use client';
 
+import BrandLogo from '../../BrandLogo';
 import { CalendarDays, Clock } from 'lucide-react';
 import { useMetaPage } from '../../metaPixel';
 import { HeroVideo } from './HeroVideo';
@@ -155,10 +156,7 @@ export function CourseLandingPage({ heroOnly = false, hiddenFromSearch = false, 
           <div className="sw5-w">
             {!heroOnly && (
               <div className="sw5-logo-wrap" aria-label={course.brand}>
-                <span className="sw5-logo-badge" aria-hidden="true">3D</span>
-                <span className="sw5-logo-text">
-                  3d<span className="sw5-gold">millionaire</span>
-                </span>
+                <BrandLogo label={course.brand} width={130}/>
               </div>
             )}
 

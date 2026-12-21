@@ -51,3 +51,24 @@ test('viewer texture varies by account and phase and keeps local brightness bala
    assert.equal(cells[i]+cells[i+1],0);
  }
 });
+
+import {shareUrl} from '../supabase/functions/_shared/frame-share.js';
+test('MEGA paste retains the key and flags and discards iframe attributes',()=>{
+ const url='https://mega.nz/embed/Ab_cD-12#'+'X'.repeat(43);
+ for(const src of [url,url+'!1a']){
+  assert.equal(normalizeFrameShare(src),src);
+  assert.equal(normalizeFrameShare(`<iframe width="640" height="360" frameborder="0" src="${src}" allowfullscreen allow="autoplay;"></iframe>`),src);
+  assert.equal(shareUrl(src),src);
+ }
+ for(const invalid of [url.split('#')[0],url.replace('mega.nz','mega.nz.example.org'),url.replace('https','http'),url.replace('embed','file'),url+'<script>', '<iframe src="javascript:alert(1)"></iframe>']){
+  assert.throws(()=>normalizeFrameShare(invalid));
+  assert.equal(shareUrl(invalid),null);
+ }
+});
+
+test('escaped MEGA iframe from chat survives editor and server validation',()=>{
+ const url='https://mega.nz/embed/siRUVQLa#'+'k'.repeat(43)+'!1a';
+ const paste='\\<iframe width="640" height="360" frameborder="0" src="'+url.replace(':','\\:')+'" allowfullscreen allow="autoplay;">\\</iframe>';
+ assert.equal(shareUrl(normalizeFrameShare(paste)),url);
+ assert.throws(()=>normalizeFrameShare(paste.replace('mega.nz','mega.nz.example.org')));
+});

@@ -11,5 +11,8 @@ export function frameFileId(input){
   if(!ids.length)throw Error('No V4 File ID in URL. Paste the file UUID from Frame.io instead; short share links are not supported.');
   return ids.at(-1).toLowerCase();
 }
-import {shareUrl} from '../../../supabase/functions/_shared/frame-share.js';
-export function normalizeFrameShare(input){return shareUrl(input) || frameFileId(input)}
+import {shareUrl,megaEmbed} from '../../../supabase/functions/_shared/frame-share.js';
+export function normalizeFrameShare(input){const mega=megaEmbed(input);
+  if(mega)return mega;
+  if(typeof input==='string' && /<iframe|mega\.nz/i.test(input))throw Error('Paste the complete MEGA embed code or embed URL including the key after #.');
+  return shareUrl(input) || frameFileId(input)}

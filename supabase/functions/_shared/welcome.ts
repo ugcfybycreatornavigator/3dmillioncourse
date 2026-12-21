@@ -27,7 +27,7 @@ export function welcome(
     v.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
       .replaceAll('"', "&quot;");
   const html =
-    '<table role="presentation" width="100%" bgcolor="#f6f6f6"><tr><td align="center"><table role="presentation" width="100%" style="table-layout:fixed;max-width:580px;background:white;font:16px/1.55 Arial;color:#171717"><tr><td style="padding:24px;background:#141210;color:white;font-size:17px"><b style="background:#f2cf74;color:#141210;padding:6px;border-radius:5px;font-size:12px">3D</b> <b>' + brand + '</b></td></tr><tr><td style="padding:24px;overflow-wrap:anywhere">' +
+    '<table role="presentation" width="100%" bgcolor="#f6f6f6"><tr><td align="center"><table role="presentation" width="100%" style="table-layout:fixed;max-width:580px;background:white;font:16px/1.55 Arial;color:#171717"><tr><td style="padding:24px;background:#141210;color:white;font-size:17px"><img src="' + esc(new URL("/3dpm-dark.png", url).href) + '" alt="' + brand + '" width="136" height="30" style="display:block;border:0"></td></tr><tr><td style="padding:24px;overflow-wrap:anywhere">' +
     lines.map((l, i) => {
       if (i === 4) {
         return '<p>Course URL: <a style="word-break:break-all" href="' +

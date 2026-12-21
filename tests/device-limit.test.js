@@ -70,3 +70,10 @@ test('app enforces 2-device limit in Auth, Protected, signout, heartbeat, and Ac
   assert.match(app, /<ActiveDevicesCard db=\{db\} notify=\{notify\}\/>/);
   assert.match(app, /const publicUser=deviceStatus==='allowed'\?user:null;/);
 });
+
+test('device listing qualifies the stale timestamp against the device table',()=>{
+  const fix=fs.readFileSync(new URL('../supabase/migrations/202612210005_list_user_devices.sql',import.meta.url),'utf8');
+  assert.match(fix,/delete from public\.user_devices as stale\s+where stale\.user_id = v_uid\s+and stale\.last_seen_at </);
+  assert.match(fix,/where d\.user_id = v_uid/);
+  assert.doesNotMatch(gate,/202612190005_device_session_limit\.sql/);
+});

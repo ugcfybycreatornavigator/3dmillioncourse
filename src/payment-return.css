@@ -3,34 +3,34 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: #f7f6f2;
-  color: #211f1c;
+  background: var(--course-paper);
+  color: var(--course-ink);
 }
 .payment-return section {
   box-sizing: border-box;
   width: min(100%, 520px);
   padding: clamp(24px, 5vw, 48px);
   background: white;
-  border: 1px solid #e6e3dc;
-  border-top: 5px solid #efbf49;
+  border: 1px solid var(--course-line);
+  border-top: 5px solid var(--course-highlight);
   border-radius: 18px;
   box-shadow: 0 12px 36px #332a140a;
 }
 .payment-return strong { font-size: 14px; }
 .payment-return h1 { margin: 16px 0; font-size: clamp(28px, 5vw, 40px); line-height: 1.12; }
-.payment-return p { line-height: 1.65; color: #56524d; }
+.payment-return p { line-height: 1.65; color: var(--course-muted); }
 .payment-return div { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 16px; }
 .payment-return a { color: inherit; text-decoration: underline; font-size: 15px; }
 .payment-return div a {
   flex: 1 0 130px;
   padding: 14px 8px;
-  border: 1px solid #dedbd5;
+  border: 1px solid var(--course-line);
   border-radius: 9px;
   text-align: center;
   font-weight: 600;
   text-decoration: none;
 }
-.payment-return div a:first-child { background: #211f1c; color: white; border-color: #211f1c; }
+.payment-return div a:first-child { background: var(--course-ink); color: white; border-color: var(--course-ink); }
 .payment-return a:hover { text-decoration: underline; }
 
 .thanks-page {
@@ -41,14 +41,14 @@
   justify-content: center;
   padding: clamp(22px, 5vh, 60px) 16px;
   gap: 26px;
-  background: radial-gradient(#e9e4d8 0.85px, transparent 1px) center / 20px 20px, #faf8f2;
-  color: #211e19;
+  background: radial-gradient(#e9e4d8 0.85px, transparent 1px) center / 20px 20px, var(--course-paper);
+  color: var(--course-ink);
   text-align: center;
   overflow: clip;
 }
 .thanks-page a { display: inline-flex; align-items: center; gap: 8px; color: inherit; }
 .thanks-brand { font-size: 21px; font-weight: 800; letter-spacing: -.055em; }
-.thanks-brand svg { fill: #ffce45; }
+.thanks-brand svg { fill: var(--course-highlight); }
 .thanks-page section {
   width: min(100%, 510px);
   padding: 32px clamp(18px, 5vw, 48px) 36px;
@@ -64,23 +64,23 @@
   letter-spacing: -.06em;
   margin: 16px 0 12px;
 }
-.thanks-page p { max-width: 355px; margin: auto; color: #635f59; font-size: 16px; line-height: 1.55; }
+.thanks-page p { max-width: 355px; margin: auto; color: var(--course-muted); font-size: 16px; line-height: 1.55; }
 .thanks-course {
   display: flex; align-items: center; gap: 14px; text-align: left;
-  border: 1px solid #ece8e1; background: #fbfaf7; padding: 16px;
+  border: 1px solid var(--course-line); background: var(--course-paper); padding: 16px;
   border-radius: 14px; margin: 26px 0 14px;
 }
 .thanks-course svg { flex: none; }
-.thanks-course small { display: block; font-size: 13px; color: #716b60; margin-bottom: 3px; }
+.thanks-course small { display: block; font-size: 13px; color: var(--course-muted); margin-bottom: 3px; }
 .thanks-course strong { font-size: 16px; letter-spacing: -.025em; }
 .thanks-page .thanks-login {
-  background: #ffce45; border: 1px solid #efbd30; border-radius: 13px;
+  background: var(--course-button); border: 1px solid var(--course-gold); border-radius: 13px;
   width: 100%; justify-content: center; font-size: 16px; font-weight: 700;
   min-height: 54px; box-shadow: 0 2px #dda627;
 }
-.thanks-login:hover { background: #ffc62a; }
+.thanks-login:hover { filter:brightness(1.04); }
 .thanks-page .thanks-tip { font-size: 13px; margin-top: 20px; }
-.thanks-page footer { display: flex; align-items: center; gap: 16px; font-size: 14px; font-weight: 600; color: #58534b; }
+.thanks-page footer { display: flex; align-items: center; gap: 16px; font-size: 14px; font-weight: 600; color: var(--course-muted); }
 .thanks-page footer a { min-height: 44px; }
 .thanks-page footer a:hover { text-decoration: underline; }
 .thanks-page footer span { width: 1px; height: 14px; background: #d9d3c8; }
@@ -93,7 +93,7 @@
     background: #ffbe25; width: 7px; height: 13px; border-radius: 2px;
     animation: thanks-pop 1.65s both;
   }
-  .thanks-art i:nth-child(3n) { background: #8461dc; }
+  .thanks-art i:nth-child(3n) { background: #d5a441; }
   .thanks-art i:nth-child(4n) { background: #ff7858; }
   .thanks-art i:nth-child(5n) { background: #289e91; border-radius: 50%; height: 7px; }
 }

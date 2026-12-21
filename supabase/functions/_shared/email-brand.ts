@@ -1,4 +1,4 @@
-export const brand = "3dmillionaire";
+export const brand = "3D Printing Millionaire";
 
 export function sender(address: string) {
   return { name: brand, address };
@@ -12,7 +12,7 @@ function normalize(value: string) {
 
 export function brandedEmail(subject: string, body: string) {
   const title = normalize(subject).trim();
-  const text = normalize(body).replace(/Team 3D Printing Millionaire\s*$/i, "Team " + brand);
+  const text = normalize(body);
   return {
     subject: title.includes(brand) ? title : title ? brand + " | " + title : brand,
     text: text.includes(brand) ? text : text + "\n\nTeam " + brand,

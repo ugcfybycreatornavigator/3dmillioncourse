@@ -1,3 +1,5 @@
+import BrandLogo from '../../BrandLogo';
+import {ToolStatus} from '../lab/ToolAccess';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../../lib';
@@ -807,8 +809,7 @@ export default function Community({ user, admin = false, profile, notify = () =>
               <div className="cf-community-card cf-rail-shell">
                 <div className="cf-rail-brandrow">
                   <Link to="/" className="cf-community-wordmark">
-                    <span className="cf-mark">3D</span>
-                    <span>3dmillionaire</span>
+                    <BrandLogo width={116}/>
                   </Link>
                   <Link to={user ? '/app' : '/login?next=%2Fcommunity'} className="cf-rail-mobile-cta">
                     {user ? 'Dashboard' : 'Sign in'}
@@ -844,7 +845,7 @@ export default function Community({ user, admin = false, profile, notify = () =>
                         <Icon size={16} />
                       </span>
                       <span className="cf-tool-item-copy">
-                        <strong>{name}</strong>
+                        <strong>{name} <ToolStatus id={to.split('/').pop()}/></strong>
                         <small>{desc}</small>
                       </span>
                       <ArrowUpRight className="cf-tool-item-arrow" size={14} aria-hidden="true" />

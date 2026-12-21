@@ -1,3 +1,4 @@
+import {ToolStatus} from '../lab/ToolAccess';
 import { useEffect, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Box, Heart, IndianRupee, Layers3, LockKeyhole, MessageCircle, Repeat2 } from 'lucide-react';
 import { MarketingLink as Link } from './adapters';
@@ -162,7 +163,7 @@ export function PublicCommunitySection() {
                     <Icon size={19} />
                   </span>
                   <span className="sw5-pcom-tool-copy">
-                    <strong>{name}</strong>
+                    <strong>{name} <ToolStatus id={href.split('/').pop()}/></strong>
                     <small>{desc}</small>
                   </span>
                   <ArrowUpRight className="sw5-pcom-tool-arrow" size={16} aria-hidden="true" />

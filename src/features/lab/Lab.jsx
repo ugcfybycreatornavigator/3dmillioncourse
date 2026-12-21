@@ -1,7 +1,8 @@
+import {ToolGate,ToolStatus,useToolAccess} from './ToolAccess';
 
 import React,{useState,useEffect,useMemo,useRef} from 'react';
 import {Link,useNavigate,useParams} from 'react-router-dom';
-import {Rocket,Box,Calculator,FileSearch,ShieldAlert,BookOpen,Users,Package,ClipboardCheck,IndianRupee,ArrowRight,ChevronRight,Check,Download,Edit3,Trash2,Plus,Save,RotateCcw,RefreshCw,ExternalLink,CheckCircle2,Upload,SlidersHorizontal,TrendingUp,Lightbulb,Briefcase,Printer,Search,X} from 'lucide-react';
+import {Rocket,Box,Calculator,FileSearch,ShieldAlert,Users,Package,ClipboardCheck,IndianRupee,ArrowRight,ChevronRight,Check,Download,Edit3,Trash2,Plus,Save,RotateCcw,ExternalLink,Upload,SlidersHorizontal,TrendingUp,Briefcase,Printer,Search,X} from 'lucide-react';
 import {money,businessMetrics} from './calculators';
 import {calculatePrintCost,defaultPrint,defaultSettings,currencies,formatPrice,restorePrint} from './printCost';
 import {parseMesh} from './mesh';
@@ -49,7 +50,7 @@ const LIBRARIES=[
 
 function Panel({children,className=''}){return <section className={'lab-panel '+className}>{children}</section>}
 function Heading({eyebrow,title,children}){return <header className="lab-heading"><div><div className="lab-eyebrow">{eyebrow}</div><h1>{title}</h1></div>{children&&<div className="lab-head-actions">{children}</div>}</header>}
-function ItemGrid({items,onSelect}){return <div className="lab-grid">{items.map(({id,name,icon:Icon,description})=><button type="button" className="lab-feature" key={id} onClick={()=>onSelect(id)}><span className="lab-feature-icon"><Icon size={23}/></span><strong>{name}</strong><span>{description}</span><ArrowRight size={18} className="lab-feature-arrow"/></button>)}</div>}
+function ItemGrid({items,onSelect}){const {enabled}=useToolAccess();return <div className="lab-grid">{items.map(({id,name,icon:Icon,description})=><button type="button" className="lab-feature" disabled={items===TOOLS&&!enabled(id)} key={id} onClick={()=>onSelect(id)}><span className="lab-feature-icon"><Icon size={23}/></span><strong>{name}</strong><span>{description}</span>{items===TOOLS&&!enabled(id)?<ToolStatus id={id}/>:<ArrowRight size={18} className="lab-feature-arrow"/>}</button>)}</div>}
 function NumberInput({title,value,onChange}){return <label className="lab-input"><span>{title}</span><input type="number" inputMode="decimal" step="any" min="0" value={value} onChange={e=>onChange(e.target.value)}/></label>}
 function Empty({title,description}){return <div className="lab-empty"><Box/><h3>{title}</h3><p>{description}</p></div>}
 function Metric({title,value,sub}){return <div className="lab-metric"><span>{title}</span><strong>{value}</strong>{sub&&<small>{sub}</small>}</div>}
@@ -197,7 +198,7 @@ function CostTool({userId}){
 }
 function MeshCanvas({mesh}){
  const ref=useRef(null),[angle,setAngle]=useState(.5),[tilt,setTilt]=useState(.3);
- useEffect(()=>{const c=ref.current;if(!c||!mesh)return;const ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#f4f7fd';ctx.fillRect(0,0,w,h);
+ useEffect(()=>{const c=ref.current;if(!c||!mesh)return;const ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#fcfaf5';ctx.fillRect(0,0,w,h);
   const maxDim=Math.max(1,...mesh.dimensions), scale=Math.min(w,h)*.57/maxDim,ca=Math.cos(angle),sa=Math.sin(angle),ct=Math.cos(tilt),st=Math.sin(tilt);
   const transform=v=>{const [x,y,z]=v.map((val,i)=>val-mesh.center[i]);const a=ca*x-sa*y,b=sa*x+ca*y;return [w/2+(a*scale),h/2-((b*st+z*ct)*scale),b*ct-z*st]};
   // Bound DOM painting for large models: draw a representative subset.
@@ -281,7 +282,7 @@ function BusinessCalc(){const [x,setX]=useState({investment:150000,fixedMonthly:
 function Finder(){return <><Heading eyebrow="MODEL DISCOVERY" title="STL Finder"/><div className="lab-grid">{LIBRARIES.map(([name,url])=><a className="lab-feature" target="_blank" rel="noopener noreferrer" href={url} key={name}><span className="lab-feature-icon"><ExternalLink/></span><strong>{name}</strong><span>Browse models and check the creator's commercial-use licence before selling prints.</span><ExternalLink size={16} className="lab-feature-arrow"/></a>)}</div><InlineNotice>External sites maintain their own download, attribution and licensing policies. 3dmillionaire does not verify permissions automatically.</InlineNotice></>}
 function Utilities(){const [value,setValue]=useState(100),[from,setFrom]=useState('mm');const mm=Number(value)*(from==='inch'?25.4:from==='cm'?10:1);return <><Heading eyebrow="MAKER TOOLKIT" title="Utilities"/><div className="lab-two"><Panel><h2>Length converter</h2><div className="lab-fields"><NumberInput title="Value" value={value} onChange={setValue}/><label className="lab-input"><span>Input unit</span><select value={from} onChange={e=>setFrom(e.target.value)}><option value="mm">Millimetres</option><option value="cm">Centimetres</option><option value="inch">Inches</option></select></label></div><div className="lab-stats"><Metric title="Millimetres" value={mm.toFixed(2)}/><Metric title="Centimetres" value={(mm/10).toFixed(2)}/><Metric title="Inches" value={(mm/25.4).toFixed(3)}/></div></Panel><Panel><h2>Download templates</h2>{[['Product costing',['Product','Material','Units','Unit cost','Price'],[['Sample','PLA','1','100','250']]],['Order tracking',['Customer','Item','Amount','Status'],[['Sample','Model','250','New']]],['Print checklist',['Step','Complete'],MILESTONES.map(s=>[s,'No'])]].map(([name,columns,rows])=><button className="lab-download" key={name} onClick={()=>downloadCSV(name.toLowerCase().replaceAll(' ','-')+'.csv',columns,rows)}><Download size={17}/>{name} CSV</button>)}</Panel></div></>}
 function ToolsView({userId,view,onSelect}){if(!view)return <><Heading eyebrow="3DPM TOOLKIT" title="3D Printing Studio"/><ItemGrid items={TOOLS} onSelect={onSelect}/></>;
- return view==='print-cost'?<CostTool userId={userId}/>:view==='studio'?<MeshTool/>:view==='stl-fixer'?<MeshTool diagnostics/>:view==='stl-finder'?<Finder/>:view==='print-doctor'?<Doctor/>:view==='calculators'?<BusinessCalc/>:<Utilities/>}
+ return <ToolGate id={view}>{view==='print-cost'?<CostTool userId={userId}/>:view==='studio'?<MeshTool/>:view==='stl-fixer'?<MeshTool diagnostics/>:view==='stl-finder'?<Finder/>:view==='print-doctor'?<Doctor/>:view==='calculators'?<BusinessCalc/>:<Utilities/>}</ToolGate>}
 function entryMargin(kind,content){
  if(kind!=='products'&&kind!=='pricing')return null;
  const cost=Number(content?.cost),price=Number(content?.price);
@@ -366,8 +367,8 @@ function SimpleEntryForm({kind,placeholder,fields,userId,exportColumns}){
    {store.error&&<InlineNotice>{store.error}</InlineNotice>}
    <div className="lab-records">
     {store.loading?<p className="lab-muted lab-saved-empty">Loading saved entries…</p>:filtered.length?filtered.map(x=>{
-     const meta=fields.slice(1).filter(([k,_,type])=>type!=='textarea'&&x.content?.[k]!==''&&x.content?.[k]!=null).slice(0,4);
-     const notes=fields.find(([k,_,type])=>type==='textarea'&&x.content?.[k]);
+     const meta=fields.slice(1).filter(([k,,type])=>type!=='textarea'&&x.content?.[k]!==''&&x.content?.[k]!=null).slice(0,4);
+     const notes=fields.find(([k,,type])=>type==='textarea'&&x.content?.[k]);
      const margin=entryMargin(kind,x.content);
      const isEditing=edit===x.id;
      return <article key={x.id} className={`lab-record${isEditing?' is-editing':''}`}>
@@ -440,6 +441,7 @@ export default function Lab({userId,section='tools',publicMode=false}){
  </div>;
 }
 export function LabOverview({userId}){
+ const {enabled}=useToolAccess();
  const calculations=useWorkspace('calculations',userId);
  const milestones=useWorkspace('checklist',userId);
  const products=useWorkspace('products',userId);
@@ -448,8 +450,8 @@ export function LabOverview({userId}){
  {name:'Launch roadmap',value:milestones.loading?'…':`${finished} / ${MILESTONES.length}`,caption:'Business launch milestones',icon:ClipboardCheck,href:'/app/launchpad/checklist'},
  {name:'Product ideas',value:products.loading?'…':products.items.length,caption:'Products in your shortlist',icon:Package,href:'/app/launchpad/products'}];
  return <section className="cf-studio-overview" aria-label="Your 3D printing workspace">
- <div className="lab-overview"><div className="lab-overview-copy"><span className="lab-eyebrow">3D STUDIO · YOUR WORKSPACE</span><h2>From course lessons to real projects.</h2><p>Inspect 3D models, estimate production costs and build your business plan from one connected dashboard.</p><div className="lab-actions"><Link className="btn" to="/app/tools/studio">Open 3D Studio <ArrowRight size={16}/></Link><Link className="btn secondary" to="/app/launchpad">Business Launchpad <Rocket size={16}/></Link></div></div><div className="lab-overview-visual"><div><Printer size={32}/><span>3D PRINTING LAB</span></div><div className="lab-overview-stats"><span><strong>7</strong> Tools</span><span><strong>6</strong> Launchpad areas</span><span><strong>10</strong> Milestones</span></div></div></div>
- <div className="cf-studio-metrics">{tally.map(({name,value,caption,icon:Icon,href})=><Link to={href} className="cf-studio-metric" key={name}><span className="cf-studio-metric-icon"><Icon size={20}/></span><span className="cf-studio-metric-label">{name}</span><strong>{value}</strong><small>{caption}</small><ArrowRight className="cf-studio-metric-arrow" size={17}/></Link>)}</div>
+ <div className="lab-overview"><div className="lab-overview-copy"><span className="lab-eyebrow">3D STUDIO · YOUR WORKSPACE</span><h2>From course lessons to real projects.</h2><p>Inspect 3D models, estimate production costs and build your business plan from one connected dashboard.</p><div className="lab-actions">{enabled('studio')?<Link className="btn" to="/app/tools/studio">Open 3D Studio <ArrowRight size={16}/></Link>:<Link className="btn" to="/app/tools">Browse 3D tools <ArrowRight size={16}/></Link>}<Link className="btn secondary" to="/app/launchpad">Business Launchpad <Rocket size={16}/></Link></div></div><div className="lab-overview-visual"><div><Printer size={32}/><span>3D PRINTING LAB</span></div><div className="lab-overview-stats"><span><strong>7</strong> Tools</span><span><strong>6</strong> Launchpad areas</span><span><strong>10</strong> Milestones</span></div></div></div>
+ <div className="cf-studio-metrics">{tally.map(({name,value,caption,icon:Icon,href})=><Link to={href} className="cf-studio-metric" key={name}><span className="cf-studio-metric-icon"><Icon size={20}/></span><span className="cf-studio-metric-label">{name}</span><strong>{href.endsWith('/print-cost')&&!enabled('print-cost')?'Locked':value}</strong><small>{caption}</small><ArrowRight className="cf-studio-metric-arrow" size={17}/></Link>)}</div>
  {(calculations.error||milestones.error||products.error)&&<p className="lab-muted">Workspace metrics require Supabase and the 3DPM workspace migration. Course progress above remains available.</p>}
  </section>;
 }

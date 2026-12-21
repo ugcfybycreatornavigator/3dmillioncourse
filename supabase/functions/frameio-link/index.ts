@@ -1,5 +1,5 @@
 import {viewerMark} from '../_shared/viewer-mark.js';
-import {shareUrl} from '../_shared/frame-share.js';
+import {shareUrl,megaEmbed} from '../_shared/frame-share.js';
 import {cors,reply,service,userFor} from '../_shared/common.ts';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function parseFileId(input:unknown):string{
@@ -17,7 +17,7 @@ async function reviewViewer(input:string){
  const res=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(8000)});
  const viewer=shareUrl(res.headers.get('location'));
  await res.body?.cancel();
- if(!viewer||new URL(viewer).hostname==='f.io')throw Error('Frame.io review is unavailable');
+ if(!viewer||megaEmbed(viewer)||new URL(viewer).hostname==='f.io')throw Error('Frame.io review is unavailable');
  return viewer;
 }
 async function playbackURL(fileId:string){
@@ -44,9 +44,11 @@ export async function handler(req:Request){
   if(body.action==='play'&&!isAdmin){const {data,error}=await s.rpc('frameio_user_can_open',{who:user.id,lid:body.lesson_id});if(error)throw error;if(!data)return reply({error:'Course enrollment or prerequisite required'},403)}
   const {data:lesson,error:le}=await s.from('lessons').select('id,frameio_ready').eq('id',body.lesson_id).maybeSingle();if(le)throw le;if(!lesson)return reply({error:'Lesson not found'},404);
   if(body.action==='save'){
-   let source=shareUrl(body.url);
+   let source=megaEmbed(body.url)||shareUrl(body.url);
    if(source)source=await reviewViewer(source);
    else{
+    if(typeof body.url==='string' && /mega\.nz|<iframe/i.test(body.url))
+      throw Error('Paste the complete MEGA embed code or URL including the key after #.');
     const fileId=parseFileId(body.url);
     await playbackURL(fileId);
     source='https://next.frame.io/files/'+fileId;
@@ -61,7 +63,7 @@ export async function handler(req:Request){
   }
   const {data:link,error:readErr}=await s.from('frameio_lesson_links').select('share_url').eq('lesson_id',lesson.id).maybeSingle();if(readErr)throw readErr;
   if(body.action==='get')return reply({url:link?.share_url||'',ready:!!link});
-  if(!link?.share_url||!lesson.frameio_ready)return reply({error:'No Frame.io file configured'},404);
+  if(!link?.share_url||!lesson.frameio_ready)return reply({error:'No lesson video configured'},404);
   const share=shareUrl(link.share_url);
   const asset=share?{share:await reviewViewer(share)}:await playbackURL(parseFileId(link.share_url));
   if(!isAdmin){const {error:pe}=await s.rpc('frameio_register_open',{who:user.id,lid:lesson.id});if(pe)throw pe;}

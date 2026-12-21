@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Monitor, Smartphone, Tablet, ShieldAlert, LogOut, RefreshCw, Trash2 } from 'lucide-react';
+import { MonitorSmartphone, Monitor, Smartphone, Tablet, ShieldAlert, LogOut, RefreshCw, Trash2 } from 'lucide-react';
 import { getDeviceId, listDevices, MAX_ACTIVE_DEVICES, unregisterDevice } from './devices';
 
 function DeviceIcon({ label }) {
@@ -106,7 +106,7 @@ export function ActiveDevicesCard({ db, notify = () => {} }) {
       setDevices(res.devices);
       setUnconfigured(res.unconfigured);
     } catch (e) {
-      setError(e?.message || 'Could not load active devices.');
+      setError('Couldn’t load devices. Use the refresh button to try again.');
     } finally {
       setLoading(false);
     }
@@ -126,7 +126,7 @@ export function ActiveDevicesCard({ db, notify = () => {} }) {
       setDevices((old) => old.filter((d) => d.device_id !== device.device_id));
       notify('Device removed. It will be signed out on its next check.');
     } catch (e) {
-      setError(e?.message || 'Could not remove device.');
+      setError('Couldn’t remove this device. Please try again.');
     } finally {
       setRemovingId('');
     }
@@ -138,16 +138,18 @@ export function ActiveDevicesCard({ db, notify = () => {} }) {
     <section className="card device-account-card" aria-labelledby="active-devices-title">
       <div className="device-account-head">
         <div>
-          <h2 id="active-devices-title">
-            Active devices ({Math.min(devices.length, MAX_ACTIVE_DEVICES)} / {MAX_ACTIVE_DEVICES})
-          </h2>
-          <p>You can stay signed in on up to {MAX_ACTIVE_DEVICES} devices at the same time.</p>
+          <div className="account-heading">
+            <MonitorSmartphone size={20}/>
+            <h2 id="active-devices-title">Active devices</h2>
+            {!loading&&!error&&!unconfigured&&<span>{devices.length} / {MAX_ACTIVE_DEVICES}</span>}
+          </div>
+          <p>Stay signed in on up to {MAX_ACTIVE_DEVICES} devices at once.</p>
         </div>
         <button
           type="button"
           className="iconbtn"
           onClick={load}
-          disabled={loading}
+          disabled={loading||!!removingId}
           aria-label="Refresh active devices"
           title="Refresh devices"
         >
@@ -161,9 +163,9 @@ export function ActiveDevicesCard({ db, notify = () => {} }) {
         </div>
       )}
 
-      {unconfigured ? (
+      {error&&!devices.length ? null : unconfigured ? (
         <div className="device-empty">
-          Device tracking is waiting for the database migration (<code>202612190005_device_session_limit.sql</code>).
+          Device information is temporarily unavailable.
         </div>
       ) : loading && devices.length === 0 ? (
         <div className="device-empty">Loading active devices…</div>
@@ -189,7 +191,7 @@ export function ActiveDevicesCard({ db, notify = () => {} }) {
                   <button
                     type="button"
                     className="btn secondary device-row-btn device-remove-btn"
-                    disabled={removingId === device.device_id}
+                    disabled={loading||!!removingId}
                     onClick={() => removeDevice(device)}
                   >
                     <Trash2 size={14} aria-hidden="true" />

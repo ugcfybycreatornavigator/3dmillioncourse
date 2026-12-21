@@ -18,9 +18,9 @@ test('Homepage uses VSL and the full landing page is unlisted',()=>{
  assert.match(landing,/6 Hours of Modules/);
  assert.match(landing,/Millionaire/);
 });
-test('Marketing palette is scoped and dashboard blue remains untouched',()=>{
+test('Marketing gold pairs with a high contrast workspace gold',()=>{
  assert.match(css,/\.sw5\{[^}]*--blue:#C9932F/);
- assert.match(read('src/style.css'),/--blue:#2458e8/);
+ assert.match(read('src/style.css'),/--accent:#805611/);
 });
 test('Marketing CTA resolves configured course id or published matching course',()=>{
  assert.match(landing,/VITE_LANDING_COURSE_ID/);

@@ -1,3 +1,4 @@
+import BrandLogo from '../../../BrandLogo';
 import { MarketingLink as Link } from '../adapters';
 import { BRAND_CONFIG } from '../config/brand';
 import { LegalLinks } from '../LegalLinks';
@@ -13,7 +14,7 @@ export function LegalPage({ eyebrow, title, intro, sections }: {
 }) {
   return <div className="legal-page">
     <header className="legal-header">
-      <Link href="/" className="legal-brand"><span aria-hidden="true">3D</span><strong>3d<em>millionaire</em></strong></Link>
+      <Link href="/" className="legal-brand"><BrandLogo width={128}/></Link>
       <Link href="/" className="legal-home">Back to course ↗</Link>
     </header>
     <main className="legal-main">

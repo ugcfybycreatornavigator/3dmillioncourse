@@ -21,6 +21,7 @@ export function CourseHeader({title,focus,onFocus}){
 }
 
 export function Outline({lessons,chapters,topics,current,select,assessment,onQuestions}){
+  const prerequisite=lessons.find(l=>!l.done||!l.passed);
   const done=lessons.filter(l=>l.done&&l.passed).length;
   const progress=percent(done,lessons.length);
   const groups=groupedLessons(lessons,chapters,topics);
@@ -54,7 +55,9 @@ export function Outline({lessons,chapters,topics,current,select,assessment,onQue
             {t.lessons.map(l=><React.Fragment key={l.id}>
               <button className="outline-item" aria-current={l.id===current?.id?'step':undefined} disabled={l.locked} onClick={()=>selectLesson(l.id)}>
                 <span>{l.locked?<Lock size={15}/>:l.done?<CheckCircle2 size={17}/>:<Play size={14} fill="currentColor"/>}</span>
-                <div>{l.title}<small><Clock size={12}/> {l.duration} min{l.done?' · Completed':l.id===current?.id?' · Current lesson':''}</small></div>
+                <div>{l.title}<small><Clock size={12}/> {l.duration} min{l.done?' · Completed':l.id===current?.id?' · Current lesson':''}</small>
+                  {l.locked&&prerequisite&&<small className="lesson-requirement">{prerequisite.done?'Pass “'+prerequisite.quiz.title+'”':'Complete “'+prerequisite.title+'”'} first</small>}
+                </div>
               </button>
               {l.quiz&&<button className="outline-item" disabled={l.locked||!l.done} onClick={()=>assessment(l)}>
                 <span><FileQuestion size={16}/></span><div>{l.quiz.title}<small>{l.passed?'Passed':'Required assessment'}</small></div>
@@ -79,10 +82,10 @@ export const PrintIllustration=React.memo(function PrintIllustration(){
       const r=radius*(1+(.035+.06*t)*Math.cos(5*a+t*5));
       return [(168+r*Math.cos(a)).toFixed(1),(297-t*249+.29*r*Math.sin(a)).toFixed(1)].join(',');
     });
-    return <polygon key={i} points={points.join(' ')} fill="#132849" stroke="url(#print-thread)" strokeWidth="1.45"/>;
+    return <polygon key={i} points={points.join(' ')} fill="#191812" stroke="url(#print-thread)" strokeWidth="1.45"/>;
   });
   return <svg className="print-art" viewBox="0 0 336 337" aria-hidden="true">
-    <defs><linearGradient id="print-thread"><stop stopColor="#4a6aff"/><stop offset=".32" stopColor="#9ccfff"/><stop offset=".6" stopColor="#6a8bff"/><stop offset="1" stopColor="#91baff"/></linearGradient></defs>
+    <defs><linearGradient id="print-thread"><stop stopColor="#d5a441"/><stop offset=".32" stopColor="#f4d27e"/><stop offset=".6" stopColor="#d5a441"/><stop offset="1" stopColor="#f4d27e"/></linearGradient></defs>
     {layers}
   </svg>
 });

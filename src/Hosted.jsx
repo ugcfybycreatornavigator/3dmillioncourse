@@ -1,7 +1,8 @@
+import BrandLogo from './BrandLogo';
 import { openCheckout, useMetaPage } from './metaPixel';
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Box, Layers, LifeBuoy } from "lucide-react";
+import { ArrowRight, Box, LifeBuoy } from "lucide-react";
 import "./payment-return.css";
 import { db } from "./lib";
 
@@ -90,7 +91,7 @@ export function Confirmation({ failed = false }) {
   useMetaPage(failed ? null : 'thanks');
   if (!failed) return <main className="thanks-page">
     <Link className="thanks-brand" to="/" aria-label="3dmillionaire home">
-      <Layers size={23} strokeWidth={2.5}/>3dmillionaire
+      <BrandLogo/>
     </Link>
     <section aria-labelledby="thanks-title">
       <Celebration/>
@@ -108,7 +109,7 @@ export function Confirmation({ failed = false }) {
     <footer><Link to="/contact"><LifeBuoy size={16}/>Contact support</Link><span/><Link to="/">Back home</Link></footer>
   </main>;
   return <main className="payment-return"><section>
-    <strong>3dmillionaire</strong>
+    <BrandLogo/>
     <h1>Payment incomplete</h1>
     <p>If you weren’t charged, you can try again without filling out the form. If money left your account, contact support before paying again.</p>
     <div>

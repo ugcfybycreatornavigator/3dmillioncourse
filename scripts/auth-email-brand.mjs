@@ -14,17 +14,28 @@ for (const key of ["confirmation", "magic_link", "invite", "recovery", "email_ch
   changes["mailer_subjects_" + key] = subject;
   changes["mailer_templates_" + key + "_content"] = html;
 }
-if (process.argv.includes("--apply")) {
+const apply = process.argv.includes("--apply");
+if (apply || process.argv.includes("--check")) {
   const ref = readFileSync("supabase/.temp/project-ref", "utf8").trim();
   const token = process.env.SUPABASE_ACCESS_TOKEN;
   if (!token || !/^[a-z0-9]{20}$/.test(ref)) throw Error("Requires linked project and SUPABASE_ACCESS_TOKEN");
-  const result = await fetch("https://api.supabase.com/v1/projects/" + ref + "/config/auth", {
-    method: "PATCH",
-    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-    body: JSON.stringify(changes),
-  });
-  if (!result.ok) throw Error("Auth update failed, HTTP " + result.status);
-  console.log("Applied email branding for " + ref);
+  const endpoint = "https://api.supabase.com/v1/projects/" + ref + "/config/auth";
+  const headers = { Authorization: "Bearer " + token, "Content-Type": "application/json" };
+  if (apply) {
+    const result = await fetch(endpoint, { method: "PATCH", headers, body: JSON.stringify(changes) });
+    if (!result.ok) throw Error("Auth update failed, HTTP " + result.status);
+  }
+  const check = await fetch(endpoint, { headers });
+  if (!check.ok) throw Error("Auth verification failed, HTTP " + check.status);
+  const remote = await check.json();
+  const mismatches = Object.keys(changes).filter(key => remote[key] !== changes[key]);
+  console.log("Sender:", remote.smtp_sender_name, "Custom SMTP:", !!remote.smtp_host);
+  if (mismatches.length) {
+    console.error("Unmatched settings:", mismatches.join(", "));
+    process.exitCode = 1;
+  } else {
+    console.log("Verified sender, six Auth subjects and six templates for " + ref);
+  }
 } else {
   console.log("Validated six Auth email templates. No remote changes.");
 }

@@ -10,25 +10,25 @@ verify_jwt = false
 verify_jwt = false
 
 [auth.email.template.confirmation]
-subject = "3dmillionaire | Confirm your email"
+subject = "3D Printing Millionaire | Confirm your email"
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.magic_link]
-subject = "3dmillionaire | Your sign-in code"
+subject = "3D Printing Millionaire | Your sign-in code"
 content_path = "./supabase/templates/magic_link.html"
 
 [auth.email.template.recovery]
-subject = "3dmillionaire | Reset your password"
+subject = "3D Printing Millionaire | Reset your password"
 content_path = "./supabase/templates/recovery.html"
 
 [auth.email.template.invite]
-subject = "3dmillionaire | Your invitation"
+subject = "3D Printing Millionaire | Your invitation"
 content_path = "./supabase/templates/invite.html"
 
 [auth.email.template.email_change]
-subject = "3dmillionaire | Confirm your email change"
+subject = "3D Printing Millionaire | Confirm your email change"
 content_path = "./supabase/templates/email_change.html"
 
 [auth.email.template.reauthentication]
-subject = "3dmillionaire | Verify your identity"
+subject = "3D Printing Millionaire | Verify your identity"
 content_path = "./supabase/templates/reauthentication.html"

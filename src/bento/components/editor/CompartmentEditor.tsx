@@ -167,17 +167,17 @@ export function CompartmentEditor() {
         >
           <defs>
             <linearGradient id="grid-cavity" x2="0%" y2="100%">
-              <stop stopColor="#d9e2ec" />
-              <stop offset="12%" stopColor="#eef2f7" />
-              <stop offset="38%" stopColor="#f6f8fb" />
-              <stop offset="100%" stopColor="#eef2f7" />
+              <stop stopColor="var(--line)" />
+              <stop offset="12%" stopColor="#f2efe8" />
+              <stop offset="38%" stopColor="var(--tint)" />
+              <stop offset="100%" stopColor="#f2efe8" />
             </linearGradient>
             <linearGradient id="grid-cavity-side" x2="100%" y2="0%">
-              <stop stopColor="#17223a" stopOpacity=".10" />
-              <stop offset="12%" stopColor="#17223a" stopOpacity=".025" />
-              <stop offset="36%" stopColor="#17223a" stopOpacity="0" />
-              <stop offset="93%" stopColor="#17223a" stopOpacity="0" />
-              <stop offset="100%" stopColor="#17223a" stopOpacity=".04" />
+              <stop stopColor="var(--charcoal)" stopOpacity=".10" />
+              <stop offset="12%" stopColor="var(--charcoal)" stopOpacity=".025" />
+              <stop offset="36%" stopColor="var(--charcoal)" stopOpacity="0" />
+              <stop offset="93%" stopColor="var(--charcoal)" stopOpacity="0" />
+              <stop offset="100%" stopColor="var(--charcoal)" stopOpacity=".04" />
             </linearGradient>
           </defs>
           {/* Outer Tray Shell */}
@@ -223,10 +223,10 @@ export function CompartmentEditor() {
                   fill="url(#grid-cavity)"
                   stroke={
                     isSelected && totalCells > 1
-                      ? "#2458e8"
+                      ? "var(--accent)"
                       : isHovered
-                        ? "#94a3b8"
-                        : "#cbd5e1"
+                        ? "#a49a86"
+                        : "#cdc3af"
                   }
                   strokeWidth={isSelected && totalCells > 1 ? 1.5 : 1}
                   vectorEffect="non-scaling-stroke"
@@ -245,7 +245,7 @@ export function CompartmentEditor() {
                   fill="url(#grid-cavity-side)" pointerEvents="none" />
                 {showLabel && !isSelected && (
                   <g textAnchor="middle" dominantBaseline="central" fontSize={2.3 * unit}
-                    fill="#64748b" fontFamily="var(--font-mono)" fontWeight="500" pointerEvents="none">
+                    fill="var(--muted)" fontFamily="var(--font-mono)" fontWeight="500" pointerEvents="none">
                     <text x={cx + cell.width / 2} y={cy + 3 * unit}>{cell.width.toFixed(1)} mm</text>
                     <text transform={`translate(${cx + 3 * unit} ${cy + cell.depth / 2}) rotate(-90)`}>{cell.depth.toFixed(1)} mm</text>
                   </g>
@@ -273,7 +273,7 @@ export function CompartmentEditor() {
                   y={dy}
                   width={div.width}
                   height={div.depth}
-                  fill={isDragging ? "#93b4f8" : "#ffffff"}
+                  fill={isDragging ? "var(--accent-on-dark)" : "#ffffff"}
                   pointerEvents="none"
                 />
                 <rect
@@ -319,7 +319,7 @@ export function CompartmentEditor() {
                   { x, y: midY, angle: -90, value: activeCell.depth },
                 ].map((measurement) => (
                   <g key={measurement.angle} transform={`translate(${measurement.x} ${measurement.y}) rotate(${measurement.angle})`}>
-                    <rect x={-9 * unit} y={-2.6 * unit} width={18 * unit} height={5.2 * unit} rx={2.6 * unit} fill="#17223a" />
+                    <rect x={-9 * unit} y={-2.6 * unit} width={18 * unit} height={5.2 * unit} rx={2.6 * unit} fill="var(--charcoal)" />
                     <text>{measurement.value.toFixed(1)} mm</text>
                   </g>
                 ))}
@@ -350,7 +350,7 @@ export function CompartmentEditor() {
                   onClick={handleRemove}
                   onKeyDown={onActivate(handleRemove)}
                 >
-                  <circle r={btnRadius} className="grid-svg-remove-bg" stroke="#cbd5e1" strokeWidth={0.5 * unit} />
+                  <circle r={btnRadius} className="grid-svg-remove-bg" stroke="#cdc3af" strokeWidth={0.5 * unit} />
                   <g transform={`scale(${0.155 * unit}) translate(-12 -12)`} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                     <path d="M3 6h18" />
                     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />

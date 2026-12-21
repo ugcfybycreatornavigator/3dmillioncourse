@@ -16,7 +16,9 @@ test('Course overview includes real enrolled course lesson and progress sources'
  assert.match(app,/list\('enrollments'/);
  assert.match(app,/list\('progress'/);
  assert.match(app,/d\.lessons\.filter\(l=>d\.courses/);
- assert.match(app,/Continue course/);
+ assert.equal(app.match(/<LearningCard /g).length,2);
+ const card=fs.readFileSync(new URL('../src/LearningCard.jsx',import.meta.url),'utf8');
+ for(const action of ['Start course','Continue course','Review course','Open course'])assert.ok(card.includes(action));
 });
 test('Community is public at /community and embedded for logged-in learner',()=>{
  assert.match(app,/path="\/community" element=\{<CommunityV2/);

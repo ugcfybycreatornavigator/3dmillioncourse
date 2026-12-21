@@ -1,0 +1,68 @@
+.account-settings { max-width:1100px;margin-inline:auto; }
+.account-settings h1 { font-size:clamp(26px,3vw,34px);letter-spacing:-.045em;margin:0 0 24px; }
+.account-settings h2 { font-size:19px;letter-spacing:-.03em;margin:0; }
+.account-columns {
+  display:grid;
+  grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+  gap:22px;
+  align-items:start;
+}
+.account-settings .card {
+  --pad:clamp(20px,2vw,28px);
+  border:1px solid #2723121c;
+  border-radius:16px;
+  padding:var(--pad);
+  margin:0;
+  max-width:none;
+  box-shadow:0 3px 12px #302c2305;
+}
+.account-security,.account-profile { display:grid;gap:20px;min-width:0; }
+.account-identity,.account-heading,.account-email div,.account-profile footer,.account-profile footer span {
+  display:flex;align-items:center;gap:12px;
+}
+.account-identity { gap:16px;padding-bottom:20px;border-bottom:1px solid #27231214; }
+.account-identity span {
+  display:grid;place-items:center;width:60px;aspect-ratio:1;border-radius:50%;flex:none;
+  background:var(--charcoal);color:var(--course-highlight);font-size:21px;font-weight:700;
+}
+.account-identity strong { font-size:20px;letter-spacing:-.03em;overflow-wrap:anywhere; }
+.account-profile .field,.account-email { display:grid;gap:8px;font-size:14px; }
+.account-profile .field input { width:100%;font-size:16px;padding:12px 14px; }
+.account-profile .field small,.account-settings p { font-size:13px;line-height:1.55;color:var(--muted);font-weight:400; }
+.account-email div { background:#f7f7f4;padding:13px 14px;border-radius:9px;color:var(--body); }
+.account-email span { overflow-wrap:anywhere; }
+.account-email svg { flex:none;color:var(--muted); }
+.account-email svg:last-child { margin-left:auto; }
+.account-profile footer { flex-wrap:wrap;justify-content:flex-end;border-top:1px solid #27231214;padding-top:20px; }
+.account-profile footer span { font-size:13px;gap:5px;margin-right:auto; }
+.account-profile footer span:empty { display:none; }
+.account-settings .btn { min-height:44px;font-size:14px; }
+.account-settings .account-profile .btn:disabled,.account-settings .account-password .btn:disabled {
+  background:#eeede9;color:#656259;border-color:transparent;opacity:1;box-shadow:none;transform:none;
+}
+.account-heading { gap:9px;flex-wrap:wrap; }
+.account-heading svg { color:var(--accent); }
+.account-heading span { background:var(--soft);color:var(--accent);padding:3px 9px;border-radius:20px;font-size:12px;font-weight:700; }
+.account-settings p { margin:8px 0 0; }
+.account-password button { margin-top:18px; }
+.account-settings .device-account-card { min-width:0;gap:18px; }
+.account-settings .device-row { padding:14px 0 0;border:0;border-top:1px solid #27231214;background:none;border-radius:0; }
+.account-settings .device-account-head .iconbtn { flex:none;border:1px solid var(--line);width:38px;height:38px; }
+.account-settings .device-badge { color:var(--positive);background:#ebf7ef; }
+@media(max-width:1050px){
+  .account-columns { grid-template-columns:minmax(0,1fr);gap:16px; }
+  .account-settings { max-width:680px; }
+  .account-security { gap:16px; }
+}
+@media(max-width:600px){
+  /* The mobile header already displays the page title. */
+  .account-settings h1 { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap; }
+}
+@media(max-width:540px){
+  .account-settings .card { padding:18px; }
+
+  .account-identity span { width:48px;font-size:17px; }
+  .account-profile footer .btn { flex:1; }
+  .account-profile footer span:not(:empty) { flex-basis:100%; }
+  .account-password button { width:100%; }
+}
