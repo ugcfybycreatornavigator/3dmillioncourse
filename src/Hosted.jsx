@@ -11,9 +11,15 @@ export function hosted(c) {
     (id ? c.id === id : /3d printing millionaire/i.test(c.title));
 }
 function checkoutUrl() {
-  const url = import.meta.env.VITE_RAZORPAY_PAYMENT_PAGE_URL?.trim();
+  // Keep older deployments with the retired ₹1 page on the current course checkout.
+  const courseId = import.meta.env.VITE_LANDING_COURSE_ID?.trim();
+  const configured = import.meta.env.VITE_RAZORPAY_PAYMENT_PAGE_URL?.trim();
+  const url = courseId === "cadece89-5629-4c93-a784-2767ed76152a" &&
+    (!configured || /\/(8WAazRc|pl_UDrt3tauv6xOl0)(?:[/?#]|$)/.test(configured))
+    ? "https://rzp.io/rzp/ooMIroA"
+    : configured;
   if (
-    !import.meta.env.VITE_LANDING_COURSE_ID?.trim() ||
+    !courseId ||
     !/^https:\/\/(?:pages\.razorpay\.com|rzp\.io|razorpay\.com)\/[^\s]+$/i.test(
       url || "",
     )
