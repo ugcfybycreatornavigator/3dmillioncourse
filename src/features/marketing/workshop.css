@@ -8767,3 +8767,21 @@
   .sw5.sw5-vsl .vsl-disclaimer { padding: 28px 20px calc(24px + env(safe-area-inset-bottom)); }
   .sw5.sw5-vsl .vsl-disclaimer p + p { margin-top: 14px; }
 }
+
+.sw5-vsl .workshop-schedule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.sw5-vsl .workshop-schedule span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.sw5-vsl .workshop-schedule span + span {
+  border-left: 1px solid #d7c9ab55;
+  padding-left: 18px;
+}
