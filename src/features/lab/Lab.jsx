@@ -2,14 +2,15 @@
 import React,{useState,useEffect,useMemo,useRef} from 'react';
 import {Link,useNavigate,useParams} from 'react-router-dom';
 import {Rocket,Box,Calculator,FileSearch,ShieldAlert,BookOpen,Users,Package,ClipboardCheck,IndianRupee,ArrowRight,ChevronRight,Check,Download,Edit3,Trash2,Plus,Save,RotateCcw,RefreshCw,ExternalLink,CheckCircle2,Upload,SlidersHorizontal,TrendingUp,Lightbulb,Briefcase,Printer,Search,X} from 'lucide-react';
-import {money,calculatePrintCost,businessMetrics,COST_FIELDS,COST_DEFAULTS} from './calculators';
+import {money,businessMetrics} from './calculators';
+import {calculatePrintCost,defaultPrint,defaultSettings,currencies,formatPrice,restorePrint} from './printCost';
 import {parseMesh} from './mesh';
 import {getEntries,putEntry,deleteEntry,downloadCSV} from './workspace';
 import './lab.css';
 
 const TOOLS=[
  {id:'studio',name:'3D Studio',icon:Box,description:'Inspect STL and OBJ meshes with an interactive preview.'},
- {id:'print-cost',name:'Print Cost',icon:IndianRupee,description:'Material, power, labour, fees, profit and break-even.'},
+ {id:'print-cost',name:'Print Cost',icon:IndianRupee,description:'Estimate print costs, selling price, profit and daily capacity.'},
  {id:'stl-fixer',name:'STL Diagnostics',icon:FileSearch,description:'Inspect geometry for degenerate faces and dimensions.'},
  {id:'stl-finder',name:'STL Finder',icon:Search,description:'Explore model libraries and check licensing.'},
  {id:'print-doctor',name:'Print Doctor',icon:ShieldAlert,description:'Troubleshoot common 3D-printing defects.'},
@@ -61,70 +62,135 @@ function useWorkspace(kind,userId){
  async function del(id){await deleteEntry(kind,userId,id);await reload()}
  return {items,loading,error,add,del,reload};
 }
-const COST_GROUPS=[
- {title:'Material & print',keys:['filamentCostPerKg','filamentGrams','printHours','wastage']},
- {title:'Machine & energy',keys:['printerWatts','electricityRate','machinePerHour']},
- {title:'Labour & unit costs',keys:['labourHours','labourRate','components','packaging','overheads']},
- {title:'Pricing & batch',keys:['quantity','sellingPrice','marketplaceFee','shipping']}
-];
-const COST_LABEL_MAP=Object.fromEntries(COST_FIELDS);
+function CostInput({title,value,onChange,error,text=false,optional=false,whole=false,wide=false}){
+ const id=React.useId()
+ return <label className={'lab-input'+(wide?' lab-input-wide':'')}>
+  <span>{title}</span>
+  <input type={text||optional?'text':'number'} value={value??''} inputMode={text?'text':whole?'numeric':'decimal'} min={text||optional?undefined:0} step={text||optional?undefined:whole?1:'any'} required={!optional} placeholder={optional?'Optional':undefined}
+   aria-invalid={!!error} aria-describedby={error?id:undefined} onChange={e=>onChange(e.target.value)}/>
+  {error&&<small className="cost-error" id={id}>{error}</small>}
+ </label>
+}
 function CostTool({userId}){
- const [fields,setFields]=useState(COST_DEFAULTS),[notice,setNotice]=useState('');
- const store=useWorkspace('calculations',userId);
- const calc=useMemo(()=>{try{return {value:calculatePrintCost(fields)}}catch(e){return {error:e.message}}},[fields]);
- const change=(k,v)=>setFields(f=>({...f,[k]:v}));
- const v=calc.value;
- const isProfitable=v?v.profit>=0:true;
- const unitExtras=v?Number(fields.components)+Number(fields.packaging)+Number(fields.overheads):0;
- const segments=v&&v.perUnit>0?[
-  {label:'Material & waste',value:v.material+v.waste,color:'#2458e8'},
-  {label:'Power & machine',value:v.power+v.machine,color:'#60a5fa'},
-  {label:'Labour',value:v.labour,color:'#0f766e'},
-  {label:'Parts & overhead',value:unitExtras,color:'#94a3b8'}
- ].filter(s=>s.value>0):[];
- return <><Heading eyebrow="PRINT ECONOMICS" title="Print cost calculator"><button type="button" className="btn secondary" onClick={()=>{setFields(COST_DEFAULTS);setNotice('')}}><RotateCcw size={15}/> Reset</button></Heading>
+ const [fields,setFields]=useState(defaultPrint),[notice,setNotice]=useState(''),[saving,setSaving]=useState(false)
+ const store=useWorkspace('calculations',userId)
+ const {result:v,errors,materialRows}=useMemo(()=>calculatePrintCost(fields),[fields])
+ const s=fields.settings
+ const valid=!!v&&!Object.keys(errors).length
+ const currency=s.currency==='INR'?'₹':s.currency
+ const price=n=>formatPrice(n,s.currency)
+ const percent=n=>n==null?'—':n.toFixed(2)+'%'
+ const change=patch=>{setNotice('');setFields(f=>({...f,...patch}))}
+ const setting=(key,value)=>change({settings:{...s,[key]:value}})
+ const input=(key,title,options={})=><CostInput title={title} value={fields[key]} error={errors[key]} onChange={val=>change({[key]:val})} {...options}/>
+ const config=(key,title)=><CostInput title={title} value={s[key]} error={errors[key]} onChange={val=>setting(key,val)}/>
+ const material=(index,patch)=>change({materials:fields.materials.map((m,i)=>i===index?{...m,...patch}:m)})
+ const segments=v&&v.landedCost>0?[
+  ['Material',v.materialCost,'var(--lab-blue)'],['Electricity',v.electricityCost,'#e5b64e'],
+  ['Machine wear',v.machineWearCost,'#0f766e'],['Failures',v.failureAllowance,'#988970'],['Packaging & shipping',v.packagingAndShippingCost,'#8d79bb']
+ ].filter(([,amount])=>amount>0).map(([label,amount,color])=>({label,amount,color,share:amount/v.landedCost*100})):[]
+ const profit=v?.profitPerUnit
+ const breakdown=[
+  ['Manufacturing costs',[
+   ['Material cost',price(v?.materialCost)],['Electricity cost',price(v?.electricityCost)],['Machine wear',price(v?.machineWearCost)],
+   ['Base product cost',price(v?.productCost)],['Failure-adjusted cost',price(v?.costAfterFailures)]]],
+  ['Packaging & delivery',[['Packaging and shipping',price(v?.packagingAndShippingCost)],['Total landed cost',price(v?.landedCost)]]],
+  ['Pricing',[['Final selling price',price(v?.finalSellingPrice)],['Earnings per print hour',price(v?.earningsPerPrintHour)]]],
+  ['Production',[['Total object weight',v?v.totalObjectWeight.toFixed(2)+' g':'—'],['Total print duration',v?v.printTimeMinutes+' min':'—']]]
+ ]
+ async function saveCost(){
+  if(!valid||saving)return
+  setSaving(true)
+  try{await store.add({title:fields.product.trim(),content:{version:2,fields,result:v}});setNotice('Calculation saved.')}
+  catch{setNotice('Could not save. Please try again.')}finally{setSaving(false)}
+ }
+ function restore(entry){
+  try{
+   const saved=entry.content.fields
+   const restored=restorePrint(saved,entry.title)
+   const check=calculatePrintCost(restored)
+   if(check.errors.currency||check.errors.electricityMode||check.errors.materials)throw Error('Invalid saved inputs')
+   setFields(restored)
+   setNotice(saved.materials?'Saved inputs restored.':'Older quote restored. Check the filament type, nozzle and new settings. Batch fees, labour and overheads are excluded.')
+  }catch{setNotice('These saved inputs could not be restored.')}
+ }
+ function exportCost(){
+  const safe=value=>/^\s*[=+@-]/.test(value)?"'"+value:value
+  const rows=[['Product',safe(fields.product)],['Currency',s.currency],['Nozzle (mm)',fields.nozzle],
+   ...v.materials.flatMap((m,i)=>[[`Material ${i+1}`,safe(fields.materials[i].type)],['Weight (g)',m.grams],['Price per kg',fields.materials[i].pricePerKg],['Individual material cost',m.cost.toFixed(2)]]),
+   ...Object.entries(v).filter(([key])=>key!=='materials').map(([key,n])=>[key,n==null?'':n.toFixed(2)])]
+  downloadCSV('print-cost.csv',['Metric','Value'],rows)
+ }
+ return <><Heading eyebrow="PRINT ECONOMICS" title="Print cost calculator"><button type="button" className="btn secondary" onClick={()=>change(defaultPrint())}><RotateCcw size={15}/> Reset all</button></Heading>
  <div className="lab-cost-layout">
   <Panel className="lab-cost-inputs">
-   {COST_GROUPS.map(group=><div className="lab-field-group" key={group.title}>
-    <h3>{group.title}</h3>
-    <div className="lab-fields">{group.keys.map(k=><NumberInput key={k} title={COST_LABEL_MAP[k]} value={fields[k]} onChange={val=>change(k,val)}/>)}</div>
-   </div>)}
+   <div className="lab-field-group"><h3>Product &amp; print</h3>
+    <div className="lab-fields">
+     {input('product','Product name',{text:true,wide:true})}
+     {input('hours','Print hours',{whole:true})}{input('minutes','Print minutes',{whole:true})}
+     {input('nozzle','Nozzle size (mm)')}{input('finalPrice',`Final selling price (${currency})`,{optional:true})}
+    </div>
+   </div>
+   <div className="lab-field-group">
+    <h3>Material &amp; weight</h3>
+    {fields.materials.map((m,i)=><fieldset className="cost-filament" key={i}>
+     <legend>Material {i+1}</legend>
+     <div className="lab-fields">
+      <CostInput title="Filament type" text value={m.type} error={errors['type'+i]} onChange={type=>material(i,{type})}/>
+      <CostInput title="Object weight (g)" value={m.grams} error={errors['grams'+i]} onChange={grams=>material(i,{grams})}/>
+      <CostInput title={`Filament price (${currency}/kg)`} value={m.pricePerKg} error={errors['price'+i]} onChange={pricePerKg=>material(i,{pricePerKg})}/>
+      <div className="cost-line"><span>Material cost</span><strong>{price(materialRows[i]?.cost)}</strong></div>
+     </div>
+     {fields.materials.length>1&&<button className="textbutton" type="button" aria-label={'Remove material '+(i+1)} onClick={()=>change({materials:fields.materials.filter((_,j)=>j!==i)})}><Trash2 size={14}/>Remove material</button>}
+    </fieldset>)}
+    <button type="button" className="btn secondary" onClick={()=>change({materials:[...fields.materials,{type:'',grams:'',pricePerKg:''}]})}><Plus size={15}/>Add material</button>
+   </div>
+   <div className="lab-field-group">
+    <div className="cost-settings-head"><h3>Settings</h3><button type="button" className="textbutton" onClick={()=>change({settings:defaultSettings()})}><RotateCcw size={14}/>Reset to defaults</button></div>
+    <div className="lab-fields">
+     <label className="lab-input"><span>Currency</span><select value={s.currency} onChange={e=>setting('currency',e.target.value)}>{currencies.map(c=><option key={c}>{c}</option>)}</select></label>
+     <label className="lab-input"><span>Electricity mode</span><select value={s.electricityMode} onChange={e=>setting('electricityMode',e.target.value)}><option value="simple">Simple</option><option value="advanced">Advanced</option></select></label>
+     {s.electricityMode==='simple'?config('ratePerHour',`Electricity (${currency}/hour)`):<>{config('powerWatts','Printer power (W)')}{config('tariff',`Tariff (${currency}/kWh)`)}<div className="cost-line"><span>Electricity per hour</span><strong>{price(v?.electricityRatePerHour)}</strong></div></>}
+     {config('failurePercent','Print failure rate (%)')}
+     {config('printerPrice',`Printer price (${currency})`)}{config('lifeMonths','Printer lifespan (months)')}
+     {config('packaging',`Packaging & shipping (${currency})`)}{config('multiplier','Selling price multiplier (×)')}
+    </div><small className="lab-muted">All amounts use the selected currency. Changing it does not convert values.</small>
+   </div>
   </Panel>
   <div className="lab-results lab-cost-aside">
    <Panel className="lab-results-panel">
-    <div className="lab-panel-head"><h2>Summary</h2>{v&&<span className={`lab-pill${isProfitable?'':' loss'}`}>{isProfitable?'Profitable':'Loss-making'}</span>}</div>
-    {calc.error?<InlineNotice>{calc.error}</InlineNotice>:<>
-     <div className="lab-stats lab-cost-kpis">
-      <div className={`lab-metric lab-metric-highlight${isProfitable?' gain':' loss'}`}><span>Batch profit</span><strong>{money(v.profit)}</strong><small>Net after fees &amp; shipping</small></div>
-      <Metric title="Profit margin" value={`${v.margin.toFixed(1)}%`} sub="Of gross sales"/>
-      <Metric title="Unit cost" value={money(v.perUnit)} sub={`${Number(fields.quantity)} units batch`}/>
-      <Metric title="Gross sales" value={money(v.revenue)} sub="Before fees &amp; shipping"/>
-     </div>
-     {segments.length>0&&<div className="lab-cost-mix" aria-label="Unit cost composition">
-      <div className="lab-cost-bar">{segments.map(s=><i key={s.label} style={{width:`${(s.value/v.perUnit)*100}%`,background:s.color}} title={`${s.label}: ${money(s.value)}`}/>)}</div>
-      <div className="lab-cost-legend">{segments.map(s=><span key={s.label}><i style={{background:s.color}}/>{s.label} <b>{Math.round((s.value/v.perUnit)*100)}%</b></span>)}</div>
-     </div>}
-     <div className="lab-breakdown">
-      <div className="lab-breakdown-title">Per-unit cost</div>
-      {[['Material',v.material],['Wastage',v.waste],['Power',v.power],['Machine',v.machine],['Labour',v.labour],['Components',Number(fields.components)],['Packaging',Number(fields.packaging)],['Overheads',Number(fields.overheads)]].map(([a,b])=><div key={a}><span>{a}</span><strong>{money(b)}</strong></div>)}
-      <div className="lab-breakdown-total"><span>Total unit cost</span><strong>{money(v.perUnit)}</strong></div>
-      <div className="lab-breakdown-title">Batch deductions</div>
-      <div><span>Batch production ({Number(fields.quantity)}×)</span><strong>{money(v.total)}</strong></div>
-      <div><span>Marketplace fee ({Number(fields.marketplaceFee)}%)</span><strong>{money(v.fees)}</strong></div>
-      <div><span>Shipping</span><strong>{money(v.shipping)}</strong></div>
-     </div>
-     <div className="lab-breakeven"><span>Break-even price</span><strong>{money(v.breakEvenPrice)} / unit</strong></div>
-     <div className="lab-actions lab-cost-actions">
-      <button type="button" className="btn" onClick={async()=>{try{await store.add({title:'Print cost · '+new Date().toLocaleDateString(),content:{fields,result:v}});setNotice('Calculation saved.')}catch(e){setNotice(e.message)}}}><Save size={15}/> Save calculation</button>
-      <button type="button" className="btn secondary" onClick={()=>downloadCSV('print-cost.csv',['Metric','Value'],Object.entries(v).filter(([,val])=>typeof val==='number'))}><Download size={15}/> Export CSV</button>
-     </div>
-     {notice&&<InlineNotice>{notice}</InlineNotice>}
-    </>}
+    <div className="lab-panel-head"><h2>Summary</h2>{profit!=null&&<span className={'lab-pill'+(profit<0?' loss':'')}>{profit<0?'Loss-making':profit===0?'Break-even':'Profitable'}</span>}</div>
+    {!valid&&<InlineNotice>{errors.range||errors.materials||'Check the highlighted inputs.'}</InlineNotice>}
+    <div className="lab-stats lab-cost-kpis" aria-live="polite">
+     <div className={'lab-metric lab-metric-highlight'+(profit==null?'':profit<0?' loss':' gain')}><span>Profit per unit</span><strong>{price(profit)}</strong><small>{profit==null?'Enter a final price':'After landed cost'}</small></div>
+     <Metric title="Profit margin" value={percent(v?.profitMarginPercentage)} sub="Of final price"/>
+     <Metric title="Landed cost" value={price(v?.landedCost)} sub="Per unit"/>
+     <Metric title="Suggested price" value={price(v?.suggestedSellingPrice)} sub="Before delivery"/>
+    </div>
+    {segments.length>0&&<div className="lab-cost-mix" aria-label="Unit cost composition">
+     <div className="lab-cost-bar">{segments.map(({label,amount,color,share})=><i key={label} style={{width:share+'%',background:color}} title={label+': '+price(amount)}/>)}</div>
+     <div className="lab-cost-legend">{segments.map(({label,color,share})=><span key={label}><i style={{background:color}}/>{label} <b>{percent(share)}</b></span>)}</div>
+    </div>}
+    <div className="lab-breakdown">
+     {breakdown.map(([group,rows])=><React.Fragment key={group}><div className="lab-breakdown-title">{group}</div>
+      {rows.map(([label,value])=><div key={label} className={label==='Total landed cost'?'lab-breakdown-total':''}><span>{label}</span><strong>{value}</strong></div>)}
+     </React.Fragment>)}
+    </div>
+    <div className="lab-breakeven"><span>Max. units per day / printer</span><strong>{v?.dailyProductionCapacity??'—'}</strong></div>
+    <p className="lab-muted cost-note">Hourly earnings use suggested revenue. Capacity assumes 24 hours without failures or downtime.</p>
+    <div className="lab-actions lab-cost-actions">
+     <button type="button" className="btn" disabled={!valid||saving} onClick={saveCost}><Save size={15}/>{saving?'Saving…':'Save calculation'}</button>
+     <button type="button" className="btn secondary" disabled={!valid} onClick={exportCost}><Download size={15}/> Export CSV</button>
+    </div>
    </Panel>
+   {notice&&<div role="status"><InlineNotice>{notice}</InlineNotice></div>}
    <Panel className="lab-saved-panel">
     <div className="lab-panel-head"><h3>Saved calculations</h3><span className="lab-count">{store.items.length}</span></div>
     {store.error&&<InlineNotice>{store.error}</InlineNotice>}
-    {store.loading?<p className="lab-muted">Loading…</p>:store.items.length?<div className="lab-saved-list">{store.items.map(x=><div className="lab-saved" key={x.id}><button type="button" onClick={()=>{setFields({...COST_DEFAULTS,...x.content?.fields});setNotice('Saved inputs restored.')}}><strong>{x.title}</strong>{typeof x.content?.result?.perUnit==='number'&&<span>Unit {money(x.content.result.perUnit)} · Margin {Number(x.content.result.margin||0).toFixed(1)}%</span>}</button><button type="button" className="lab-icon-del" aria-label="Delete calculation" onClick={()=>store.del(x.id)}><Trash2 size={15}/></button></div>)}</div>:<p className="lab-muted lab-saved-empty">Save a calculation to compare quotes later.</p>}
+    {store.loading?<p className="lab-muted">Loading…</p>:store.items.length?<div className="lab-saved-list">{store.items.map(x=><div className="lab-saved" key={x.id}>
+     <button type="button" onClick={()=>restore(x)}><strong>{x.title}</strong><span>{x.content?.version===2?'Landed cost '+formatPrice(x.content.result?.landedCost,x.content.fields?.settings?.currency):'Earlier calculation · review inputs'}</span></button>
+     <button type="button" className="lab-icon-del" aria-label="Delete calculation" onClick={async()=>{try{await store.del(x.id);setNotice('Calculation deleted.')}catch{setNotice('Could not delete this calculation.')}}}><Trash2 size={15}/></button>
+    </div>)}</div>:<p className="lab-muted lab-saved-empty">Save a calculation to compare quotes later.</p>}
    </Panel>
   </div>
  </div></>

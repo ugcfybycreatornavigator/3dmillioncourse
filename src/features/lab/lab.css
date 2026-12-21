@@ -193,3 +193,25 @@
 .cf-studio-metric:focus-visible{outline:3px solid #80adff;outline-offset:3px}
 @media(max-width:900px){.cf-studio-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.cf-studio-metrics{grid-template-columns:1fr}.cf-studio-metric{padding:16px}}
+
+/* Print costing uses the existing lab input and summary panels. */
+.lab-cost-layout :is(.lab-fields,.lab-field-group,.lab-metric,.lab-saved,.lab-panel,.lab-results){min-width:0;overflow-wrap:anywhere}
+.lab-cost-layout .cost-filament{border:0;margin:0;padding:0;min-width:0;display:grid;gap:10px}
+.cost-filament legend{font-size:12px;color:var(--lab-muted);margin-bottom:10px;padding:0}
+.cost-filament:only-of-type legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.lab-cost-layout .cost-note{font-size:12px;margin:0 0 16px;line-height:1.55}
+.lab-cost-layout .cost-error{color:#b42318;font-size:12px}
+.lab-cost-layout [aria-invalid=true]{border-color:#b42318}
+.lab-cost-layout .cost-line{display:grid;gap:6px;align-content:center;font-size:12px;color:var(--lab-muted)}
+.lab-cost-layout .cost-line strong{font-size:16px;color:var(--lab-text)}
+.lab-cost-layout .textbutton{min-height:36px;justify-self:start}
+.lab-cost-layout .cost-settings-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lab-cost-layout .lab-breakdown strong{text-align:right;min-width:0}
+.lab-cost-layout .lab-cost-legend span{flex-wrap:wrap}
+@media(max-width:650px){
+ .lab-cost-layout .lab-input :is(input,select){font-size:16px;min-height:44px}
+ .lab-cost-layout .lab-fields,.lab-cost-layout .lab-cost-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .lab-cost-layout .lab-input{justify-content:flex-end}
+ .lab-cost-layout .lab-metric strong{font-size:18px}
+ .lab-cost-layout .textbutton{min-height:44px}
+}

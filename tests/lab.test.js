@@ -2,21 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {calculatePrintCost,businessMetrics,COST_DEFAULTS} from '../src/features/lab/calculators.js';
+import {businessMetrics} from '../src/features/lab/calculators.js';
 import {parseMesh} from '../src/features/lab/mesh.js';
-test('3D print cost arithmetic produces sound positive unit cost',()=>{
- const x=calculatePrintCost(COST_DEFAULTS);
- assert.ok(x.perUnit>0);assert.ok(x.total>0);
- assert.equal(Math.round(x.total*100)/100,Math.round(x.perUnit*COST_DEFAULTS.quantity*100)/100);
-});
-test('print cost rejects negative price and zero quantity',()=>{
- assert.throws(()=>calculatePrintCost({...COST_DEFAULTS,sellingPrice:-10}));
- assert.throws(()=>calculatePrintCost({...COST_DEFAULTS,quantity:0}));
-});
-test('profit calculation reconciles fees and costs',()=>{
- const r=calculatePrintCost(COST_DEFAULTS);
- assert.ok(Math.abs(r.profit-(r.revenue-r.fees-r.shipping-r.total))<1e-8);
-});
 test('business forecast breakeven returns null if contribution negative',()=>{
  assert.equal(businessMetrics({investment:100,fixedMonthly:120,price:10,variable:12,orders:5}).breakEven,null);
 });
