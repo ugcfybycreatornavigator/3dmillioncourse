@@ -60,7 +60,7 @@ export function CourseLandingPage({ heroOnly = false, hiddenFromSearch = false, 
     document.head.append(robots);
     return () => robots.remove();
   }, [hiddenFromSearch]);
-  useMetaPage('landing');
+  useMetaPage(workshop ? 'workshop' : 'landing');
   const hero = workshop ? {
     headline: 'Start Your Own 3D Printing Business From Home',
     description: 'Understand the fundamentals of 3D printing and learn how to select machines, create products using AI, calculate product costs and find potential customers. Explore how this technology can help you build your own product-based business.',
