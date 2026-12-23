@@ -97,6 +97,11 @@ export function CourseLandingPage({ heroOnly = false, hiddenFromSearch = false, 
     setEnrollmentOpen(false);
   }, []);
   const openEnrollment = useCallback(async () => {
+    if (workshop) {
+      setCourseError('');
+      setModalOpen(true);
+      return;
+    }
     const cached = cachedCourseRef.current;
     if (cached && cached.price > 0) {
       setCourseError('');
@@ -120,7 +125,7 @@ export function CourseLandingPage({ heroOnly = false, hiddenFromSearch = false, 
     } catch {
       setCourseError('Enrollment is temporarily unavailable. Please contact support.');
     } finally { setEnrollmentOpen(false); }
-  }, [enrollmentOpen, navigate, resolveLandingCourse]);
+  }, [enrollmentOpen, navigate, resolveLandingCourse, workshop]);
   const onEnrolClick = (event: MouseEvent<HTMLDivElement>) => {
     if ((event.target as Element).closest('[data-enroll]')) {
       event.preventDefault();
@@ -721,7 +726,7 @@ export function CourseLandingPage({ heroOnly = false, hiddenFromSearch = false, 
         <nav aria-label="Footer navigation"><Link href="/future-prod">Explore our learning platform</Link><Link href="/programs/learning-journey">Learning journey</Link><Link href="/resources/material-guide">Material guide</Link><button type="button" data-enroll>{ENROLLMENT_CTA}</button></nav><p>© 2026 {course.brand}. All rights reserved.</p>
       </footer></>}
 
-      <EnrollmentFormModal isOpen={modalOpen} course={selectedCourse} onClose={closeEnrollment} />
+      <EnrollmentFormModal isOpen={modalOpen} course={selectedCourse} onClose={closeEnrollment} workshop={workshop} />
 
     </div>
   );

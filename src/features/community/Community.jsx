@@ -3,6 +3,7 @@ import {ToolStatus} from '../lab/ToolAccess';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../../lib';
+import { askConfirm } from '../../components/ConfirmDialog';
 import { STARTER_PUBLIC_POSTS } from './starterPosts';
 import {
   ArrowRight,
@@ -624,7 +625,14 @@ export default function Community({ user, admin = false, profile, notify = () =>
   }
 
   async function deletePost(post) {
-    if (post.isStarter || deletingId || !window.confirm('Delete this post and its media?')) return;
+    if (post.isStarter || deletingId) return;
+    const ok = await askConfirm({
+      title: 'Delete post?',
+      message: 'Delete this post and its media? This action cannot be undone.',
+      confirmLabel: 'Delete post',
+      tone: 'danger',
+    });
+    if (!ok) return;
     setDeletingId(post.id);
     try {
       const { error: deleteError } = await db.from('posts').delete().eq('id', post.id);
@@ -642,7 +650,13 @@ export default function Community({ user, admin = false, profile, notify = () =>
   }
 
   async function deleteReply(commentId, isLocalReply = false) {
-    if (!window.confirm('Remove this reply?')) return;
+    const ok = await askConfirm({
+      title: 'Remove reply?',
+      message: 'Are you sure you want to remove this reply?',
+      confirmLabel: 'Remove',
+      tone: 'danger',
+    });
+    if (!ok) return;
     if (isLocalReply) {
       updateStarterState((prev) => ({ ...prev, comments: prev.comments.filter((c) => c.id !== commentId) }));
       return;

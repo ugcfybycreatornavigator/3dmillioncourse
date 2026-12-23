@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { appendUtmParams } from '../../utm';
 
 export interface EnrollCourse {
   id: string;
@@ -11,6 +12,7 @@ interface EnrollmentFormModalProps {
   isOpen: boolean;
   course: EnrollCourse | null;
   onClose: () => void;
+  workshop?: boolean;
 }
 
 
@@ -26,24 +28,31 @@ declare global {
 }
 
 const DEFAULT_DEFTFORM_ID = 'e3fe7f1c-0d7b-4dbc-9ad9-464929d86c83';
+const WORKSHOP_DEFTFORM_ID = 'dbb46e9c-b690-474a-a727-0a770f6fe6f5';
 const DEFTFORM_SCRIPT_ID = 'deftform-embed-script';
 const DEFTFORM_SCRIPT_SRC = 'https://cdn.deftform.com/embed.js';
 
 function getDirectFormUrl(formId: string, embedded: boolean): string {
   const base = `https://share.deftform.com/${encodeURIComponent(formId)}`;
-  if (!embedded) return base;
+  if (!embedded) return appendUtmParams(base);
   const parentUrl = encodeURIComponent(window.location.href);
   const parentReferrer = encodeURIComponent(document.referrer || '');
-  return `${base}?embed=1&align=center&parentUrl=${parentUrl}&parentReferrer=${parentReferrer}`;
+  return appendUtmParams(
+    `${base}?embed=1&align=center&parentUrl=${parentUrl}&parentReferrer=${parentReferrer}`,
+  );
 }
 
-export function EnrollmentFormModal({ isOpen, course, onClose }: EnrollmentFormModalProps) {
+export function EnrollmentFormModal({ isOpen, course, onClose, workshop = false }: EnrollmentFormModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const mountedRef = useRef(false);
   const [iframeReady, setIframeReady] = useState(false);
   const [shouldWarm, setShouldWarm] = useState(false);
-  const formId = (import.meta.env.VITE_DEFTFORM_ID?.trim() || DEFAULT_DEFTFORM_ID).replace(/[^a-zA-Z0-9-]/g, '');
+  const formId = (
+    workshop
+      ? WORKSHOP_DEFTFORM_ID
+      : import.meta.env.VITE_DEFTFORM_ID?.trim() || DEFAULT_DEFTFORM_ID
+  ).replace(/[^a-zA-Z0-9-]/g, '');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -80,7 +89,9 @@ export function EnrollmentFormModal({ isOpen, course, onClose }: EnrollmentFormM
     const embed = document.createElement('div');
     embed.className = 'deftform';
     embed.setAttribute('data-form-id', formId);
+    embed.setAttribute('data-form-width', '100%');
     embed.setAttribute('data-form-align', 'center');
+    embed.setAttribute('data-form-auto-height', '1');
     host.replaceChildren(embed);
     const observer = new MutationObserver(() => {
       const frame = embed.querySelector('iframe');
@@ -147,8 +158,12 @@ export function EnrollmentFormModal({ isOpen, course, onClose }: EnrollmentFormM
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="sw5-enroll-head">
         <div>
-          <span className="sw5-enroll-kicker">STEP 1 OF 2 · ENROLLMENT FORM</span>
-          <h2 id="sw5-enroll-title">{course?.title || '3D Printing Millionaire'}</h2>
+          <span className="sw5-enroll-kicker">
+            {workshop ? 'LIVE WORKSHOP · REGISTRATION' : 'STEP 1 OF 2 · ENROLLMENT FORM'}
+          </span>
+          <h2 id="sw5-enroll-title">
+            {workshop ? 'Reserve Your Workshop Seat' : course?.title || '3D Printing Millionaire'}
+          </h2>
         </div>
         <button type="button" className="sw5-modal-close" aria-label="Close enrollment form" onClick={onClose}>×</button>
       </div>

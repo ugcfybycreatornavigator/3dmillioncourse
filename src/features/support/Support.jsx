@@ -1,11 +1,16 @@
 import { createPortal } from "react-dom";
 import React, { useState, useEffect, useRef } from "react";
 import {
+  AlertCircle,
   ArrowLeft,
+  CheckCircle2,
+  ChevronDown,
   ChevronRight,
   Headphones,
   ImagePlus,
   Inbox,
+  Loader2,
+  Lock,
   Paperclip,
   Plus,
   RefreshCw,
@@ -40,6 +45,7 @@ function Composer({ ticket, submit, busy }) {
     [error, setError] = useState(""),
     [reading, setReading] = useState(false);
   const input = useRef();
+
   async function attach(e) {
     const file = e.target.files[0];
     e.target.value = "";
@@ -58,6 +64,7 @@ function Composer({ ticket, submit, busy }) {
       setReading(false);
     }
   }
+
   async function post(e) {
     e.preventDefault();
     if (busy || reading) return;
@@ -79,11 +86,12 @@ function Composer({ ticket, submit, busy }) {
       setImage(null);
     }
   }
+
   return (
     <form className="help-compose" onSubmit={post}>
       <fieldset disabled={busy || reading}>
         {!ticket && (
-          <>
+          <div className="help-compose-row">
             <label>
               Subject
               <input
@@ -95,16 +103,19 @@ function Composer({ ticket, submit, busy }) {
             </label>
             <label>
               Category
-              <select name="topic" required defaultValue="">
-                <option value="" disabled>
-                  Choose a category
-                </option>
-                {categories.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
+              <div className="help-select-wrap">
+                <select name="topic" required defaultValue="">
+                  <option value="" disabled>
+                    Choose a category
+                  </option>
+                  {categories.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
+                <ChevronDown size={16} aria-hidden="true" />
+              </div>
             </label>
-          </>
+          </div>
         )}
         <label>
           {ticket ? "Your reply" : "What happened?"}
@@ -112,7 +123,7 @@ function Composer({ ticket, submit, busy }) {
             name="content"
             required
             maxLength={4000}
-            rows={ticket ? 3 : 6}
+            rows={ticket ? 3 : 5}
             placeholder={
               ticket
                 ? "Write a reply…"
@@ -120,9 +131,12 @@ function Composer({ ticket, submit, busy }) {
             }
           />
         </label>
-        <small>
-          Hide passwords, payment details and other sensitive information.
-        </small>
+        <div className="help-privacy">
+          <Lock size={13} aria-hidden="true" />
+          <span>
+            Hide passwords, payment details and other sensitive information.
+          </span>
+        </div>
         <input
           hidden
           type="file"
@@ -133,32 +147,51 @@ function Composer({ ticket, submit, busy }) {
         />
         {image && (
           <div className="help-file">
-            <img src={photo(image)} alt="Screenshot preview" />
-            <button type="button" onClick={() => setImage(null)}>
-              <X size={16} /> Remove
+            <div className="help-file-meta">
+              <img src={photo(image)} alt="Screenshot preview" />
+              <div>
+                <strong>Screenshot attached</strong>
+                <small>Ready to send with your message</small>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="help-file-remove"
+              onClick={() => setImage(null)}
+            >
+              <X size={15} /> Remove
             </button>
           </div>
         )}
-        {error && <div role="alert">{error}</div>}
-        <div className="help-actions">
-          <button
-            type="button"
-            className="btn secondary"
-            onClick={() => input.current.click()}
-          >
-            <ImagePlus size={17} />
-            {reading
-              ? "Preparing…"
-              : image
-                ? "Replace screenshot"
-                : "Add screenshot"}
-          </button>
-          <button className="btn" type="submit">
-            <Send size={16} />
-            {busy ? "Sending…" : ticket ? "Send reply" : "Submit ticket"}
-          </button>
+        {error && (
+          <div className="help-alert" role="alert">
+            <AlertCircle size={16} aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+        )}
+        <div className="help-compose-footer">
+          <div className="help-actions">
+            <button
+              type="button"
+              className="btn secondary"
+              onClick={() => input.current.click()}
+            >
+              <ImagePlus size={16} />
+              {reading
+                ? "Preparing…"
+                : image
+                  ? "Replace screenshot"
+                  : "Add screenshot"}
+            </button>
+            <button className="btn" type="submit">
+              <Send size={15} />
+              {busy ? "Sending…" : ticket ? "Send reply" : "Submit ticket"}
+            </button>
+          </div>
+          <small className="help-hint">
+            Optional screenshot · PNG, JPG or WebP up to 10 MB
+          </small>
         </div>
-        <small>Optional screenshot · PNG, JPG or WebP up to 10 MB</small>
       </fieldset>
     </form>
   );
@@ -168,6 +201,7 @@ function Attachment({ id }) {
   const [data, setData] = useState(""),
     [state, setState] = useState("");
   const dialog = useRef();
+
   async function open() {
     setState("loading");
     try {
@@ -180,9 +214,11 @@ function Attachment({ id }) {
       setState("error");
     }
   }
+
   return (
     <>
       <button
+        type="button"
         className="help-attach"
         disabled={state === "loading"}
         onClick={open}
@@ -202,10 +238,11 @@ function Attachment({ id }) {
         }}
       >
         <button
+          type="button"
           aria-label="Close screenshot"
           onClick={() => dialog.current.close()}
         >
-          <X />
+          <X size={18} />
         </button>
         {data && <img src={photo(data)} alt="Ticket screenshot" />}
       </dialog>
@@ -216,6 +253,7 @@ function Attachment({ id }) {
 export function SupportPopup({ open, dismiss, user, profile }) {
   const dialog = useRef(null);
   const [mounted, setMounted] = useState(false);
+
   useEffect(() => {
     const el = dialog.current;
     if (!open) {
@@ -231,6 +269,7 @@ export function SupportPopup({ open, dismiss, user, profile }) {
       el.close();
     };
   }, [open]);
+
   return createPortal(
     <dialog
       className="support-popup"
@@ -248,12 +287,14 @@ export function SupportPopup({ open, dismiss, user, profile }) {
     >
       <div className="support-window">
         <div className="support-top">
-          <span>
-            <Headphones size={19} />
-          </span>{" "}
-          Learner support
+          <span className="support-top-icon" aria-hidden="true">
+            <Headphones size={18} />
+          </span>
+          <div className="support-top-title">
+            <strong>Learner support</strong>
+          </div>
           <button type="button" aria-label="Close support" onClick={dismiss}>
-            <X size={20} />
+            <X size={19} />
           </button>
         </div>
         <div className="support-body">
@@ -278,16 +319,19 @@ export default function Support({
   const [filter, setFilter] = useState("All"),
     [query, setQuery] = useState(""),
     [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [refreshing, setRefreshing] = useState(false);
   const [refresh, reload] = React.useReducer((v) => v + 1, 0);
   const tick = useRef(0);
   const active = rows?.find((t) => t.id === view);
   const isThread = view !== "list" && view !== "new";
+
   useEffect(() => {
     if (!visible) return;
     let live = true;
     async function load() {
       const seq = ++tick.current;
+      setRefreshing(true);
       try {
         const [list, items] = await Promise.all([
           tickets(user, admin),
@@ -302,6 +346,8 @@ export default function Support({
       } catch {
         if (live && tick.current === seq)
           setError("Could not load tickets. Refresh to try again.");
+      } finally {
+        if (live && tick.current === seq) setRefreshing(false);
       }
     }
     load();
@@ -313,6 +359,7 @@ export default function Support({
       clearInterval(timer);
     };
   }, [view, refresh, user.id, admin, visible]);
+
   function go(next) {
     setThread(null);
     setError("");
@@ -320,6 +367,7 @@ export default function Support({
     if (admin) window.scrollTo(0, 0);
     else root.current?.parentElement?.scrollTo(0, 0);
   }
+
   async function save(args) {
     if (busy) return false;
     setBusy(true);
@@ -341,6 +389,7 @@ export default function Support({
       setBusy(false);
     }
   }
+
   async function update(status) {
     setBusy(true);
     setError("");
@@ -353,6 +402,7 @@ export default function Support({
       setBusy(false);
     }
   }
+
   const filtered = rows?.filter(
     (t) =>
       (filter === "All" || t.status === filter) &&
@@ -361,17 +411,28 @@ export default function Support({
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
+
+  const counts = rows
+    ? statuses.reduce(
+        (acc, s) => ({ ...acc, [s]: rows.filter((t) => t.status === s).length }),
+        { All: rows.length },
+      )
+    : null;
+
+  const hasActiveFilters = filter !== "All" || query.trim().length > 0;
+
   return (
     <section className="helpdesk" ref={root}>
       <header>
         <div>
           {view !== "list" && (
             <button
+              type="button"
               className="help-back"
               disabled={busy}
               onClick={() => go("list")}
             >
-              <ArrowLeft size={16} /> All tickets
+              <ArrowLeft size={15} /> All tickets
             </button>
           )}
           <h1>
@@ -383,99 +444,155 @@ export default function Support({
                   ? "Support inbox"
                   : "My tickets"}
           </h1>
-          <p>
-            {view === "new"
-              ? "Describe your issue and follow the conversation here."
-              : isThread
-                ? active &&
-                  [
-                    number(active.id),
-                    active.category,
-                    admin && active.requester,
-                    admin && active.email,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")
-                : admin
-                  ? "Review requests and reply to learners."
-                  : "Ask the support team for help and track replies here."}
-          </p>
+          {view === "new" ? (
+            <p>Describe your issue and follow the conversation here.</p>
+          ) : isThread ? (
+            active && (
+              <p className="help-thread-meta">
+                <span className="help-ticket-id">{number(active.id)}</span>
+                <span aria-hidden="true">·</span>
+                <span>{active.category}</span>
+                {admin && active.requester && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>{active.requester}</span>
+                  </>
+                )}
+                {admin && active.email && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>{active.email}</span>
+                  </>
+                )}
+              </p>
+            )
+          ) : (
+            <p>
+              {admin
+                ? "Review requests and reply to learners."
+                : "Ask the support team for help and track replies here."}
+            </p>
+          )}
         </div>
         {view !== "new" && (
           <div className="help-controls">
             <button
+              type="button"
               className="btn secondary"
               aria-label="Refresh tickets"
-              disabled={busy}
+              title="Refresh tickets"
+              disabled={busy || refreshing}
               onClick={reload}
             >
-              <RefreshCw size={17} />
+              <RefreshCw
+                size={16}
+                className={refreshing ? "help-spin" : undefined}
+              />
             </button>
             {!admin && !isThread && (
-              <button className="btn" onClick={() => go("new")}>
-                <Plus size={18} />
+              <button type="button" className="btn" onClick={() => go("new")}>
+                <Plus size={17} />
                 New ticket
               </button>
             )}
             {active &&
               (admin ? (
-                <select
-                  aria-label="Ticket status"
-                  disabled={busy}
-                  value={active.status}
-                  onChange={(e) => update(e.target.value)}
-                >
-                  {statuses.map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
+                <div className="help-select-wrap">
+                  <select
+                    aria-label="Ticket status"
+                    disabled={busy}
+                    value={active.status}
+                    onChange={(e) => update(e.target.value)}
+                  >
+                    {statuses.map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
+                  </select>
+                  <ChevronDown size={16} aria-hidden="true" />
+                </div>
               ) : (
                 <Status value={active.status} />
               ))}
           </div>
         )}
       </header>
-      {error && <div role="alert">{error}</div>}
+
+      {error && (
+        <div className="help-alert" role="alert">
+          <AlertCircle size={16} aria-hidden="true" />
+          <span>{error}</span>
+        </div>
+      )}
+
       {view === "new" ? (
         <div className="card help-new">
           <Composer submit={save} busy={busy} />
         </div>
       ) : view === "list" ? (
         <>
-          <div className="help-filters">
-            <label>
-              <Search size={17} />
-              <input
-                type="search"
-                aria-label="Search tickets"
-                placeholder={
-                  admin ? "Search tickets or learners" : "Search tickets"
-                }
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </label>
-            <select
-              aria-label="Filter by status"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-            >
-              {["All", ...statuses].map((s) => (
-                <option key={s} value={s}>
-                  {s === "All" ? "All statuses" : s}
-                </option>
-              ))}
-            </select>
-          </div>
+          {rows && rows.length > 0 && (
+            <div className="help-filters">
+              <label className="help-search">
+                <Search size={16} aria-hidden="true" />
+                <input
+                  type="search"
+                  aria-label="Search tickets"
+                  placeholder={
+                    admin ? "Search tickets or learners" : "Search tickets"
+                  }
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+                {query && (
+                  <button
+                    type="button"
+                    className="help-search-clear"
+                    aria-label="Clear search"
+                    onClick={() => setQuery("")}
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </label>
+              <div className="help-select-wrap">
+                <select
+                  aria-label="Filter by status"
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                >
+                  {["All", ...statuses].map((s) => (
+                    <option key={s} value={s}>
+                      {s === "All" ? "All statuses" : s}
+                      {counts && counts[s] > 0 ? ` (${counts[s]})` : ""}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={16} aria-hidden="true" />
+              </div>
+            </div>
+          )}
+
           <div className="card help-list">
             {!rows ? (
-              !error && <p role="status">Loading tickets…</p>
+              !error && (
+                <div className="help-loading" role="status">
+                  <Loader2 size={20} className="help-spin" aria-hidden="true" />
+                  <span>Loading tickets…</span>
+                </div>
+              )
             ) : filtered.length ? (
               filtered.map((t) => (
-                <button key={t.id} onClick={() => go(t.id)}>
-                  <div>
-                    <small>
-                      {number(t.id)} · {t.category}
+                <button
+                  type="button"
+                  key={t.id}
+                  className="help-ticket-row"
+                  onClick={() => go(t.id)}
+                >
+                  <div className="help-ticket-main">
+                    <small className="help-ticket-sub">
+                      <span className="help-ticket-id">{number(t.id)}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{t.category}</span>
                     </small>
                     <strong>{t.subject}</strong>
                     {admin && (
@@ -485,25 +602,47 @@ export default function Support({
                     )}
                   </div>
                   <Status value={t.status} />
-                  <time>{stamp(t.updated_at)}</time>
-                  <ChevronRight size={17} />
+                  <time dateTime={t.updated_at}>{stamp(t.updated_at)}</time>
+                  <ChevronRight
+                    size={17}
+                    className="help-chevron"
+                    aria-hidden="true"
+                  />
                 </button>
               ))
             ) : (
               <div className="help-empty">
-                <span>
-                  {admin ? <Inbox size={26} /> : <Headphones size={26} />}
+                <span className="help-empty-icon" aria-hidden="true">
+                  {rows.length ? (
+                    <Search size={24} />
+                  ) : admin ? (
+                    <Inbox size={24} />
+                  ) : (
+                    <Headphones size={24} />
+                  )}
                 </span>
                 <h2>
                   {rows.length ? "No matching tickets" : "No tickets yet"}
                 </h2>
                 <p>
                   {rows.length
-                    ? "Try a different search or status."
+                    ? "Try a different search term or status filter."
                     : admin
                       ? "New learner requests will appear here."
                       : "Create a ticket for help with a course, payment or anything else."}
                 </p>
+                {rows.length > 0 && hasActiveFilters && (
+                  <button
+                    type="button"
+                    className="btn secondary help-empty-cta"
+                    onClick={() => {
+                      setQuery("");
+                      setFilter("All");
+                    }}
+                  >
+                    Clear filters
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -512,29 +651,43 @@ export default function Support({
         <div className="card help-thread">
           {thread.map((m) => (
             <article key={m.id} className={m.staff ? "staff" : ""}>
-              <div>
-                <b>
-                  {m.staff ? "Support team" : admin ? active.requester : "You"}
-                </b>
-                <time>{stamp(m.created_at)}</time>
+              <div className="help-msg-head">
+                <div className="help-msg-author">
+                  <b>
+                    {m.staff
+                      ? "Support team"
+                      : admin
+                        ? active.requester
+                        : "You"}
+                  </b>
+                  {m.staff && <span className="help-staff-badge">Staff</span>}
+                </div>
+                <time dateTime={m.created_at}>{stamp(m.created_at)}</time>
               </div>
               <p>{m.body}</p>
               {m.has_image && <Attachment id={m.id} />}
             </article>
           ))}
           {active.status === "Resolved" && (
-            <p className="help-note">
-              This ticket is resolved. Send a reply to reopen it.
-            </p>
+            <div className="help-note">
+              <CheckCircle2 size={16} aria-hidden="true" />
+              <span>This ticket is resolved. Send a reply to reopen it.</span>
+            </div>
           )}
           <Composer key={active.id} ticket={active} submit={save} busy={busy} />
         </div>
       ) : (
-        !error && <p role="status">Loading conversation…</p>
+        !error && (
+          <div className="card help-loading" role="status">
+            <Loader2 size={20} className="help-spin" aria-hidden="true" />
+            <span>Loading conversation…</span>
+          </div>
+        )
       )}
     </section>
   );
 }
+
 function Status({ value }) {
   return (
     <span className={"help-status s" + statuses.indexOf(value)}>{value}</span>

@@ -2,9 +2,19 @@ import BrandLogo from './BrandLogo';
 import { openCheckout, useMetaPage } from './metaPixel';
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Box, LifeBuoy } from "lucide-react";
+import {
+  ArrowRight,
+  Box,
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  LifeBuoy,
+  Mail,
+  Video,
+} from "lucide-react";
 import "./payment-return.css";
 import { db } from "./lib";
+import { askConfirm } from "./components/ConfirmDialog";
 
 export function hosted(c) {
   const id = import.meta.env.VITE_LANDING_COURSE_ID?.trim();
@@ -89,6 +99,48 @@ function Celebration() {
 
 export function Confirmation({ failed = false, workshop = false }) {
   useMetaPage(failed ? null : workshop ? 'workshop-thanks' : 'thanks');
+  if (!failed && workshop) return <main className="thanks-page thanks-workshop">
+    <Link className="thanks-brand" to="/workshop" aria-label="3dmillionaire workshop">
+      <BrandLogo/>
+    </Link>
+    <section aria-labelledby="thanks-title">
+      <Celebration/>
+      <div className="thanks-kicker">
+        <CheckCircle2 size={15} aria-hidden="true"/>
+        <span>SEAT CONFIRMED · LIVE WORKSHOP</span>
+      </div>
+      <h1 id="thanks-title">You’re registered!</h1>
+      <p>Your spot for the live 3D Printing Business Workshop is reserved. We’ve sent your joining details to your email.</p>
+      <div className="thanks-workshop-card">
+        <div className="thanks-workshop-head">
+          <Video size={20} aria-hidden="true"/>
+          <div>
+            <small>Live online session</small>
+            <strong>Start Your Own 3D Printing Business From Home</strong>
+          </div>
+        </div>
+        <div className="thanks-workshop-meta">
+          <span><CalendarDays size={15} aria-hidden="true"/><time dateTime="2026-12-27">Sunday, 27 Dec 2026</time></span>
+          <span><Clock size={15} aria-hidden="true"/><time dateTime="11:00">11:00 AM IST</time></span>
+        </div>
+      </div>
+      <ol className="thanks-steps" aria-label="Next steps">
+        <li>
+          <Mail size={16} aria-hidden="true"/>
+          <span>Check your inbox (and Spam/Promotions) for your joining link.</span>
+        </li>
+        <li>
+          <Clock size={16} aria-hidden="true"/>
+          <span>Join 10 minutes early so you’re ready for the live walkthrough &amp; Q&amp;A.</span>
+        </li>
+      </ol>
+      <Link className="thanks-login" to="/tools">
+        Explore free 3D tools <ArrowRight size={19} aria-hidden="true"/>
+      </Link>
+      <p className="thanks-tip">Need help before the session? Reach out anytime.</p>
+    </section>
+    <footer><Link to="/contact"><LifeBuoy size={16}/>Contact support</Link><span/><Link to="/workshop">Back to workshop</Link></footer>
+  </main>;
   if (!failed) return <main className="thanks-page">
     <Link className="thanks-brand" to="/" aria-label="3dmillionaire home">
       <BrandLogo/>
@@ -243,12 +295,15 @@ export function HostedAdmin() {
                       type="button"
                       className="btn secondary admin-compact-btn"
                       disabled={busy}
-                      onClick={() => {
-                        if (
-                          confirm(
+                      onClick={async () => {
+                        const ok = await askConfirm({
+                          title: "Send welcome email?",
+                          message:
                             "Send a new welcome email? Check SMTP logs first to avoid duplicates.",
-                          )
-                        ) run("resend", r.payment_id);
+                          confirmLabel: "Send email",
+                          tone: "warning",
+                        });
+                        if (ok) run("resend", r.payment_id);
                       }}
                     >
                       Retry / resend welcome

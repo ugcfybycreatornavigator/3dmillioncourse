@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Eye, Globe, Lock } from "lucide-react";
 import "./course-form.css";
+import { askConfirm } from "./components/ConfirmDialog";
 
 export default function CourseForm({
   courseDirty,
@@ -29,8 +30,15 @@ export default function CourseForm({
       window.removeEventListener("beforeunload", warn);
     };
   }, [dirty, courseDirty]);
-  function cancel() {
-    if (!dirty || confirm("Discard your unsaved course changes?")) onCancel();
+  async function cancel() {
+    if (!dirty) return onCancel();
+    const ok = await askConfirm({
+      title: "Discard unsaved changes?",
+      message: "Your unsaved course changes will be lost if you leave now.",
+      confirmLabel: "Discard",
+      tone: "warning",
+    });
+    if (ok) onCancel();
   }
   const update = (key, value) =>
     setDraft((prev) => ({ ...prev, [key]: value }));

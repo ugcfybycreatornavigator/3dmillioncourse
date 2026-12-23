@@ -10,29 +10,29 @@
 .help-actions,
 .help-filters,
 .help-file,
-.help-thread article > div {
+.help-msg-head {
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
 }
 .helpdesk header,
-.help-actions,
-.help-thread article > div,
+.help-msg-head,
 .help-file {
   justify-content: space-between;
 }
 .helpdesk header {
-  margin-bottom: 26px;
+  margin-bottom: 24px;
+  align-items: center;
 }
 .helpdesk header > div:first-child {
-  flex: 1 1 360px;
+  flex: 1 1 320px;
   min-width: 0;
 }
 .helpdesk h1 {
-  font-size: clamp(26px, 4cqw, 36px);
+  font-size: clamp(24px, 3.8cqw, 34px);
   margin: 0;
-  line-height: 1.2;
+  line-height: 1.18;
   letter-spacing: -0.04em;
 }
 .helpdesk p {
@@ -41,14 +41,14 @@
   line-height: 1.55;
 }
 .helpdesk .card {
-  border-radius: 18px;
+  border-radius: 16px;
   overflow: hidden;
   padding: 0;
 }
 .helpdesk .btn,
 .helpdesk button:not(.btn) {
   font-size: 14px;
-  min-height: 44px;
+  min-height: 42px;
   font-weight: 600;
 }
 .helpdesk button:not(.btn) {
@@ -60,98 +60,203 @@
   gap: 7px;
   padding: 0;
 }
+.helpdesk button.help-back {
+  min-height: 30px;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: var(--muted);
+  transition: color 0.15s ease;
+}
+.helpdesk button.help-back:hover:not(:disabled) {
+  color: var(--accent);
+}
+.helpdesk .help-controls {
+  gap: 10px;
+  flex-shrink: 0;
+}
 .helpdesk .help-controls .secondary {
   padding: 0;
-  width: 44px;
+  width: 42px;
   justify-content: center;
 }
 .helpdesk :is(input:not([hidden]), select, textarea) {
   width: 100%;
   min-width: 0;
-  min-height: 46px;
-  background: white;
+  min-height: 44px;
+  background: #fff;
   color: var(--ink);
   font: inherit;
   font-weight: 400;
-  border: 1px solid #dcd7ce;
-  border-radius: 11px;
-  padding: 11px 13px;
+  border: 1px solid #dfd7c6;
+  border-radius: 10px;
+  padding: 10px 13px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.helpdesk .help-controls select,
-.helpdesk .help-filters select {
-  width: auto;
-  cursor: pointer;
+.helpdesk :is(input:not([hidden]), select, textarea)::placeholder {
+  color: #8c8374;
+}
+.helpdesk :is(input:not([hidden]), select, textarea):hover:not(:disabled) {
+  border-color: #cabfa8;
 }
 .helpdesk :is(input, textarea, select, button):focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring, var(--accent));
   outline-offset: 2px;
 }
-.help-filters {
-  margin-bottom: 18px;
-}
-.help-filters label {
+
+/* Custom select wrapper */
+.help-select-wrap {
   position: relative;
-  flex: 1;
-  min-width: 140px;
+  display: inline-flex;
+  align-items: center;
 }
-.help-filters svg {
+.helpdesk .help-select-wrap select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 38px;
+  cursor: pointer;
+}
+.help-select-wrap svg {
   position: absolute;
-  left: 14px;
-  top: 15px;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
   color: var(--muted);
 }
-.helpdesk .help-filters input {
-  padding-left: 40px;
+.helpdesk .help-controls .help-select-wrap select,
+.helpdesk .help-filters .help-select-wrap select {
+  width: auto;
 }
-.helpdesk .help-list > button {
-  width: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 145px 18px;
-  gap: 16px;
-  text-align: left;
-  padding: 20px 24px;
+
+/* Search & filter bar */
+.help-filters {
+  margin-bottom: 16px;
+  gap: 10px;
+}
+.help-search {
+  position: relative;
+  flex: 1;
+  min-width: 180px;
+  display: flex;
+  align-items: center;
+}
+.help-search > svg {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.helpdesk .help-search input {
+  padding-left: 38px;
+  padding-right: 36px;
+}
+.helpdesk .help-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+.helpdesk button.help-search-clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  border-radius: 8px;
+  justify-content: center;
+  color: var(--muted);
+}
+.helpdesk button.help-search-clear:hover {
+  background: var(--tint);
   color: var(--ink);
 }
-.help-list button + button,
+
+/* Ticket list */
+.helpdesk button.help-ticket-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(92px, auto) 16px;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  padding: 16px 20px;
+  color: var(--ink);
+  transition: background 0.15s ease;
+}
+.help-ticket-row + .help-ticket-row,
 .help-thread article + article,
 .help-thread form {
-  border-top: 1px solid #e9e5dd !important;
+  border-top: 1px solid #ede7da !important;
 }
-.help-list button:hover {
-  background: #fffbf2;
+.helpdesk button.help-ticket-row:hover {
+  background: var(--tint);
 }
-.help-list strong {
+.help-ticket-main {
+  min-width: 0;
+}
+.help-ticket-sub,
+.help-thread-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.help-ticket-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--body, var(--ink));
+}
+.help-ticket-row strong {
   display: block;
-  font-size: 17px;
+  font-size: 15.5px;
+  font-weight: 700;
   line-height: 1.35;
-  margin: 4px 0;
+  margin: 3px 0 2px;
+  color: var(--ink);
 }
 .helpdesk small,
 .helpdesk time {
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--muted);
   font-weight: 400;
 }
-.help-list time {
+.help-ticket-row time {
   text-align: right;
+  white-space: nowrap;
 }
+.help-chevron {
+  color: var(--muted);
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+.helpdesk .help-ticket-row:hover .help-chevron {
+  color: var(--accent);
+  transform: translateX(2px);
+}
+
+/* Status pills */
 .help-status {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 11px;
-  border-radius: 22px;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
   color: #865512;
-  background: #fff1cb;
-  font-size: 13px;
-  font-weight: 600;
+  background: #fff2cf;
+  font-size: 12px;
+  font-weight: 700;
   white-space: nowrap;
   justify-self: start;
 }
 .help-status:before {
   content: "";
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: currentColor;
 }
@@ -160,31 +265,54 @@
   background: #edf3ff;
 }
 .help-status.s2 {
-  color: #236349;
+  color: #1b6b4a;
   background: #e4f7ef;
 }
+
+/* Empty & loading states */
 .help-empty,
-.help-list > p {
+.help-loading {
   text-align: center;
-  padding: clamp(32px, 9cqw, 86px) 20px;
+  padding: clamp(32px, 8cqw, 68px) 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
-.help-empty span {
+.help-loading {
+  flex-direction: row;
+  justify-content: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.help-empty-icon {
   display: inline-grid;
   place-items: center;
-  width: 58px;
-  height: 58px;
-  background: #fff3d9;
-  border-radius: 18px;
+  width: 54px;
+  height: 54px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 16px;
   color: var(--accent);
 }
 .help-empty h2 {
-  font-size: 22px;
-  margin: 16px 0 4px;
+  font-size: 19px;
+  font-weight: 800;
+  margin: 14px 0 6px;
+  color: var(--ink);
 }
 .help-empty p {
-  max-width: 390px;
-  margin: auto;
+  max-width: 340px;
+  margin: 0 auto;
+  font-size: 14px;
+  text-wrap: balance;
 }
+.help-empty-cta {
+  margin-top: 18px;
+}
+
+/* Composer */
 .help-new,
 .help-thread {
   max-width: 820px;
@@ -195,18 +323,26 @@
   min-width: 0;
   border: 0;
   display: grid;
-  gap: 15px;
+  gap: 14px;
 }
 .help-compose fieldset,
-.help-thread article,
-.help-note {
-  padding: clamp(16px, 4cqw, 30px);
+.help-thread article {
+  padding: clamp(16px, 3.6cqw, 26px);
+}
+.help-compose-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(175px, 1fr);
+  gap: 12px;
 }
 .help-compose label {
   display: grid;
-  gap: 7px;
-  font-size: 14px;
+  gap: 6px;
+  font-size: 13.5px;
   font-weight: 600;
+  color: var(--ink);
+}
+.help-compose .help-select-wrap {
+  width: 100%;
 }
 .help-compose textarea {
   resize: vertical;
@@ -215,39 +351,162 @@
 .help-compose input[hidden] {
   display: none;
 }
+.help-privacy {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: -4px;
+}
+.help-privacy svg {
+  flex: none;
+  color: var(--accent);
+  opacity: 0.85;
+}
+.help-file {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--tint);
+  gap: 12px;
+}
+.help-file-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.help-file-meta strong {
+  display: block;
+  font-size: 13px;
+  color: var(--ink);
+}
 .help-file img {
-  width: 110px;
-  height: 78px;
-  object-fit: contain;
-  border-radius: 8px;
+  width: 68px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 7px;
+  border: 1px solid var(--line);
   background: #f4f2ed;
+  flex: none;
+}
+.helpdesk button.help-file-remove {
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.helpdesk button.help-file-remove:hover {
+  background: #fff;
+  color: var(--negative, #b42332);
+}
+.help-compose-footer {
+  display: grid;
+  gap: 8px;
+  padding-top: 2px;
+}
+.help-actions {
+  justify-content: space-between;
+}
+.help-hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Thread messages */
+.help-thread article {
+  display: grid;
+  gap: 8px;
 }
 .help-thread article.staff {
   background: #fffaf0;
 }
-.help-thread article.staff b {
-  color: #805611;
+.help-msg-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.help-msg-author b {
+  font-size: 14px;
+  color: var(--ink);
+}
+.help-thread article.staff .help-msg-author b {
+  color: var(--accent);
+}
+.help-staff-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--accent);
+  border: 1px solid var(--line);
 }
 .help-thread article p {
   white-space: pre-wrap;
-  color: var(--ink);
+  color: var(--body, var(--ink));
+  font-size: 14.5px;
+  line-height: 1.6;
+  margin: 0;
 }
-.helpdesk [role="alert"] {
+.helpdesk button.help-attach {
+  justify-self: start;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--tint);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  margin-top: 2px;
+}
+.helpdesk button.help-attach:hover:not(:disabled) {
+  background: var(--soft);
+}
+.help-note {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 20px;
+  background: #e9f7f0;
+  border-top: 1px solid #cdebd9;
+  color: #1b6b4a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Alerts */
+.help-alert {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   color: #902e24;
-  padding: 12px;
-  background: #fff0ea;
+  padding: 11px 14px;
+  background: #fff1ee;
+  border: 1px solid #f4cbc3;
   border-radius: 10px;
-  margin: 10px 0;
+  margin: 10px 0 14px;
+  font-size: 13.5px;
+  font-weight: 500;
 }
+.help-alert svg {
+  flex: none;
+}
+
+/* Lightbox dialog */
 .helpdesk dialog {
   padding: 0;
   border: 0;
-  border-radius: 15px;
+  border-radius: 16px;
   max-width: 94vw;
   max-height: 90svh;
+  background: #171410;
+  box-shadow: 0 24px 70px #0006;
 }
 .helpdesk dialog::backdrop {
-  background: #171410b8;
+  background: #171410c4;
+  backdrop-filter: blur(4px);
 }
 .helpdesk dialog img {
   display: block;
@@ -257,167 +516,201 @@
 }
 .helpdesk dialog button:not(.btn) {
   position: absolute;
-  top: 8px;
-  right: 8px;
-  background: #131313db;
+  top: 10px;
+  right: 10px;
+  background: #131313d9;
   border-radius: 50%;
-  color: white;
-  width: 44px;
+  color: #fff;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
   justify-content: center;
 }
-@container (max-width:620px) {
+.helpdesk dialog button:not(.btn):hover {
+  background: #000;
+}
+
+/* Animations */
+@keyframes help-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.help-spin {
+  animation: help-spin 0.85s linear infinite;
+}
+
+/* Container queries */
+@container (max-width: 600px) {
   .helpdesk header {
     margin-bottom: 18px;
+    gap: 12px;
   }
   .help-filters {
     gap: 8px;
   }
-  .helpdesk .help-list > button {
+  .help-compose-row {
+    grid-template-columns: 1fr;
+  }
+  .helpdesk button.help-ticket-row {
     grid-template-columns: 1fr auto;
-    padding: 16px;
-    gap: 10px;
+    padding: 14px 16px;
+    gap: 8px 12px;
   }
-  .help-list button > div {
-    grid-column: 1/-1;
+  .help-ticket-main {
+    grid-column: 1 / -1;
   }
-  .help-list button > svg {
+  .help-chevron {
     display: none;
   }
   .helpdesk :is(input:not([hidden]), select, textarea) {
     font-size: 16px;
   }
   .help-actions .btn {
-    flex: 1 1 180px;
+    flex: 1 1 170px;
     justify-content: center;
   }
   .helpdesk .help-controls {
     width: 100%;
   }
   .help-controls .btn:not(.secondary),
-  .help-controls select {
+  .help-controls .help-select-wrap {
     flex: 1;
-    justify-content: center;
+  }
+  .help-controls .help-select-wrap select {
+    width: 100%;
   }
 }
-@container (max-width:410px) {
+@container (max-width: 420px) {
   .help-filters > * {
     flex-basis: 100% !important;
   }
-  .help-filters select {
+  .help-filters .help-select-wrap,
+  .help-filters .help-select-wrap select {
     width: 100%;
   }
 }
 
+/* Modal popup shell */
 dialog.support-popup {
   width: min(680px, calc(100vw - 32px));
   max-width: none;
   max-height: none;
   margin: auto;
   padding: 0;
-  border: 0;
-  border-radius: 24px;
-  background: #fafafa;
+  border: 1px solid #18181b14;
+  border-radius: 22px;
+  background: var(--canvas, #f8f6f0);
   color: var(--ink);
-  box-shadow: 0 24px 100px #0d132d40;
+  box-shadow: 0 28px 90px #0d132d3b, 0 4px 16px #0d132d12;
   overflow: hidden;
+  outline: none;
+}
+dialog.support-popup:focus,
+dialog.support-popup:focus-visible {
+  outline: none;
 }
 .support-popup::backdrop {
-  background: #10162789;
+  background: #10162780;
   backdrop-filter: blur(5px);
 }
 .support-window {
   display: flex;
   flex-direction: column;
-  max-height: min(90dvh, 880px);
+  max-height: min(88dvh, 840px);
 }
 .support-top {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 14px 22px;
+  gap: 11px;
+  padding: 13px 18px 13px 22px;
   background: #fff;
-  border-bottom: 1px solid #18181b12;
-  font-size: 15px;
-  font-weight: 700;
+  border-bottom: 1px solid var(--line, #e8dfca);
+  flex-shrink: 0;
 }
-.support-top span,
+.support-top-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--soft, #fff2d2);
+  border: 1px solid var(--line, #e8dfca);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.support-top-title {
+  min-width: 0;
+}
+.support-top-title strong {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
 .support-top button {
   display: grid;
   place-items: center;
-  border-radius: 12px;
-}
-.support-top span {
+  margin-left: auto;
   width: 36px;
   height: 36px;
-  background: var(--tint, #f0f4ff);
-  color: var(--accent);
-}
-.support-top button {
-  margin-left: auto;
-  width: 42px;
-  height: 42px;
+  border-radius: 10px;
   border: none;
   background: transparent;
   color: var(--muted);
+  transition: background 0.15s ease, color 0.15s ease;
 }
 .support-top button:hover {
-  background: #1717170a;
+  background: var(--tint, #fcfaf5);
   color: var(--ink);
 }
 .support-body {
-  overflow: auto;
+  overflow-y: auto;
   overscroll-behavior: contain;
   min-height: 0;
-  padding: 24px;
+  padding: 22px 24px 26px;
 }
 .support-body .helpdesk header {
   margin-bottom: 18px;
   gap: 14px;
 }
 .support-body .helpdesk h1 {
-  font-size: 24px;
+  font-size: 23px;
 }
 .support-body .helpdesk header p {
-  font-size: 14px;
+  font-size: 13.5px;
+  margin-top: 4px;
 }
 .support-body .helpdesk header > div:first-child {
-  flex-basis: 275px;
+  flex-basis: 260px;
 }
 .support-body .helpdesk .card {
-  background: white;
-  border: 1px solid #18181b17;
-  box-shadow: 0 2px 5px #17171704;
+  background: #fff;
+  border: 1px solid var(--line, #e8dfca);
+  box-shadow: 0 2px 8px #19181208;
 }
 .support-body .help-empty {
-  padding: 32px 16px;
-}
-.support-body .help-empty h2 {
-  font-size: 19px;
-}
-.support-body .help-empty p {
-  font-size: 14px;
+  padding: 36px 18px;
 }
 .support-body .help-compose textarea {
-  max-height: 32dvh;
+  max-height: 30dvh;
 }
-.support-body .help-compose textarea[rows="6"] {
-  height: 118px;
-}
-.support-body .helpdesk .help-back {
-  min-height: 32px;
-  margin-bottom: 4px;
+.support-body .help-compose textarea[rows="5"] {
+  min-height: 112px;
 }
 @media (max-width: 640px) {
   dialog.support-popup {
     width: 100%;
     margin: auto 0 0;
     border-radius: 22px 22px 0 0;
+    border-bottom: 0;
   }
   .support-window {
     max-height: calc(100dvh - max(12px, env(safe-area-inset-top)));
   }
   .support-top {
-    padding: 10px 16px;
+    padding: 12px 14px 12px 16px;
   }
   .support-body {
     padding: 16px 14px calc(20px + env(safe-area-inset-bottom));

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { MonitorSmartphone, Monitor, Smartphone, Tablet, ShieldAlert, LogOut, RefreshCw, Trash2 } from 'lucide-react';
 import { getDeviceId, listDevices, MAX_ACTIVE_DEVICES, unregisterDevice } from './devices';
+import { askConfirm } from '../../components/ConfirmDialog';
 
 function DeviceIcon({ label }) {
   const s = String(label || '');
@@ -118,7 +119,14 @@ export function ActiveDevicesCard({ db, notify = () => {} }) {
 
   async function removeDevice(device) {
     if (removingId || device.device_id === currentId) return;
-    if (!window.confirm(`Sign out "${device.label || 'this device'}"?`)) return;
+    const ok = await askConfirm({
+      title: 'Sign out device?',
+      message: `Sign out "${device.label || 'this device'}"? It will be signed out on its next check.`,
+      confirmLabel: 'Sign out',
+      tone: 'danger',
+      icon: 'logout',
+    });
+    if (!ok) return;
     setRemovingId(device.device_id);
     setError('');
     try {
