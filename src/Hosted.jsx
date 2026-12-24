@@ -96,13 +96,15 @@ function Celebration() {
   </div>;
 }
 
-const WHATSAPP_COMMUNITY_URL = "https://chat.whatsapp.com/H3MZ8GxUQ7PALFxbR5AuIi";
+const WORKSHOP_WHATSAPP_COMMUNITY_URL = "https://chat.whatsapp.com/H3MZ8GxUQ7PALFxbR5AuIi";
+const COURSE_WHATSAPP_COMMUNITY_URL = "https://chat.whatsapp.com/GbRwmsTVwR80W3Rx6k7moL?s=cl&p=a&iam=2";
 
 function WhatsappCommunityCard({ workshop = false }) {
+  const inviteUrl = workshop ? WORKSHOP_WHATSAPP_COMMUNITY_URL : COURSE_WHATSAPP_COMMUNITY_URL;
   const [status, setStatus] = useState("idle");
   async function copyInvite() {
     try {
-      await navigator.clipboard.writeText(WHATSAPP_COMMUNITY_URL);
+      await navigator.clipboard.writeText(inviteUrl);
       setStatus("copied");
       window.setTimeout(() => setStatus("idle"), 2600);
     } catch {
@@ -128,7 +130,7 @@ function WhatsappCommunityCard({ workshop = false }) {
       <div className="thanks-whatsapp-actions">
         <a
           className="workshop-join"
-          href={WHATSAPP_COMMUNITY_URL}
+          href={inviteUrl}
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -148,7 +150,7 @@ function WhatsappCommunityCard({ workshop = false }) {
           readOnly
           autoFocus
           onFocus={e => e.target.select()}
-          value={WHATSAPP_COMMUNITY_URL}
+          value={inviteUrl}
         />
       )}
     </div>
