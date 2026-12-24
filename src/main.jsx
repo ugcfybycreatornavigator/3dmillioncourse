@@ -2,7 +2,7 @@ import Support,{SupportPopup} from './features/support/Support';
 import UniversalSearch from './features/search/UniversalSearch';
 import {DialogHost,askConfirm} from './components/ConfirmDialog';
 import {Headphones} from 'lucide-react';
-import LessonVideo from './LessonVideo';
+import LessonVideo,{preloadLessonVideo} from './LessonVideo';
 import AccountSettings from './features/auth/AccountSettings';
 import LearningCard from './LearningCard';
 import BrandLogo from './BrandLogo';
@@ -156,7 +156,7 @@ function PublicNav(){const{user}=useApp();const[open,setOpen]=useState(false);re
 function Footer(){const{settings}=useApp();return <footer className="wrap footer"><Brand/><span>{settings.tagline} © {new Date().getFullYear()}</span><Link to="/courses">Explore courses <ArrowUpRight size={15}/></Link></footer>}
 function Cover({course,index=0}){return <div className={'cover cover'+(index%3)}>{course.cover?<img src={course.cover} alt=""/>:<><div className="covergrid"/><div className="covericon">{index%3===0?<Layers size={44}/>:index%3===1?<BarChart3 size={44}/>:<Compass size={44}/>}</div><span>{course.category.toUpperCase()} / COURSE</span><i/></>}</div>}
 function CourseCard({course,index=0,to}){return <Link className="coursecard" to={to||'/course/'+course.id}><Cover course={course} index={index}/><div className="coursebody"><div className="eyeline"><span>{course.category}</span><span><BookOpen size={14}/> Self-paced</span></div><h3>{course.title}</h3><p>{course.description}</p><div className="coursefoot"><b>{money(course.price)}</b><span className="roundarrow"><ArrowUpRight size={19}/></span></div></div></Link>}
-function Loading({state,children}){if(state.loading&&!state.data)return <div className="empty">Loading…</div>;if(state.error)return <div className="empty error">{state.error}<Btn variant="secondary" onClick={state.reload}>Try again</Btn></div>;return children(state.data)}
+function Loading({state,children}){if(state.loading&&!state.data)return <div className="empty cf-inline-loader" role="status"><span className="cf-spinner" aria-hidden="true"/><span>Loading…</span></div>;if(state.error)return <div className="empty error">{state.error}<Btn variant="secondary" onClick={state.reload}>Try again</Btn></div>;return children(state.data)}
 function Home(){const{settings,user}=useApp();const state=useLoad(()=>list('courses',{published:true}),[]);return <><PublicNav/><main><section className="wrap hero"><div className="herocopy"><div className="kicker"><span className="statusdot"/> YOUR NEXT CHAPTER STARTS HERE</div><h1>{settings.hero_title.replace(/[.]$/,'')}<span className="blueperiod">.</span></h1><p>{settings.hero_text}</p><div className="actions"><Btn to="/courses">Explore courses <ArrowRight size={18}/></Btn><Btn to={user?'/app':'/login'} variant="secondary"><Play size={17}/> Start learning</Btn></div><div className="heroproof"><span><ShieldCheck size={17}/> Secure learning</span><span><Clock size={17}/> Learn at your pace</span></div></div><div className="heroart"><div className="artgrid"/><div className="artlabel"><span className="statusdot"/> THE LEARNING EXPERIENCE <span>01 / 03</span></div><div className="artmain"><div className="articon"><Play fill="currentColor" size={40}/></div><div className="artcaption">Make progress.<br/>Make it yours.</div><div className="artbar"><i/><i/><i/><i/><i/><i/><i/><i/></div></div><div className="artcard"><div className="smallblue"><CheckCircle2/></div><div><b>Milestone unlocked</b><span>One step closer to your goal</span></div><span className="tiny">+1</span></div></div></section><section className="benefitstrip"><div className="wrap benefitrow">{[[Video,'On-demand video','Learn anywhere'],[FileQuestion,'Knowledge checks','Put skills into practice'],[Users,'Active community','Grow together']].map(([I,t,s])=><div key={t}><I size={23}/><section><b>{t}</b><span>{s}</span></section></div>)}</div></section><section className="wrap section"><div className="sectionhead"><div><div className="kicker">THE COURSE LIBRARY</div><h2>Invest in what comes next.</h2><p>Build practical skills with structured, actionable lessons.</p></div><Btn to="/courses" variant="secondary">View all courses <ArrowRight size={16}/></Btn></div><Loading state={state}>{courses=><div className="coursegrid">{courses.slice(0,3).map((c,i)=><CourseCard key={c.id} course={c} index={i}/>)}{!courses.length&&<div className="empty">New courses are coming soon.</div>}</div>}</Loading></section><section className="wrap section"><div className="cta"><div><div className="kicker">BETTER TOGETHER</div><h2>Learning is a team sport.</h2><p>Ask questions, exchange ideas and celebrate the wins with your community.</p></div><Btn to="/community" variant="white">Join the community <ArrowRight size={17}/></Btn></div></section></main><Footer/></>}
 function Catalog(){const [q,setQ]=useState(''),[cat,setCat]=useState('All');const state=useLoad(()=>list('courses',{published:true}),[]);return <><PublicNav/><main className="wrap section"><div className="kicker">COURSE LIBRARY</div><h1 className="pagehero">Learn something<br/>worth doing.</h1><p className="muted">Find the right course for your next goal.</p><Loading state={state}>{courses=><><div className="filterbar"><div className="tabs">{['All',...new Set(courses.map(c=>c.category))].map(x=><button key={x} className={cat===x?'active':''} onClick={()=>setCat(x)}>{x}</button>)}</div><label className="search"><Search size={18}/><input placeholder="Search courses" value={q} onChange={e=>setQ(e.target.value)}/></label></div><div className="coursegrid">{courses.filter(c=>(cat==='All'||cat===c.category)&&`${c.title} ${c.description}`.toLowerCase().includes(q.toLowerCase())).map((c,i)=><CourseCard key={c.id} course={c} index={i}/>)}</div></>}</Loading></main><Footer/></>}
 function CheckoutSuccess(){
@@ -477,27 +477,46 @@ function InlineFramePlayer({lessonId,title,duration,index,onStarted,playRequest}
    try{await stage.current.requestFullscreen()}catch{setWide(true)}
  }
  const handled=React.useRef(null);
+ const prefetchRef=React.useRef(null);
+ useEffect(()=>{
+   let active=true;
+   const p=inlineFrameLesson(lessonId).then(result=>{
+     if(active){
+       const v=shareUrl(result?.share);
+       if(megaEmbed(v))preloadLessonVideo(v);
+     }
+     return result;
+   }).catch(err=>{
+     if(prefetchRef.current===p)prefetchRef.current=null;
+     throw err;
+   });
+   prefetchRef.current=p;
+   return()=>{active=false};
+ },[lessonId]);
  useEffect(()=>{
    if(playRequest?.id!==lessonId||handled.current===playRequest)return;
    handled.current=playRequest;
    if(!asset&&!loading)load();
  },[playRequest,lessonId]);
- async function load(){
+ async function load(force=false){
    setLoading(true);
    setError(false);
    setAsset(null);
    try{
-     const result=await inlineFrameLesson(lessonId);
+     const result=await (!force&&prefetchRef.current?prefetchRef.current:inlineFrameLesson(lessonId));
      if((!shareUrl(result?.share)&&!result?.url)||!result.watermark)throw Error();
      setAsset(result);
-   }catch{setError(true)}
+   }catch{
+     prefetchRef.current=null;
+     setError(true);
+   }
    finally{setLoading(false)}
  }
  const viewer=shareUrl(asset?.share);
  const playing=asset&&!error;
  return <div className={'lesson-stage'+(wide?' expanded-stage':'')} ref={stage}>
    {playing?<div className="study-media">
-     {megaEmbed(viewer)?<LessonVideo src={viewer} title={title} onStarted={onStarted}/>:viewer?<iframe src={viewer} title={title} allow="autoplay; fullscreen 'none'; picture-in-picture 'none'"
+     {megaEmbed(viewer)?<LessonVideo src={viewer} title={title} onStarted={onStarted} onToggleFullscreen={toggleSize} isFullscreen={full||wide}/>:viewer?<iframe src={viewer} title={title} allow="autoplay; fullscreen 'none'; picture-in-picture 'none'"
        sandbox="allow-scripts allow-same-origin allow-forms" referrerPolicy="no-referrer" onLoad={onStarted}/>:
        <video key={asset.url} controls playsInline autoPlay preload="metadata" disablePictureInPicture disableRemotePlayback
          controlsList="nofullscreen nodownload noremoteplayback" onContextMenu={e=>e.preventDefault()}
@@ -523,7 +542,7 @@ function InlineFramePlayer({lessonId,title,duration,index,onStarted,playRequest}
    </div></>}
    {playing&&<div className="lesson-tools">
      {viewer&&!megaEmbed(viewer)&&<small><PanelRightClose size={16}/> Hide file details in the viewer to enlarge the video.</small>}
-     <button onClick={load}><RefreshCw size={15}/> Reload</button>
+     <button onClick={()=>load(true)}><RefreshCw size={15}/> Reload</button>
      <button onClick={toggleSize}>{full||wide?<><Minimize2 size={15}/> Exit fullscreen</>:<><Maximize2 size={15}/> Fullscreen</>}</button>
    </div>}
  </div>
