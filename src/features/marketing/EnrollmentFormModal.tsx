@@ -46,8 +46,8 @@ export function EnrollmentFormModal({ isOpen, course, onClose, workshop = false 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const mountedRef = useRef(false);
+  const mountDirectRef = useRef<(() => void) | null>(null);
   const [iframeReady, setIframeReady] = useState(false);
-  const [shouldWarm, setShouldWarm] = useState(false);
   const formId = (
     workshop
       ? WORKSHOP_DEFTFORM_ID
@@ -60,29 +60,14 @@ export function EnrollmentFormModal({ isOpen, course, onClose, workshop = false 
       const frame = hostRef.current?.querySelector('iframe');
       if (event.origin !== window.location.origin || !frame?.contentWindow ||
           event.source !== frame.contentWindow || event.data !== 'enrollment:submitted') return;
-      window.location.assign('/payment/start');
+      window.location.assign(workshop ? '/thankyou-workshop' : '/payment/start');
     }
     window.addEventListener('message', submitted);
     return () => window.removeEventListener('message', submitted);
-  }, [isOpen]);
+  }, [isOpen, workshop]);
 
   useEffect(() => {
-    if (shouldWarm) return;
-    if (isOpen) {
-      setShouldWarm(true);
-      return;
-    }
-    const startWarm = () => setShouldWarm(true);
-    if (typeof window.requestIdleCallback === 'function') {
-      const idleId = window.requestIdleCallback(startWarm, { timeout: 1200 });
-      return () => window.cancelIdleCallback(idleId);
-    }
-    const timerId = window.setTimeout(startWarm, 600);
-    return () => window.clearTimeout(timerId);
-  }, [isOpen, shouldWarm]);
-
-  useEffect(() => {
-    if (!shouldWarm || mountedRef.current) return;
+    if (mountedRef.current) return;
     const host = hostRef.current;
     if (!host) return;
     mountedRef.current = true;
@@ -97,6 +82,7 @@ export function EnrollmentFormModal({ isOpen, course, onClose, workshop = false 
       const frame = embed.querySelector('iframe');
       if (frame) {
         frame.title = 'Course enrollment form';
+        frame.loading = 'eager';
         frame.addEventListener('load', () => setIframeReady(true), { once: true });
         observer.disconnect();
       }
@@ -107,8 +93,10 @@ export function EnrollmentFormModal({ isOpen, course, onClose, workshop = false 
       const frame = document.createElement('iframe');
       frame.src = getDirectFormUrl(formId, true);
       frame.height = '520';
+      frame.loading = 'eager';
       embed.appendChild(frame);
     }
+    mountDirectRef.current = mountDirectIframe;
     function onScriptLoad() {
       if (!window.initDeftform || embed.querySelector('iframe')) return;
       const index = Array.from(document.getElementsByClassName('deftform')).indexOf(embed);
@@ -131,23 +119,26 @@ export function EnrollmentFormModal({ isOpen, course, onClose, workshop = false 
     const timer = window.setTimeout(() => {
       if (!embed.querySelector('iframe')) mountDirectIframe();
       else setIframeReady(true);
-    }, 2200);
+    }, 400);
     return () => {
       observer.disconnect();
       window.clearTimeout(timer);
+      mountDirectRef.current = null;
       scriptEl?.removeEventListener('load', onScriptLoad);
       scriptEl?.removeEventListener('error', mountDirectIframe);
       const frame = host.querySelector('iframe') as ResizableIframe | null;
       frame?.iframeResizer?.disconnect?.();
       host.replaceChildren();
       mountedRef.current = false;
+      setIframeReady(false);
     };
-  }, [shouldWarm, formId]);
+  }, [formId]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (isOpen) {
+      if (!hostRef.current?.querySelector('iframe')) mountDirectRef.current?.();
       if (!dialog.open) dialog.showModal();
     } else if (dialog.open) dialog.close();
   }, [isOpen]);

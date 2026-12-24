@@ -68,7 +68,6 @@ export function CourseLandingPage({ heroOnly = false, hiddenFromSearch = false, 
   } : course.hero;
   const headlineWords = hero.headline.split(' ');
   const navigate = useNavigate();
-  const [enrollmentOpen, setEnrollmentOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<EnrollCourse | null>(null);
   const cachedCourseRef = useRef<EnrollCourse | null>(null);
@@ -94,38 +93,21 @@ export function CourseLandingPage({ heroOnly = false, hiddenFromSearch = false, 
   }, [resolveLandingCourse]);
   const closeEnrollment = useCallback(() => {
     setModalOpen(false);
-    setEnrollmentOpen(false);
   }, []);
-  const openEnrollment = useCallback(async () => {
-    if (workshop) {
-      setCourseError('');
-      setModalOpen(true);
-      return;
-    }
-    const cached = cachedCourseRef.current;
-    if (cached && cached.price > 0) {
-      setCourseError('');
-      setSelectedCourse(cached);
-      setModalOpen(true);
-      return;
-    }
-    if (enrollmentOpen) return;
-    setEnrollmentOpen(true);
+  const openEnrollment = useCallback(() => {
     setCourseError('');
-    try {
-      const selected = await resolveLandingCourse();
-      if (!selected) throw Error();
-      cachedCourseRef.current = selected;
-      if (selected.price > 0) {
-        setSelectedCourse(selected);
-        setModalOpen(true);
-        return;
-      }
+    if (workshop) {
+      setModalOpen(true);
+      return;
+    }
+    const selected = cachedCourseRef.current;
+    if (selected && selected.price === 0) {
       navigate(selected ? `/course/${encodeURIComponent(selected.id)}` : '/courses');
-    } catch {
-      setCourseError('Enrollment is temporarily unavailable. Please contact support.');
-    } finally { setEnrollmentOpen(false); }
-  }, [enrollmentOpen, navigate, resolveLandingCourse, workshop]);
+      return;
+    }
+    setSelectedCourse(selected);
+    setModalOpen(true);
+  }, [navigate, workshop]);
   const onEnrolClick = (event: MouseEvent<HTMLDivElement>) => {
     if ((event.target as Element).closest('[data-enroll]')) {
       event.preventDefault();

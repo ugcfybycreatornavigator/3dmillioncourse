@@ -9,7 +9,8 @@ import {
   CheckCircle2,
   Clock,
   LifeBuoy,
-  Mail,
+  Copy,
+  MessageCircle,
   Video,
 } from "lucide-react";
 import "./payment-return.css";
@@ -23,14 +24,12 @@ export function hosted(c) {
 }
 function checkoutUrl() {
   // Keep older deployments with the retired ₹1 page on the current course checkout.
-  const courseId = import.meta.env.VITE_LANDING_COURSE_ID?.trim();
   const configured = import.meta.env.VITE_RAZORPAY_PAYMENT_PAGE_URL?.trim();
-  const url = courseId === "cadece89-5629-4c93-a784-2767ed76152a" &&
-    (!configured || /\/(8WAazRc|pl_UDrt3tauv6xOl0)(?:[/?#]|$)/.test(configured))
-    ? "https://rzp.io/rzp/ooMIroA"
-    : configured;
+  const url =
+    !configured || /\/(8WAazRc|pl_UDrt3tauv6xOl0)(?:[/?#]|$)/.test(configured)
+      ? "https://rzp.io/rzp/ooMIroA"
+      : configured;
   if (
-    !courseId ||
     !/^https:\/\/(?:pages\.razorpay\.com|rzp\.io|razorpay\.com)\/[^\s]+$/i.test(
       url || "",
     )
@@ -97,68 +96,179 @@ function Celebration() {
   </div>;
 }
 
+const WHATSAPP_COMMUNITY_URL = "https://chat.whatsapp.com/H3MZ8GxUQ7PALFxbR5AuIi";
+
+function WhatsappCommunityCard({ workshop = false }) {
+  const [status, setStatus] = useState("idle");
+  async function copyInvite() {
+    try {
+      await navigator.clipboard.writeText(WHATSAPP_COMMUNITY_URL);
+      setStatus("copied");
+      window.setTimeout(() => setStatus("idle"), 2600);
+    } catch {
+      setStatus("manual");
+    }
+  }
+  return (
+    <div className="thanks-whatsapp-card" role="region" aria-label="WhatsApp Community">
+      <div className="thanks-whatsapp-head">
+        <span className="thanks-whatsapp-badge" aria-hidden="true">
+          <MessageCircle size={20} />
+        </span>
+        <div className="thanks-whatsapp-copy">
+          <span className="thanks-whatsapp-eyebrow">WHATSAPP COMMUNITY</span>
+          <strong>Join the 3dmillionaire Community</strong>
+          <p>
+            {workshop
+              ? "Get workshop reminders, live session links, and connect with fellow makers."
+              : "Get live updates, maker discussions, and connect with fellow students."}
+          </p>
+        </div>
+      </div>
+      <div className="thanks-whatsapp-actions">
+        <a
+          className="workshop-join"
+          href={WHATSAPP_COMMUNITY_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <MessageCircle size={19} aria-hidden="true" />
+          <span>Join WhatsApp Community</span>
+          <ArrowRight size={17} aria-hidden="true" />
+        </a>
+        <button type="button" className="workshop-copy" onClick={copyInvite}>
+          {status === "copied" ? <CheckCircle2 size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+          <span aria-live="polite">{status === "copied" ? "Invite link copied!" : "Copy invite link"}</span>
+        </button>
+      </div>
+      {status === "manual" && (
+        <input
+          className="thanks-whatsapp-fallback"
+          aria-label="WhatsApp community invite link"
+          readOnly
+          autoFocus
+          onFocus={e => e.target.select()}
+          value={WHATSAPP_COMMUNITY_URL}
+        />
+      )}
+    </div>
+  );
+}
+
 export function Confirmation({ failed = false, workshop = false }) {
-  useMetaPage(failed ? null : workshop ? 'workshop-thanks' : 'thanks');
+  const embeddedWorkshop = workshop && window.parent !== window;
+  useMetaPage(failed || embeddedWorkshop ? null : workshop ? 'workshop-thanks' : 'thanks');
+  useEffect(() => {
+    if (embeddedWorkshop) window.parent.postMessage("enrollment:submitted", location.origin);
+  }, [embeddedWorkshop]);
   if (!failed && workshop) return <main className="thanks-page thanks-workshop">
     <Link className="thanks-brand" to="/workshop" aria-label="3dmillionaire workshop">
       <BrandLogo/>
     </Link>
     <section aria-labelledby="thanks-title">
-      <Celebration/>
-      <div className="thanks-kicker">
-        <CheckCircle2 size={15} aria-hidden="true"/>
-        <span>SEAT CONFIRMED · LIVE WORKSHOP</span>
-      </div>
-      <h1 id="thanks-title">You’re registered!</h1>
-      <p>Your spot for the live 3D Printing Business Workshop is reserved. We’ve sent your joining details to your email.</p>
-      <div className="thanks-workshop-card">
-        <div className="thanks-workshop-head">
-          <Video size={20} aria-hidden="true"/>
-          <div>
-            <small>Live online session</small>
-            <strong>Start Your Own 3D Printing Business From Home</strong>
+      <div className="thanks-desktop-grid">
+        <div className="thanks-col-main">
+          <Celebration/>
+          <div className="thanks-kicker">
+            <CheckCircle2 size={14} aria-hidden="true"/>
+            <span>REGISTRATION CONFIRMED</span>
+          </div>
+          <h1 id="thanks-title">You’re registered!</h1>
+          <p className="thanks-lead">Your seat is reserved. Join our WhatsApp community for session reminders and updates.</p>
+
+          <div className="thanks-workshop-card">
+            <div className="thanks-workshop-head">
+              <span className="thanks-icon-tile" aria-hidden="true">
+                <Video size={19}/>
+              </span>
+              <div>
+                <small>LIVE ONLINE SESSION</small>
+                <strong>Start Your Own 3D Printing Business From Home</strong>
+              </div>
+            </div>
+            <div className="thanks-workshop-meta">
+              <span><CalendarDays size={15} aria-hidden="true"/><time dateTime="2026-12-27">Sunday, 27 Dec 2026</time></span>
+              <span><Clock size={15} aria-hidden="true"/><time dateTime="11:00">11:00 AM IST</time></span>
+            </div>
           </div>
         </div>
-        <div className="thanks-workshop-meta">
-          <span><CalendarDays size={15} aria-hidden="true"/><time dateTime="2026-12-27">Sunday, 27 Dec 2026</time></span>
-          <span><Clock size={15} aria-hidden="true"/><time dateTime="11:00">11:00 AM IST</time></span>
+        <div className="thanks-col-side">
+          <ol className="thanks-steps-list" aria-label="Next steps">
+            <li>
+              <span className="thanks-step-num" aria-hidden="true">1</span>
+              <div>
+                <strong>Save the session time</strong>
+                <span>Join 10 minutes early on Sunday, 27 Dec 2026 at 11:00 AM IST.</span>
+              </div>
+            </li>
+            <li>
+              <span className="thanks-step-num" aria-hidden="true">2</span>
+              <div>
+                <strong>Join the WhatsApp group</strong>
+                <span>We’ll share the live joining link and workshop updates there.</span>
+              </div>
+            </li>
+          </ol>
+          <WhatsappCommunityCard workshop/>
         </div>
       </div>
-      <ol className="thanks-steps" aria-label="Next steps">
-        <li>
-          <Mail size={16} aria-hidden="true"/>
-          <span>Check your inbox (and Spam/Promotions) for your joining link.</span>
-        </li>
-        <li>
-          <Clock size={16} aria-hidden="true"/>
-          <span>Join 10 minutes early so you’re ready for the live walkthrough &amp; Q&amp;A.</span>
-        </li>
-      </ol>
-      <Link className="thanks-login" to="/tools">
-        Explore free 3D tools <ArrowRight size={19} aria-hidden="true"/>
-      </Link>
-      <p className="thanks-tip">Need help before the session? Reach out anytime.</p>
     </section>
-    <footer><Link to="/contact"><LifeBuoy size={16}/>Contact support</Link><span/><Link to="/workshop">Back to workshop</Link></footer>
+    <footer><Link to="/contact"><LifeBuoy size={15}/>Contact support</Link><span/><Link to="/workshop">Back to workshop</Link></footer>
   </main>;
   if (!failed) return <main className="thanks-page">
     <Link className="thanks-brand" to="/" aria-label="3dmillionaire home">
       <BrandLogo/>
     </Link>
     <section aria-labelledby="thanks-title">
-      <Celebration/>
-      <h1 id="thanks-title">Thank you!</h1>
-      <p>Once we verify your payment, we’ll send your course access link to the email you used at checkout.</p>
-      <div className="thanks-course">
-        <Box size={24} aria-hidden="true"/>
-        <div><small>Your course</small><strong>3D Printing Millionaire</strong></div>
+      <div className="thanks-desktop-grid">
+        <div className="thanks-col-main">
+          <Celebration/>
+          <div className="thanks-kicker">
+            <CheckCircle2 size={14} aria-hidden="true"/>
+            <span>ENROLLMENT CONFIRMED</span>
+          </div>
+          <h1 id="thanks-title">Thank you!</h1>
+          <p className="thanks-lead">Once we verify your payment, we’ll send your course access link to the email you used at checkout.</p>
+
+          <div className="thanks-course">
+            <span className="thanks-icon-tile" aria-hidden="true">
+              <Box size={20}/>
+            </span>
+            <div className="thanks-course-info">
+              <small>YOUR COURSE</small>
+              <strong>3D Printing Millionaire</strong>
+            </div>
+            <span className="thanks-status-pill">Confirmed</span>
+          </div>
+
+          <Link className="thanks-login" to="/login?next=/app/learning">
+            Sign in to my courses <ArrowRight size={18} aria-hidden="true"/>
+          </Link>
+        </div>
+
+        <div className="thanks-col-side">
+          <ol className="thanks-steps-list" aria-label="Next steps">
+            <li>
+              <span className="thanks-step-num" aria-hidden="true">1</span>
+              <div>
+                <strong>Check your inbox</strong>
+                <span>Look for your access email (check Spam or Promotions if needed).</span>
+              </div>
+            </li>
+            <li>
+              <span className="thanks-step-num" aria-hidden="true">2</span>
+              <div>
+                <strong>Join the community</strong>
+                <span>Connect with fellow makers and get live updates on WhatsApp.</span>
+              </div>
+            </li>
+          </ol>
+
+          <WhatsappCommunityCard/>
+        </div>
       </div>
-      <Link className="thanks-login" to="/login?next=/app/learning">
-        Sign in to my courses <ArrowRight size={19} aria-hidden="true"/>
-      </Link>
-      <p className="thanks-tip">Can’t find the email? Check Spam or Promotions.</p>
     </section>
-    <footer><Link to="/contact"><LifeBuoy size={16}/>Contact support</Link><span/><Link to="/">Back home</Link></footer>
+    <footer><Link to="/contact"><LifeBuoy size={15}/>Contact support</Link><span/><Link to="/">Back home</Link></footer>
   </main>;
   return <main className="payment-return"><section>
     <BrandLogo/>

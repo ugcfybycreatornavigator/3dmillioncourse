@@ -39,9 +39,13 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: clamp(22px, 5vh, 60px) 16px;
-  gap: 26px;
-  background: radial-gradient(#e9e4d8 0.85px, transparent 1px) center / 20px 20px, var(--course-paper);
+  padding: clamp(24px, 5vh, 56px) 16px;
+  gap: 24px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(242, 185, 59, 0.14), transparent 52%),
+    radial-gradient(circle at 85% 90%, rgba(8, 118, 78, 0.08), transparent 45%),
+    radial-gradient(#e6dfd1 0.85px, transparent 1px) center / 20px 20px,
+    var(--course-paper);
   color: var(--course-ink);
   text-align: center;
   overflow: clip;
@@ -50,37 +54,156 @@
 .thanks-brand { font-size: 21px; font-weight: 800; letter-spacing: -.055em; }
 .thanks-brand svg { fill: var(--course-highlight); }
 .thanks-page section {
-  width: min(100%, 510px);
-  padding: 32px clamp(18px, 5vw, 48px) 36px;
+  position: relative;
+  width: min(100%, 540px);
+  padding: 32px clamp(18px, 5vw, 40px) 32px;
   border-radius: 26px;
-  border: 1px solid #e9e3d8;
+  border: 1px solid rgba(128, 86, 17, 0.14);
   background: #fff;
-  box-shadow: 0 18px 55px #422e0c0a, 0 3px 6px #422e0c05;
+  box-shadow:
+    0 24px 64px rgba(46, 33, 10, 0.08),
+    0 4px 14px rgba(46, 33, 10, 0.04);
+}
+.thanks-page section::before {
+  content: "";
+  position: absolute;
+  inset: 0 28px auto;
+  height: 3px;
+  border-radius: 0 0 999px 999px;
+  background: linear-gradient(90deg, #e7b54a 0%, #f2cf74 55%, #08764e 100%);
+  opacity: 0.9;
 }
 .thanks-page h1 {
   color: inherit;
-  font-size: clamp(36px, 7vw, 50px);
+  font-size: clamp(32px, 6.5vw, 44px);
   line-height: 1.08;
-  letter-spacing: -.06em;
-  margin: 16px 0 12px;
+  letter-spacing: -.05em;
+  margin: 12px 0 10px;
 }
-.thanks-page p { max-width: 355px; margin: auto; color: var(--course-muted); font-size: 16px; line-height: 1.55; }
+.thanks-lead,
+.thanks-page p {
+  max-width: 410px;
+  margin: auto;
+  color: var(--course-muted);
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+.thanks-icon-tile {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #fff6df;
+  border: 1px solid #f2dfb1;
+  color: var(--accent, #805611);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
 .thanks-course {
-  display: flex; align-items: center; gap: 14px; text-align: left;
-  border: 1px solid var(--course-line); background: var(--course-paper); padding: 16px;
-  border-radius: 14px; margin: 26px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  border: 1px solid var(--course-line);
+  background: #fcfaf5;
+  padding: 14px 16px;
+  border-radius: 16px;
+  margin: 22px 0 14px;
 }
-.thanks-course svg { flex: none; }
-.thanks-course small { display: block; font-size: 13px; color: var(--course-muted); margin-bottom: 3px; }
-.thanks-course strong { font-size: 16px; letter-spacing: -.025em; }
+.thanks-course-info {
+  flex: 1;
+  min-width: 0;
+}
+.thanks-course small {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--course-muted);
+  margin-bottom: 2px;
+}
+.thanks-course strong {
+  display: block;
+  font-size: 16px;
+  letter-spacing: -.025em;
+}
+.thanks-status-pill {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.thanks-steps-list {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--course-line);
+  background: #fff;
+  display: grid;
+  gap: 12px;
+  text-align: left;
+}
+.thanks-steps-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.thanks-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #f5efe2;
+  border: 1px solid #e5d8bd;
+  color: var(--accent, #805611);
+  font-size: 12px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-top: 1px;
+}
+.thanks-steps-list strong {
+  display: block;
+  font-size: 14px;
+  color: var(--course-ink);
+  margin-bottom: 2px;
+}
+.thanks-steps-list li span:last-child {
+  display: block;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--course-muted);
+}
 .thanks-page .thanks-login {
-  background: var(--course-button); border: 1px solid var(--course-gold); border-radius: 13px;
-  width: 100%; justify-content: center; font-size: 16px; font-weight: 700;
-  min-height: 54px; box-shadow: 0 2px #dda627;
+  background: linear-gradient(180deg, #f9dc84 0%, #eab949 100%);
+  border: 1px solid #d49f2a;
+  border-radius: 13px;
+  width: 100%;
+  justify-content: center;
+  font-size: 15.5px;
+  font-weight: 700;
+  min-height: 52px;
+  box-shadow: 0 6px 16px rgba(212, 159, 42, 0.24);
+  transition: transform 0.15s ease, filter 0.15s ease;
 }
-.thanks-login:hover { filter:brightness(1.04); }
-.thanks-page .thanks-tip { font-size: 13px; margin-top: 20px; }
-.thanks-page footer { display: flex; align-items: center; gap: 16px; font-size: 14px; font-weight: 600; color: var(--course-muted); }
+.thanks-login:hover {
+  filter: brightness(1.03);
+  transform: translateY(-1px);
+}
+.thanks-page .thanks-tip { font-size: 13px; margin-top: 18px; }
+.thanks-page footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--course-muted);
+}
 .thanks-page footer a { min-height: 44px; }
 .thanks-page footer a:hover { text-decoration: underline; }
 .thanks-page footer span { width: 1px; height: 14px; background: #d9d3c8; }
@@ -184,28 +307,194 @@
 .thanks-workshop-meta svg {
   color: var(--accent, #805611);
 }
-.thanks-steps {
-  list-style: none;
-  margin: 0 0 22px;
-  padding: 0;
-  display: grid;
-  gap: 10px;
+
+.thanks-workshop { gap: 18px; padding-block: 24px; }
+.thanks-workshop section { padding-block: 24px 20px; }
+.thanks-workshop .thanks-art svg { width: 194px; }
+.thanks-workshop-card { margin: 20px 0 16px; }
+
+/* WhatsApp Community Card (shared across thank-you pages) */
+.thanks-whatsapp-card {
+  margin: 18px 0 4px;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid #b7e4d2;
+  background: linear-gradient(180deg, #f4fbf8 0%, #edf8f3 100%);
   text-align: left;
+  display: grid;
+  gap: 14px;
 }
-.thanks-steps li {
+.thanks-whatsapp-head {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  padding: 11px 14px;
-  border-radius: 12px;
-  background: #faf8f3;
-  border: 1px solid #ede6d6;
-  font-size: 13.5px;
-  line-height: 1.45;
-  color: var(--body, #494337);
+  gap: 12px;
 }
-.thanks-steps li svg {
-  color: var(--accent, #805611);
+.thanks-whatsapp-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #08764e;
+  color: #fff;
+  display: grid;
+  place-items: center;
   flex: none;
-  margin-top: 2px;
+  box-shadow: 0 4px 12px rgba(8, 118, 78, 0.2);
+}
+.thanks-whatsapp-eyebrow {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: #08764e;
+  margin-bottom: 2px;
+}
+.thanks-whatsapp-head strong {
+  display: block;
+  font-size: 16px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--course-ink);
+  margin-bottom: 4px;
+}
+.thanks-whatsapp-head p {
+  margin: 0;
+  max-width: none;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: #3f4b46;
+}
+.thanks-whatsapp-actions {
+  display: grid;
+  gap: 8px;
+}
+.thanks-page .workshop-join {
+  width: 100%;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 16px;
+  background: #08764e;
+  box-shadow: 0 4px 12px rgba(8, 118, 78, 0.22);
+  color: #fff;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.thanks-page .workshop-join:hover {
+  background: #065e40;
+  transform: translateY(-1px);
+}
+.thanks-page .workshop-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid #cce7db;
+  border-radius: 10px;
+  color: #1e4b3a;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.thanks-page .workshop-copy:hover {
+  background: #fff;
+}
+.thanks-whatsapp-fallback {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid #b7e4d2;
+  background: #fff;
+  color: var(--course-ink);
+  font-size: 13px;
+}
+.thanks-page :focus-visible { outline: 3px solid #98600b; outline-offset: 3px; }
+.thanks-desktop-grid {
+  display: grid;
+  gap: 16px;
+}
+.thanks-col-main,
+.thanks-col-side {
+  display: grid;
+  gap: 0;
+}
+.thanks-col-main .thanks-kicker {
+  justify-self: center;
+}
+@media (min-width: 840px) {
+  .thanks-page {
+    padding: clamp(28px, 4vh, 48px) 24px;
+    gap: 22px;
+  }
+  .thanks-page section,
+  .thanks-workshop section {
+    width: min(100%, 940px);
+    padding: 36px 40px;
+  }
+  .thanks-desktop-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 36px;
+    align-items: center;
+  }
+  .thanks-col-main {
+    text-align: left;
+    padding-right: 32px;
+    border-right: 1px solid #ece5d8;
+  }
+  .thanks-col-main .thanks-art svg {
+    margin: 0;
+    width: 220px;
+  }
+  .thanks-col-main .thanks-kicker {
+    justify-self: start;
+    margin-top: 10px;
+  }
+  .thanks-col-main h1 {
+    font-size: clamp(34px, 3.6vw, 44px);
+    margin: 12px 0 8px;
+  }
+  .thanks-col-main .thanks-lead,
+  .thanks-col-main p {
+    margin: 0;
+    max-width: 440px;
+  }
+  .thanks-col-main .thanks-course {
+    margin: 22px 0 14px;
+  }
+  .thanks-col-main .thanks-workshop-card {
+    margin: 20px 0 0;
+  }
+  .thanks-col-side {
+    gap: 16px;
+  }
+  .thanks-col-side .thanks-steps-list {
+    margin: 0;
+  }
+  .thanks-col-side .thanks-whatsapp-card {
+    margin: 0;
+  }
+}
+@media (max-width: 839px) {
+  .thanks-col-main .thanks-login {
+    margin-bottom: 14px;
+  }
+  .thanks-col-side .thanks-whatsapp-card {
+    margin-top: 14px;
+  }
+}
+@media (max-width: 480px) {
+  .thanks-workshop { padding: 16px 12px; gap: 12px; }
+  .thanks-workshop section { padding: 18px 16px 14px; }
+  .thanks-workshop-card { padding: 14px; margin: 16px 0 14px; }
+  .thanks-workshop-meta { gap: 8px 12px; font-size: 13px; }
+  .thanks-whatsapp-card { padding: 14px; gap: 12px; }
+  .thanks-whatsapp-badge { width: 36px; height: 36px; border-radius: 10px; }
+  .thanks-workshop footer { flex-wrap: wrap; justify-content: center; }
 }

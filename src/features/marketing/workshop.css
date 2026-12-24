@@ -8611,7 +8611,7 @@
 .sw5-deftform-frame.is-ready{min-height:0}
 .sw5-deftform-host{width:100%;opacity:0;transition:opacity .2s ease}
 .sw5-deftform-frame.is-ready .sw5-deftform-host{opacity:1}
-.sw5-deftform-host iframe{width:100% !important;border:0 !important;display:block;color-scheme:dark light}
+.sw5-deftform-host iframe{width:100% !important;max-width:100%;min-height:360px;border:0 !important;display:block;color-scheme:dark light}
 .sw5-deftform-skeleton{position:absolute;inset:0;padding:20px;display:grid;align-content:start;gap:10px;background:#1c1915}
 .sw5-deftform-skeleton span{display:block;border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,.05) 25%,rgba(255,255,255,.1) 50%,rgba(255,255,255,.05) 75%);background-size:200% 100%;animation:sw5-shimmer 1.2s ease-in-out infinite}
 .sw5-deftform-skeleton .lbl{width:32%;height:12px;margin-top:6px}
