@@ -25,7 +25,7 @@ test('Marketing gold pairs with a high contrast workspace gold',()=>{
 test('Marketing CTA resolves configured course id or published matching course',()=>{
  assert.match(landing,/VITE_LANDING_COURSE_ID/);
  assert.match(landing,/published: true/);
- assert.match(landing,/navigate\(selected \? `\/course\/\$\{encodeURIComponent\(selected.id\)\}` : '\/courses'\)/);
+ assert.match(landing,/setModalOpen\(true\)/);
 });
 test('Guest checkout returns verified result prior to thank-you and sign-in',()=>{
  assert.match(main,/if\(!verified\?\.paid\)throw Error/);

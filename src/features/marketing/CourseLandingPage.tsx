@@ -96,18 +96,9 @@ export function CourseLandingPage({ heroOnly = false, hiddenFromSearch = false, 
   }, []);
   const openEnrollment = useCallback(() => {
     setCourseError('');
-    if (workshop) {
-      setModalOpen(true);
-      return;
-    }
-    const selected = cachedCourseRef.current;
-    if (selected && selected.price === 0) {
-      navigate(selected ? `/course/${encodeURIComponent(selected.id)}` : '/courses');
-      return;
-    }
-    setSelectedCourse(selected);
+    setSelectedCourse(workshop ? null : cachedCourseRef.current);
     setModalOpen(true);
-  }, [navigate, workshop]);
+  }, [workshop]);
   const onEnrolClick = (event: MouseEvent<HTMLDivElement>) => {
     if ((event.target as Element).closest('[data-enroll]')) {
       event.preventDefault();
