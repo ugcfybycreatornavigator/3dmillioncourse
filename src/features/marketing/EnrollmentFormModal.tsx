@@ -13,6 +13,7 @@ interface EnrollmentFormModalProps {
   course: EnrollCourse | null;
   onClose: () => void;
   workshop?: boolean;
+  scrollTick?: number;
 }
 
 
@@ -42,8 +43,8 @@ function getDirectFormUrl(formId: string, embedded: boolean): string {
   );
 }
 
-export function EnrollmentFormModal({ isOpen, course, onClose, workshop = false }: EnrollmentFormModalProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+export function EnrollmentFormModal({ isOpen, course, onClose, workshop = false, scrollTick = 0 }: EnrollmentFormModalProps) {
+  const sectionRef = useRef<HTMLElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const mountedRef = useRef(false);
   const mountDirectRef = useRef<(() => void) | null>(null);
@@ -135,36 +136,45 @@ export function EnrollmentFormModal({ isOpen, course, onClose, workshop = false 
   }, [formId]);
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (isOpen) {
-      if (!hostRef.current?.querySelector('iframe')) mountDirectRef.current?.();
-      if (!dialog.open) dialog.showModal();
-    } else if (dialog.open) dialog.close();
-  }, [isOpen]);
+    if (!isOpen) return;
+    if (!hostRef.current?.querySelector('iframe')) mountDirectRef.current?.();
+    const el = sectionRef.current;
+    if (!el) return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const raf = window.requestAnimationFrame(() => {
+      el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [isOpen, scrollTick]);
 
   return (
-    <dialog ref={dialogRef} className="sw5-native-dialog sw5-enroll-dialog sw5-deftform-dialog"
-      aria-labelledby="sw5-enroll-title" onClose={onClose}
-      onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-      <div className="sw5-enroll-head">
-        <div>
-          <span className="sw5-enroll-kicker">
-            {workshop ? 'LIVE WORKSHOP · REGISTRATION' : 'STEP 1 OF 2 · ENROLLMENT FORM'}
-          </span>
-          <h2 id="sw5-enroll-title">
-            {workshop ? 'Reserve Your Workshop Seat' : course?.title || '3D Printing Millionaire'}
-          </h2>
+    <section
+      ref={sectionRef}
+      id="enrollment-form"
+      className={'sw5-enroll-section' + (isOpen ? ' is-open' : '')}
+      hidden={!isOpen}
+      aria-labelledby="sw5-enroll-title"
+    >
+      <div className="sw5-enroll-section-card">
+        <div className="sw5-enroll-head">
+          <div>
+            <span className="sw5-enroll-kicker">
+              {workshop ? 'LIVE WORKSHOP · REGISTRATION' : 'STEP 1 OF 2 · ENROLLMENT FORM'}
+            </span>
+            <h2 id="sw5-enroll-title">
+              {workshop ? 'Reserve Your Workshop Seat' : course?.title || '3D Printing Millionaire'}
+            </h2>
+          </div>
+          <button type="button" className="sw5-modal-close" aria-label="Close enrollment form" onClick={onClose}>×</button>
         </div>
-        <button type="button" className="sw5-modal-close" aria-label="Close enrollment form" onClick={onClose}>×</button>
+        <div className={'sw5-deftform-frame' + (iframeReady ? ' is-ready' : '')}>
+          {!iframeReady && <div className="sw5-deftform-skeleton" aria-hidden="true">
+            <span className="lbl"/><span className="fld"/><span className="lbl"/><span className="fld"/>
+            <span className="lbl"/><span className="fld"/><span className="cta"/>
+          </div>}
+          <div className="sw5-deftform-host" ref={hostRef}/>
+        </div>
       </div>
-      <div className={'sw5-deftform-frame' + (iframeReady ? ' is-ready' : '')}>
-        {!iframeReady && <div className="sw5-deftform-skeleton" aria-hidden="true">
-          <span className="lbl"/><span className="fld"/><span className="lbl"/><span className="fld"/>
-          <span className="lbl"/><span className="fld"/><span className="cta"/>
-        </div>}
-        <div className="sw5-deftform-host" ref={hostRef}/>
-      </div>
-    </dialog>
+    </section>
   );
 }

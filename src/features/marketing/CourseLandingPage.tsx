@@ -69,6 +69,7 @@ export function CourseLandingPage({ heroOnly = false, hiddenFromSearch = false, 
   const headlineWords = hero.headline.split(' ');
   const navigate = useNavigate();
   const [modalOpen, setModalOpen] = useState(false);
+  const [scrollTick, setScrollTick] = useState(0);
   const [selectedCourse, setSelectedCourse] = useState<EnrollCourse | null>(null);
   const cachedCourseRef = useRef<EnrollCourse | null>(null);
   const [courseError, setCourseError] = useState('');
@@ -98,6 +99,7 @@ export function CourseLandingPage({ heroOnly = false, hiddenFromSearch = false, 
     setCourseError('');
     setSelectedCourse(workshop ? null : cachedCourseRef.current);
     setModalOpen(true);
+    setScrollTick(t => t + 1);
   }, [workshop]);
   const onEnrolClick = (event: MouseEvent<HTMLDivElement>) => {
     if ((event.target as Element).closest('[data-enroll]')) {
@@ -216,6 +218,8 @@ export function CourseLandingPage({ heroOnly = false, hiddenFromSearch = false, 
             </div></>}
           </div>
         </section>
+
+        <EnrollmentFormModal isOpen={modalOpen} course={selectedCourse} onClose={closeEnrollment} workshop={workshop} scrollTick={scrollTick} />
 
         {!heroOnly && <>{/* Section 08: Business Opportunities 2-Column Grid */}
         <section className="sw5-sec sw5-cream sw5-c" id="opportunities">
@@ -698,8 +702,6 @@ export function CourseLandingPage({ heroOnly = false, hiddenFromSearch = false, 
         <p className="facebook-disclaimer">{FACEBOOK_DISCLAIMER}</p><LegalLinks />
         <nav aria-label="Footer navigation"><Link href="/future-prod">Explore our learning platform</Link><Link href="/programs/learning-journey">Learning journey</Link><Link href="/resources/material-guide">Material guide</Link><button type="button" data-enroll>{ENROLLMENT_CTA}</button></nav><p>© 2026 {course.brand}. All rights reserved.</p>
       </footer></>}
-
-      <EnrollmentFormModal isOpen={modalOpen} course={selectedCourse} onClose={closeEnrollment} workshop={workshop} />
 
     </div>
   );
