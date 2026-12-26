@@ -273,7 +273,7 @@ Deno.serve(async req => {
         if (!isValidEmail(email)) continue;
         const existing = existingMap.get(email);
         const prev = byEmail.get(email);
-        const isWorkshop = /workshop/i.test(lead.source || '');
+        const isWorkshop = /workshop|deftform/i.test(lead.source || '');
         const { firstName, lastName } = splitName(lead.name);
         const consent = Boolean(lead.email_opt_in) || Boolean(existing?.marketing_consent);
         byEmail.set(email, {
