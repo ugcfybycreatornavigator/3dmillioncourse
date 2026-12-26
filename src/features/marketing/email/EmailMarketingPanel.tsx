@@ -399,7 +399,7 @@ export function EmailMarketingPanel({ notify, adminEmail }: { notify: (msg: stri
         </div>
       </div>
 
-      {!manyreach.connected && (
+      {!loading && !manyreach.connected && (
         <div className="em-banner error" role="alert">
           <div>
             <strong>ManyReach API not connected:</strong> {manyreach.error || 'Configure MANYREACH_API_KEY in Supabase Edge Function secrets.'}
