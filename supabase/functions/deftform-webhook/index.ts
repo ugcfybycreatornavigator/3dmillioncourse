@@ -1,4 +1,125 @@
 import {reply,service} from '../_shared/common.ts';
+import {manyreach} from '../_shared/manyreach.ts';
+
+function splitName(fullName:string){
+ const cleaned=fullName.trim().slice(0,160);
+ if(!cleaned)return {firstName:'',lastName:''};
+ const parts=cleaned.split(/\s+/);
+ return {firstName:parts[0]||'',lastName:parts.slice(1).join(' ')};
+}
+
+async function syncLeadToManyReach(
+ client:any,
+ lead:{email:string;name:string;phone:string|null;visitorKey:string},
+){
+ // Never throw out of this helper so a ManyReach outage never drops a Deftform lead.
+ if(!Deno.env.get('MANYREACH_API_KEY')?.trim())return;
+ const {firstName,lastName}=splitName(lead.name);
+ const now=new Date().toISOString();
+ try{
+  const {data:existing}=await client
+   .from('marketing_contacts')
+   .select('id,unsubscribed,suppressed,marketing_consent,sync_status,sync_attempts')
+   .eq('email',lead.email)
+   .maybeSingle();
+
+  if(existing?.unsubscribed||existing?.suppressed){
+   await client.from('marketing_audit_logs').insert({
+    action:'deftform.manyreach_skipped_suppressed',
+    entity_type:'contact',
+    entity_id:lead.email,
+    detail:{visitorKey:lead.visitorKey},
+   });
+   return;
+  }
+
+  await client.from('marketing_contacts').upsert({
+   email:lead.email,
+   first_name:firstName||null,
+   last_name:lastName||null,
+   source_type:'workshop_registration',
+   source_ref_id:lead.visitorKey,
+   course_name:'3D Printing Millionaire',
+   enrollment_status:'prospect',
+   workshop_status:'registered',
+   marketing_consent:existing?Boolean(existing.marketing_consent):true,
+   registration_date:now,
+   sync_status:existing?.sync_status||'pending',
+   updated_at:now,
+  },{onConflict:'email'});
+
+  const {data:auto}=await client
+   .from('marketing_automations')
+   .select('key,enabled,manyreach_campaign_id,enrolled_count')
+   .eq('key','workshop_intro')
+   .maybeSingle();
+
+  if(!auto?.enabled||!auto?.manyreach_campaign_id)return;
+
+  const {data:already}=await client
+   .from('marketing_automation_enrollments')
+   .select('id')
+   .eq('automation_key','workshop_intro')
+   .eq('email',lead.email)
+   .maybeSingle();
+  if(already)return;
+
+  await manyreach.bulkAddProspects([{
+   email:lead.email,
+   firstName:firstName||undefined,
+   lastName:lastName||undefined,
+   phone:lead.phone||undefined,
+   custom1:'3D Printing Millionaire',
+   custom2:'prospect',
+   custom3:'registered',
+   custom4:now.slice(0,10),
+   custom5:'workshop_registration',
+  }],{campaignId:Number(auto.manyreach_campaign_id),addOnlyIfNew:true});
+
+  await client.from('marketing_automation_enrollments').upsert({
+   automation_key:'workshop_intro',
+   email:lead.email,
+   manyreach_campaign_id:Number(auto.manyreach_campaign_id),
+  },{onConflict:'automation_key,email',ignoreDuplicates:true});
+
+  await client.from('marketing_contacts').update({
+   sync_status:'synced',
+   last_synced_at:now,
+   last_sync_error:null,
+   updated_at:now,
+  }).eq('email',lead.email);
+
+  await client.from('marketing_automations').update({
+   enrolled_count:(auto.enrolled_count||0)+1,
+   last_run_at:now,
+   updated_at:now,
+  }).eq('key','workshop_intro');
+
+  await client.from('marketing_audit_logs').insert({
+   action:'deftform.manyreach_enrolled',
+   entity_type:'campaign',
+   entity_id:String(auto.manyreach_campaign_id),
+   detail:{email:lead.email,visitorKey:lead.visitorKey},
+  });
+ }catch(err){
+  const message=err instanceof Error?err.message:'ManyReach enrollment failed';
+  try{
+   await client.from('marketing_contacts').update({
+    sync_status:'failed',
+    last_sync_error:message.slice(0,300),
+    updated_at:now,
+   }).eq('email',lead.email);
+   await client.from('marketing_audit_logs').insert({
+    action:'deftform.manyreach_failed',
+    entity_type:'contact',
+    entity_id:lead.email,
+    detail:{error:message.slice(0,300),visitorKey:lead.visitorKey},
+   });
+  }catch{
+   // Never crash webhook response
+  }
+ }
+}
 
 export async function handle(req:Request, db=service) {
  if(req.method!=='POST')return reply({},405);
@@ -31,10 +152,13 @@ export async function handle(req:Request, db=service) {
  const choice=Array.isArray(answer)&&answer.length===1?answer[0]:answer;
  const optIn=!!phone&&(choice===true||typeof choice==='string'&&/^(yes|true|1|on)$/i.test(choice.trim()));
  // An absent phone or opt-in never blocks the email receipt.
- const {error}=await db().from('crm_leads').upsert({
+ const client=db();
+ const {error}=await client.from('crm_leads').upsert({
   visitor_key:event.id,name:name||null,email,source:'deftform',stage:'submitted',
   phone,whatsapp_opt_in:optIn,submitted_at:new Date().toISOString()
  },{onConflict:'visitor_key',ignoreDuplicates:true});
- return error?reply({},503):reply({received:true});
+ if(error)return reply({},503);
+ await syncLeadToManyReach(client,{email,name,phone,visitorKey:event.id});
+ return reply({received:true});
 }
 if(import.meta.main)Deno.serve(req=>handle(req));
