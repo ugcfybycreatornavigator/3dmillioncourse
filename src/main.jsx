@@ -3,7 +3,7 @@ import { EmailMarketingPanel } from './features/marketing/email/EmailMarketingPa
 import UniversalSearch from './features/search/UniversalSearch';
 import {DialogHost,askConfirm} from './components/ConfirmDialog';
 import {Headphones,Mail} from 'lucide-react';
-import LessonVideo,{preloadLessonVideo} from './LessonVideo';
+import LessonVideo,{preloadLessonVideo,clearLessonVideoCache} from './LessonVideo';
 import AccountSettings from './features/auth/AccountSettings';
 import LearningCard from './LearningCard';
 import BrandLogo from './BrandLogo';
@@ -458,6 +458,7 @@ function InlineFramePlayer({lessonId,title,duration,index,onStarted,playRequest}
  const [asset,setAsset]=useState(null);
  const [loading,setLoading]=useState(false);
  const [error,setError]=useState(false);
+ const [tampered,setTampered]=useState(false);
  const [full,setFull]=useState(false);
  const [wide,setWide]=useState(false);
  const stage=React.useRef(null);
@@ -502,6 +503,7 @@ function InlineFramePlayer({lessonId,title,duration,index,onStarted,playRequest}
  async function load(force=false){
    setLoading(true);
    setError(false);
+   setTampered(false);
    setAsset(null);
    try{
      const result=await (!force&&prefetchRef.current?prefetchRef.current:inlineFrameLesson(lessonId));
@@ -516,13 +518,13 @@ function InlineFramePlayer({lessonId,title,duration,index,onStarted,playRequest}
  const viewer=shareUrl(asset?.share);
  const playing=asset&&!error;
  return <div className={'lesson-stage'+(wide?' expanded-stage':'')} ref={stage}>
-   {playing?<div className="study-media">
-     {megaEmbed(viewer)?<LessonVideo src={viewer} title={title} onStarted={onStarted} onToggleFullscreen={toggleSize} isFullscreen={full||wide}/>:viewer?<iframe src={viewer} title={title} allow="autoplay; fullscreen 'none'; picture-in-picture 'none'"
+   {playing?<div className="study-media" onContextMenu={e=>e.preventDefault()} onDragStart={e=>e.preventDefault()}>
+     {megaEmbed(viewer)?<LessonVideo src={viewer} title={title} onStarted={onStarted} onToggleFullscreen={toggleSize} isFullscreen={full||wide} tampered={tampered}/>:viewer?<iframe src={viewer} title={title} allow="autoplay; fullscreen 'none'; picture-in-picture 'none'"
        sandbox="allow-scripts allow-same-origin allow-forms" referrerPolicy="no-referrer" onLoad={onStarted}/>:
        <video key={asset.url} controls playsInline autoPlay preload="metadata" disablePictureInPicture disableRemotePlayback
          controlsList="nofullscreen nodownload noremoteplayback" onContextMenu={e=>e.preventDefault()}
          onPlay={onStarted} onError={()=>setError(true)} aria-label={title} src={asset.url}/>}
-     <ViewerMark label={asset.watermark}/>
+     <ViewerMark label={asset.watermark} onTamper={()=>{setTampered(true);clearLessonVideoCache();}}/>
    </div>:<><div className="study-cover" style={{"--turn":12/previewSpeed+"s"}}>
      <PrintIllustration/>
      <div className="cover-copy">

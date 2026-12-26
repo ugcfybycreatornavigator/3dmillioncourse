@@ -75,6 +75,8 @@ export async function handler(req:Request){
   }
   const response=reply({...asset,watermark:viewerMark(user.id,phone)});
   response.headers.set('Cache-Control','private, no-store');
+  response.headers.set('X-Content-Type-Options','nosniff');
+  response.headers.set('Referrer-Policy','no-referrer');
   return response;
  }catch(e){console.error('Frame.io inline error',String(e));return reply({error:e instanceof Error?e.message:'Request failed'},400)}
 }

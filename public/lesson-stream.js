@@ -65,6 +65,9 @@ self.addEventListener("message", (event) => {
     ensureWarm({ url: data.session.url, size: data.session.size });
   } else if (data.type === "lesson-warm" && data.session) {
     ensureWarm({ url: data.session.url, size: data.session.size });
+  } else if (data.type === "lesson-clear") {
+    sessions.clear();
+    warmCache.clear();
   }
 });
 

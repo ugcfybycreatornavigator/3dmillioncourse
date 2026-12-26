@@ -99,6 +99,15 @@ function getResolvedSession(src, signal, force = false) {
   return promise;
 }
 
+export function clearLessonVideoCache() {
+  resolvedCache.clear();
+  try {
+    navigator.serviceWorker?.controller?.postMessage({ type: "lesson-clear" });
+  } catch {
+    // Ignore when SW is unavailable
+  }
+}
+
 export function preloadLessonVideo(src) {
   if (!src) return;
   try {
@@ -145,6 +154,7 @@ export default function LessonVideo({
   onStarted,
   onToggleFullscreen,
   isFullscreen = false,
+  tampered = false,
 }) {
   const stageRef = useRef(null);
   const videoRef = useRef(null);
@@ -208,6 +218,22 @@ export default function LessonVideo({
     const timer = setTimeout(() => setSlow(true), 12000);
     return () => clearTimeout(timer);
   }, [phase, revision, src]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (tampered) {
+      video.pause();
+    }
+  }, [tampered]);
+
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden) videoRef.current?.pause();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -474,8 +500,21 @@ export default function LessonVideo({
       onMouseLeave={() => {
         if (isPlaying && !speedOpen && !dragging) setControlsVisible(false);
       }}
-      onKeyDown={handleKeyDown}
+      onKeyDown={(e) => {
+        if ((e.ctrlKey || e.metaKey) && ["s", "p", "u"].includes(e.key.toLowerCase())) {
+          e.preventDefault();
+          return;
+        }
+        handleKeyDown(e);
+      }}
+      onDragStart={(e) => e.preventDefault()}
+      onContextMenu={(e) => e.preventDefault()}
     >
+      {tampered && (
+        <div className="video-tamper-shield" role="alert">
+          Protected playback interrupted. Please refresh the page to continue.
+        </div>
+      )}
       <video
         ref={videoRef}
         playsInline

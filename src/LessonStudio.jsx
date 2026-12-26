@@ -90,10 +90,12 @@ export const PrintIllustration=React.memo(function PrintIllustration(){
   </svg>
 });
 
-export function ViewerMark({label}){
+export function ViewerMark({label, onTamper}){
   const canvas = React.useRef(null);
   useEffect(() => {
-    const context = canvas.current.getContext('2d');
+    const node = canvas.current;
+    if (!node) return;
+    const context = node.getContext('2d');
     if (!context) return;
     const pixels = context.createImageData(columns, rows);
     let phase = 0;
@@ -108,8 +110,32 @@ export function ViewerMark({label}){
     }
     draw();
     const id = window.setInterval(draw, 11000);
-    return () => window.clearInterval(id);
-  }, [label]);
+    const parent = node.parentElement;
+    function checkIntegrity(){
+      if (!node.isConnected) { onTamper?.(); return; }
+      const style = window.getComputedStyle(node);
+      const rect = node.getBoundingClientRect();
+      if (
+        style.display === 'none' ||
+        style.visibility === 'hidden' ||
+        Number(style.opacity) === 0 ||
+        rect.width < 16 ||
+        rect.height < 16
+      ) {
+        onTamper?.();
+      }
+    }
+    const observer = parent && typeof MutationObserver !== 'undefined'
+      ? new MutationObserver(checkIntegrity)
+      : null;
+    observer?.observe(parent, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+    const integrityId = window.setInterval(checkIntegrity, 3000);
+    return () => {
+      window.clearInterval(id);
+      window.clearInterval(integrityId);
+      observer?.disconnect();
+    };
+  }, [label, onTamper]);
   return <canvas ref={canvas} className="viewer-mark" width={columns} height={rows} aria-hidden="true"/>;
 }
 
