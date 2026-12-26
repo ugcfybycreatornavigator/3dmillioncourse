@@ -726,27 +726,34 @@ Deno.serve(async req => {
         return reply({ enrolled: 0, message: 'No new eligible contacts to enroll (duplicates prevented).' });
       }
 
+      let newlyInserted = 0;
       for (let i = 0; i < eligible.length; i += 50) {
         const batch = eligible.slice(i, i + 50);
         await manyreach.bulkAddProspects(batch.map(toProspectPayload), {
           campaignId: auto.manyreach_campaign_id,
           addOnlyIfNew: true,
         });
-        await db.from('marketing_automation_enrollments').upsert(
-          batch.map((c: any) => ({
+        for (const c of batch) {
+          const { error: insErr } = await db.from('marketing_automation_enrollments').insert({
             automation_key: key,
             email: String(c.email).toLowerCase(),
             manyreach_campaign_id: auto.manyreach_campaign_id,
-          })),
-          { onConflict: 'automation_key,email', ignoreDuplicates: true },
-        );
+          });
+          if (!insErr) newlyInserted++;
+          else if (insErr.code !== '23505') throw insErr;
+        }
       }
+
+      const { count: totalEnrolled } = await db
+        .from('marketing_automation_enrollments')
+        .select('id', { count: 'exact', head: true })
+        .eq('automation_key', key);
 
       const { data: updatedAuto } = await db
         .from('marketing_automations')
         .update({
           last_run_at: new Date().toISOString(),
-          enrolled_count: (auto.enrolled_count || 0) + eligible.length,
+          enrolled_count: totalEnrolled ?? ((auto.enrolled_count || 0) + newlyInserted),
           updated_at: new Date().toISOString(),
         })
         .eq('key', key)

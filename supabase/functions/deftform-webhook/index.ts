@@ -76,11 +76,12 @@ async function syncLeadToManyReach(
    custom5:'workshop_registration',
   }],{campaignId:Number(auto.manyreach_campaign_id),addOnlyIfNew:true});
 
-  await client.from('marketing_automation_enrollments').upsert({
+  const {error:insErr}=await client.from('marketing_automation_enrollments').insert({
    automation_key:'workshop_intro',
    email:lead.email,
    manyreach_campaign_id:Number(auto.manyreach_campaign_id),
-  },{onConflict:'automation_key,email',ignoreDuplicates:true});
+  });
+  if(insErr&&insErr.code!=='23505')throw insErr;
 
   await client.from('marketing_contacts').update({
    sync_status:'synced',
