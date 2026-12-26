@@ -90,10 +90,23 @@ export const PrintIllustration=React.memo(function PrintIllustration(){
   </svg>
 });
 
+const MARK_SPOTS = [
+  { top: '12%', left: '8%' },
+  { top: '16%', left: '58%' },
+  { top: '46%', left: '34%' },
+  { top: '68%', left: '12%' },
+  { top: '66%', left: '56%' },
+  { top: '30%', left: '62%' },
+];
+
 export function ViewerMark({label, onTamper}){
   const canvas = React.useRef(null);
+  const badge = React.useRef(null);
+  const [spot, setSpot] = useState(0);
+
   useEffect(() => {
     const node = canvas.current;
+    const pill = badge.current;
     if (!node) return;
     const context = node.getContext('2d');
     if (!context) return;
@@ -110,18 +123,22 @@ export function ViewerMark({label, onTamper}){
     }
     draw();
     const id = window.setInterval(draw, 11000);
+    const moveId = window.setInterval(() => setSpot(n => (n + 1) % MARK_SPOTS.length), 7000);
     const parent = node.parentElement;
+    function checkNode(el){
+      if (!el || !el.isConnected) return false;
+      const style = window.getComputedStyle(el);
+      const rect = el.getBoundingClientRect();
+      return (
+        style.display !== 'none' &&
+        style.visibility !== 'hidden' &&
+        Number(style.opacity) > 0.005 &&
+        rect.width >= 16 &&
+        rect.height >= 16
+      );
+    }
     function checkIntegrity(){
-      if (!node.isConnected) { onTamper?.(); return; }
-      const style = window.getComputedStyle(node);
-      const rect = node.getBoundingClientRect();
-      if (
-        style.display === 'none' ||
-        style.visibility === 'hidden' ||
-        Number(style.opacity) === 0 ||
-        rect.width < 16 ||
-        rect.height < 16
-      ) {
+      if (!checkNode(node) || (pill && !checkNode(pill))) {
         onTamper?.();
       }
     }
@@ -129,14 +146,29 @@ export function ViewerMark({label, onTamper}){
       ? new MutationObserver(checkIntegrity)
       : null;
     observer?.observe(parent, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
-    const integrityId = window.setInterval(checkIntegrity, 3000);
+    const integrityId = window.setInterval(checkIntegrity, 2500);
     return () => {
       window.clearInterval(id);
+      window.clearInterval(moveId);
       window.clearInterval(integrityId);
       observer?.disconnect();
     };
   }, [label, onTamper]);
-  return <canvas ref={canvas} className="viewer-mark" width={columns} height={rows} aria-hidden="true"/>;
+
+  const pos = MARK_SPOTS[spot];
+  return (
+    <>
+      <canvas ref={canvas} className="viewer-mark" width={columns} height={rows} aria-hidden="true"/>
+      <div
+        ref={badge}
+        className="viewer-mark-dynamic"
+        style={{ top: pos.top, left: pos.left }}
+        aria-hidden="true"
+      >
+        {label}
+      </div>
+    </>
+  );
 }
 
 export function lessonPresentation(lesson){

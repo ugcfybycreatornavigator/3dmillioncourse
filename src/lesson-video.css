@@ -25,13 +25,51 @@
   text-align: center;
   background: #0c0b09;
   color: #f6f3ea;
-  font-size: 14px;
+  font-size: clamp(13px, 1.8vw, 15px);
   font-weight: 600;
+  line-height: 1.5;
+}
+
+.viewer-mark-dynamic {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(15, 13, 10, 0.24);
+  color: rgba(255, 255, 255, 0.56);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(9.5px, 1.25vw, 12px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.72);
+  white-space: nowrap;
+  max-width: 78%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: top 0.6s ease, left 0.6s ease;
+}
+
+@media (max-width: 640px) {
+  .viewer-mark-dynamic {
+    padding: 3px 7px;
+    font-size: 9px;
+    letter-spacing: 0.05em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer-mark-dynamic {
+    transition: none;
+  }
 }
 
 @media print {
   .study-media,
   .lesson-video,
+  .viewer-mark-dynamic,
   .video-tamper-shield {
     display: none !important;
   }
