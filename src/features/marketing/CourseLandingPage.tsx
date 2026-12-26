@@ -147,8 +147,8 @@ export function CourseLandingPage({ heroOnly = false, hiddenFromSearch = false, 
 
             <p className="sw5-h1s">{hero.description}</p>
 
-            <div className="sw5-vid sw5-intro" aria-label="Course introduction">
-              <HeroVideo src={introSource} />
+            <div className="sw5-vid sw5-intro" aria-label={workshop ? 'Workshop introduction' : 'Course introduction'}>
+              <HeroVideo src={workshop ? '/videos/vsl-workshop.mp4' : introSource} />
             </div>
 
             <div className="sw5-hero-action">
