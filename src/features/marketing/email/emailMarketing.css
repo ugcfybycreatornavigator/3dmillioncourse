@@ -287,6 +287,27 @@
   font-weight: 600;
 }
 
+.em-bulk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 11px 14px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  border: 1px solid #ecd49a;
+  background: linear-gradient(180deg, #fff9ec 0%, #fff4dc 100%);
+}
+
+.em-bulk-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  color: #4f370d;
+}
+
 @media (max-width: 640px) {
   .em-kv {
     grid-template-columns: 1fr;

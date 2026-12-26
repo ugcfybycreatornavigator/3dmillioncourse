@@ -340,6 +340,45 @@ Deno.serve(async req => {
       return reply({ imported: validRows.length, contacts: allContacts || [] });
     }
 
+    if (action === 'bulk_update_contacts') {
+      const ids: string[] = Array.isArray(body.ids)
+        ? body.ids.filter((x: unknown): x is string => typeof x === 'string' && x.length > 0)
+        : [];
+      if (!ids.length) return reply({ error: 'Select at least one contact.' }, 400);
+      if (typeof body.marketing_consent !== 'boolean') {
+        return reply({ error: 'Specify marketing_consent boolean.' }, 400);
+      }
+
+      let q = db
+        .from('marketing_contacts')
+        .update({
+          marketing_consent: body.marketing_consent,
+          updated_at: new Date().toISOString(),
+        })
+        .in('id', ids);
+
+      // Never auto-grant consent to unsubscribed or suppressed contacts
+      if (body.marketing_consent === true) {
+        q = q.eq('unsubscribed', false).eq('suppressed', false);
+      }
+
+      const { data: updatedRows, error } = await q.select('*');
+      if (error) throw error;
+
+      await logAudit(db, user.id, 'contacts.bulk_consent', 'contacts', null, {
+        requested: ids.length,
+        updated: updatedRows?.length || 0,
+        marketing_consent: body.marketing_consent,
+      });
+
+      const { data: allContacts } = await db
+        .from('marketing_contacts')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      return reply({ updated: updatedRows?.length || 0, contacts: allContacts || [] });
+    }
+
     if (action === 'update_contact') {
       const contactId = cleanStr(body.id, 60);
       if (!contactId) return reply({ error: 'Contact ID required.' }, 400);

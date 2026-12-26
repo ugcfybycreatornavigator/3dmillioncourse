@@ -1049,6 +1049,68 @@ export function EmailMarketingPanel({ notify, adminEmail }: { notify: (msg: stri
               </div>
             </div>
 
+            {selectedContactIds.length > 0 && (
+              <div className="em-bulk-bar" role="region" aria-label="Bulk contact actions">
+                <div className="em-bulk-count">
+                  <CheckCircle2 size={15} aria-hidden="true" />
+                  <span><b>{selectedContactIds.length}</b> selected</span>
+                </div>
+                <div className="em-actions-row">
+                  <button
+                    type="button"
+                    className="btn"
+                    disabled={!!busy}
+                    onClick={() => runAction('bulk_grant', async () => {
+                      const res = await invoke('bulk_update_contacts', {
+                        ids: selectedContactIds,
+                        marketing_consent: true,
+                      });
+                      setContacts(res.contacts || []);
+                      notify(`Granted consent to ${res.updated || 0} active contact(s) (suppressed/unsubscribed skipped).`);
+                    })}
+                  >
+                    {busy === 'bulk_grant' ? 'Updating…' : `Grant Consent (${selectedContactIds.length})`}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn secondary"
+                    disabled={!!busy}
+                    onClick={() => runAction('bulk_revoke', async () => {
+                      const res = await invoke('bulk_update_contacts', {
+                        ids: selectedContactIds,
+                        marketing_consent: false,
+                      });
+                      setContacts(res.contacts || []);
+                      notify(`Revoked consent for ${res.updated || 0} contact(s).`);
+                    })}
+                  >
+                    Revoke Consent
+                  </button>
+                  <button
+                    type="button"
+                    className="btn secondary"
+                    disabled={!!busy || !manyreach.connected}
+                    onClick={() => runAction('sync_manyreach', async () => {
+                      const res = await invoke('sync_to_manyreach', {
+                        contact_ids: selectedContactIds,
+                      });
+                      if (res.contacts) setContacts(res.contacts);
+                      notify(`Synced ${res.synced || 0} eligible contact(s) to ManyReach.`);
+                    })}
+                  >
+                    <Upload size={14} /> Sync to ManyReach
+                  </button>
+                  <button
+                    type="button"
+                    className="em-chip-btn"
+                    onClick={() => setSelectedContactIds([])}
+                  >
+                    Clear
+                  </button>
+                </div>
+              </div>
+            )}
+
             <div className="tablewrap">
               <table>
                 <thead>
