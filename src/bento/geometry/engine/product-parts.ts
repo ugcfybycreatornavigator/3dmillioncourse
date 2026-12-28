@@ -1,20 +1,27 @@
-import type { Manifold, ManifoldToplevel } from "manifold-3d";
-import type { TrayConfig } from "@/bento/features/tray/types/tray";
+import type { Manifold, ManifoldToplevel } from 'manifold-3d';
+import type { TrayConfig } from '@/bento/features/tray/types/tray';
 
 /** Parts share the build plate and are intentionally separate where assembly requires it. */
 export function buildProductParts(
   config: TrayConfig,
   tray: Manifold,
   wasm: ManifoldToplevel,
-  resources: Array<{ delete: () => void }>
+  resources: Array<{ delete: () => void }>,
 ): Manifold {
-  const { product, dimensions: { width, depth, height }, walls } = config;
+  const {
+    product,
+    dimensions: { width, depth, height },
+    walls,
+  } = config;
   const { Manifold } = wasm;
-  const keep = (solid: Manifold) => { resources.push(solid); return solid; };
+  const keep = (solid: Manifold) => {
+    resources.push(solid);
+    return solid;
+  };
   const block = (w: number, d: number, h: number, x: number, y: number, z: number) =>
     keep(keep(Manifold.cube([w, d, h], true)).translate([x, y, z + h / 2]));
 
-  if (product === "Folding Tray" || product === "Folding Box") {
+  if (product === 'Folding Tray' || product === 'Folding Box') {
     const panel = Math.min(2, walls.wallThickness);
     const hinge = Math.min(0.4, panel / 2);
     const gap = 1.2;
@@ -27,7 +34,7 @@ export function buildProductParts(
       parts.push(block(width, height, panel, 0, sign * end, 0));
       parts.push(block(width - 2, gap + 0.4, hinge, 0, sign * (depth / 2 + gap / 2), 0));
     }
-    if (product === "Folding Box") {
+    if (product === 'Folding Box') {
       const farEdge = depth / 2 + gap + height;
       parts.push(block(width, depth, panel, 0, farEdge + gap + depth / 2, 0));
       parts.push(block(width - 2, gap + 0.4, hinge, 0, farEdge + gap / 2, 0));
@@ -35,21 +42,41 @@ export function buildProductParts(
     return keep(Manifold.union(parts));
   }
 
-  if (product === "Slide Box") {
+  if (product === 'Slide Box') {
     const rail = Math.min(walls.wallThickness, 2);
     const opening = width - 2 * walls.wallThickness;
     const ribs = [-1, 1].flatMap((sign) => [
-      block(walls.wallThickness, depth, 2.6, sign * (width / 2 - walls.wallThickness / 2), 0, height - 0.2),
-      block(walls.wallThickness + rail, depth, 1.8, sign * (width / 2 - (walls.wallThickness + rail) / 2), 0, height + 2.2),
+      block(
+        walls.wallThickness,
+        depth,
+        2.6,
+        sign * (width / 2 - walls.wallThickness / 2),
+        0,
+        height - 0.2,
+      ),
+      block(
+        walls.wallThickness + rail,
+        depth,
+        1.8,
+        sign * (width / 2 - (walls.wallThickness + rail) / 2),
+        0,
+        height + 2.2,
+      ),
     ]);
-    const stop = block(width - 2 * rail, walls.wallThickness, 2.4, 0,
-      depth / 2 - walls.wallThickness / 2, height - 0.2);
+    const stop = block(
+      width - 2 * rail,
+      walls.wallThickness,
+      2.4,
+      0,
+      depth / 2 - walls.wallThickness / 2,
+      height - 0.2,
+    );
     const body = keep(Manifold.union([tray, stop, ...ribs]));
     const lid = block(opening - 0.5, depth - walls.wallThickness - 0.5, 1.9, width + 12, 0, 0);
     return keep(Manifold.union([body, lid]));
   }
 
-  if (product === "Box (No Hardware)") {
+  if (product === 'Box (No Hardware)') {
     const x = width + 12;
     const cap = block(width + 1, depth + 1, 2, x, 0, 3);
     const skirt = block(width + 5, depth + 5, 5, x, 0, 0);
@@ -57,7 +84,7 @@ export function buildProductParts(
     return keep(Manifold.union([tray, cap, keep(skirt.subtract(recess))]));
   }
 
-  if (product === "Box") {
+  if (product === 'Box') {
     const lidX = width + 28;
     const lid = block(width, depth, 3, lidX, 0, 0);
     const bodyParts = [tray];
@@ -72,7 +99,9 @@ export function buildProductParts(
       bores.push(keep(pilot.translate([x, 0, height - 5.5])));
       bores.push(keep(clearance.translate([lidX + x, 0, -1])));
     }
-    return keep(keep(Manifold.union([...bodyParts, ...lidParts])).subtract(keep(Manifold.union(bores))));
+    return keep(
+      keep(Manifold.union([...bodyParts, ...lidParts])).subtract(keep(Manifold.union(bores))),
+    );
   }
 
   return tray;

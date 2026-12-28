@@ -1,5 +1,5 @@
 import BrandLogo from '../../BrandLogo';
-import {ToolStatus} from '../lab/ToolAccess';
+import { ToolStatus } from '../lab/ToolAccess';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../../lib';
@@ -85,7 +85,12 @@ const AUTO_TITLES = new Set(['Shared an image', 'Shared a photo']);
 const PUBLIC_FREE_TOOLS = [
   { name: 'Bento Builder', desc: 'Custom 3D tray CAD', to: '/tools/bento-builder', icon: Layers3 },
   { name: '3D Studio', desc: 'Inspect STL & OBJ files', to: '/tools/studio', icon: Box },
-  { name: 'Print Cost', desc: 'Cost & margin calculator', to: '/tools/print-cost', icon: IndianRupee },
+  {
+    name: 'Print Cost',
+    desc: 'Cost & margin calculator',
+    to: '/tools/print-cost',
+    icon: IndianRupee,
+  },
 ];
 const GUIDELINES = [
   'Keep feedback specific, respectful, and constructive.',
@@ -124,13 +129,24 @@ function relativeTime(iso) {
   if (diffDay < 7) return `${diffDay}d`;
   const d = new Date(iso);
   const sameYear = d.getFullYear() === new Date().getFullYear();
-  return d.toLocaleDateString('en-IN', sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString(
+    'en-IN',
+    sameYear
+      ? { day: 'numeric', month: 'short' }
+      : { day: 'numeric', month: 'short', year: 'numeric' },
+  );
 }
 
 function fullTimestamp(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return d.toLocaleString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
 }
 
 function shouldShowTitle(post) {
@@ -173,7 +189,9 @@ function classifyFile(file) {
   const imageExt = IMAGE_TYPES[mime];
   if (!imageExt) {
     if (mime.startsWith('video/') || /\.(mp4|webm|mov|m4v|avi|mkv|ogg)$/i.test(file.name || '')) {
-      return { error: 'Video uploads are not allowed. Please select a JPG, PNG, WebP, or GIF image.' };
+      return {
+        error: 'Video uploads are not allowed. Please select a JPG, PNG, WebP, or GIF image.',
+      };
     }
     return { error: 'Unsupported format. Please select a JPG, PNG, WebP, or GIF image.' };
   }
@@ -227,7 +245,15 @@ function safeExternalUrl(raw) {
   }
 }
 
-export default function Community({ user, admin = false, profile, notify = () => {}, embedded = false, view = 'community', scope = 'public' }) {
+export default function Community({
+  user,
+  admin = false,
+  profile,
+  notify = () => {},
+  embedded = false,
+  view = 'community',
+  scope = 'public',
+}) {
   const isAnnouncements = view === 'announcements';
   const isDashboardScope = !isAnnouncements && scope === 'dashboard';
   const activeScope = isDashboardScope ? 'dashboard' : 'public';
@@ -269,7 +295,10 @@ export default function Community({ user, admin = false, profile, notify = () =>
   const revision = useRef(0);
   const copiedTimerRef = useRef(null);
 
-  const attachedURL = useMemo(() => (attachment ? URL.createObjectURL(attachment.file) : null), [attachment]);
+  const attachedURL = useMemo(
+    () => (attachment ? URL.createObjectURL(attachment.file) : null),
+    [attachment],
+  );
   useEffect(() => {
     return () => {
       if (attachedURL) URL.revokeObjectURL(attachedURL);
@@ -294,7 +323,7 @@ export default function Community({ user, admin = false, profile, notify = () =>
         return next;
       });
     },
-    [user?.id]
+    [user?.id],
   );
 
   useEffect(() => {
@@ -324,7 +353,9 @@ export default function Community({ user, admin = false, profile, notify = () =>
     setChecking(true);
     setError('');
     try {
-      const accessRpc = isDashboardScope ? 'has_dashboard_community_access' : 'has_public_community_access';
+      const accessRpc = isDashboardScope
+        ? 'has_dashboard_community_access'
+        : 'has_public_community_access';
       const [preResult, accessResult] = await Promise.all([
         isDashboardScope ? Promise.resolve({ data: [], error: null }) : db.rpc('community_preview'),
         user ? db.rpc(accessRpc) : Promise.resolve({ data: false, error: null }),
@@ -393,10 +424,14 @@ export default function Community({ user, admin = false, profile, notify = () =>
         let nextMedia = {};
 
         if (paths.length) {
-          const { data: signedList, error: signError } = await db.storage.from(BUCKET).createSignedUrls(paths, SIGNED_TTL);
+          const { data: signedList, error: signError } = await db.storage
+            .from(BUCKET)
+            .createSignedUrls(paths, SIGNED_TTL);
           if (!signError && Array.isArray(signedList)) {
             const byPath = new Map(
-              signedList.filter((item) => item?.path && item?.signedUrl && !item.error).map((item) => [item.path, item.signedUrl])
+              signedList
+                .filter((item) => item?.path && item?.signedUrl && !item.error)
+                .map((item) => [item.path, item.signedUrl]),
             );
             nextMedia = Object.fromEntries(
               postRows
@@ -406,7 +441,7 @@ export default function Community({ user, admin = false, profile, notify = () =>
                   if (!url) return null;
                   return [post.id, { kind: 'image', url, path }];
                 })
-                .filter(Boolean)
+                .filter(Boolean),
             );
           }
         }
@@ -475,11 +510,13 @@ export default function Community({ user, admin = false, profile, notify = () =>
     try {
       if (attachment) {
         uploadedPath = `${user.id}/${crypto.randomUUID()}.${attachment.ext}`;
-        const { error: uploadError } = await db.storage.from(BUCKET).upload(uploadedPath, attachment.file, {
-          contentType: attachment.mime,
-          cacheControl: '3600',
-          upsert: false,
-        });
+        const { error: uploadError } = await db.storage
+          .from(BUCKET)
+          .upload(uploadedPath, attachment.file, {
+            contentType: attachment.mime,
+            cacheControl: '3600',
+            upsert: false,
+          });
         if (uploadError) throw uploadError;
       }
 
@@ -503,7 +540,10 @@ export default function Community({ user, admin = false, profile, notify = () =>
       await reload();
     } catch (e) {
       if (uploadedPath) {
-        await db.storage.from(BUCKET).remove([uploadedPath]).catch(() => {});
+        await db.storage
+          .from(BUCKET)
+          .remove([uploadedPath])
+          .catch(() => {});
       }
       const raw = e?.message || '';
       const message = /exceeded the maximum allowed size|payload too large/i.test(raw)
@@ -521,14 +561,19 @@ export default function Community({ user, admin = false, profile, notify = () =>
     if (post.isStarter) {
       updateStarterState((prev) => {
         const has = prev.likes.includes(post.id);
-        return { ...prev, likes: has ? prev.likes.filter((id) => id !== post.id) : [...prev.likes, post.id] };
+        return {
+          ...prev,
+          likes: has ? prev.likes.filter((id) => id !== post.id) : [...prev.likes, post.id],
+        };
       });
       return;
     }
     setBusyLike(post.id);
     const existing = likes.some((v) => v.post_id === post.id && v.user_id === user.id);
     setLikes((old) =>
-      existing ? old.filter((x) => !(x.post_id === post.id && x.user_id === user.id)) : [...old, { post_id: post.id, user_id: user.id }]
+      existing
+        ? old.filter((x) => !(x.post_id === post.id && x.user_id === user.id))
+        : [...old, { post_id: post.id, user_id: user.id }],
     );
     try {
       const result = existing
@@ -537,7 +582,9 @@ export default function Community({ user, admin = false, profile, notify = () =>
       if (result.error) throw result.error;
     } catch (e) {
       setLikes((old) =>
-        existing ? [...old, { post_id: post.id, user_id: user.id }] : old.filter((x) => !(x.post_id === post.id && x.user_id === user.id))
+        existing
+          ? [...old, { post_id: post.id, user_id: user.id }]
+          : old.filter((x) => !(x.post_id === post.id && x.user_id === user.id)),
       );
       inform(e.message || 'Could not update like.');
     } finally {
@@ -552,16 +599,25 @@ export default function Community({ user, admin = false, profile, notify = () =>
         const has = prev.reposts.some((r) => r.post_id === post.id);
         const next = has
           ? prev.reposts.filter((r) => r.post_id !== post.id)
-          : [{ post_id: post.id, user_id: user.id, created_at: new Date().toISOString() }, ...prev.reposts];
+          : [
+              { post_id: post.id, user_id: user.id, created_at: new Date().toISOString() },
+              ...prev.reposts,
+            ];
         return { ...prev, reposts: next };
       });
       return;
     }
     setBusyRepost(post.id);
     const existing = reposts.find((v) => v.post_id === post.id && v.user_id === user.id);
-    const optimisticRow = { post_id: post.id, user_id: user.id, created_at: new Date().toISOString() };
+    const optimisticRow = {
+      post_id: post.id,
+      user_id: user.id,
+      created_at: new Date().toISOString(),
+    };
     setReposts((old) =>
-      existing ? old.filter((x) => !(x.post_id === post.id && x.user_id === user.id)) : [optimisticRow, ...old]
+      existing
+        ? old.filter((x) => !(x.post_id === post.id && x.user_id === user.id))
+        : [optimisticRow, ...old],
     );
     try {
       const result = existing
@@ -571,7 +627,9 @@ export default function Community({ user, admin = false, profile, notify = () =>
       inform(existing ? 'Repost removed.' : 'Reposted to the feed.');
     } catch (e) {
       setReposts((old) =>
-        existing ? [existing, ...old] : old.filter((x) => !(x.post_id === post.id && x.user_id === user.id))
+        existing
+          ? [existing, ...old]
+          : old.filter((x) => !(x.post_id === post.id && x.user_id === user.id)),
       );
       inform(e.message || 'Could not update repost.');
     } finally {
@@ -639,7 +697,10 @@ export default function Community({ user, admin = false, profile, notify = () =>
       if (deleteError) throw deleteError;
       const mediaPath = post.image_path;
       if (mediaPath) {
-        await db.storage.from(BUCKET).remove([mediaPath]).catch(() => {});
+        await db.storage
+          .from(BUCKET)
+          .remove([mediaPath])
+          .catch(() => {});
       }
       await reload();
     } catch (e) {
@@ -658,7 +719,10 @@ export default function Community({ user, admin = false, profile, notify = () =>
     });
     if (!ok) return;
     if (isLocalReply) {
-      updateStarterState((prev) => ({ ...prev, comments: prev.comments.filter((c) => c.id !== commentId) }));
+      updateStarterState((prev) => ({
+        ...prev,
+        comments: prev.comments.filter((c) => c.id !== commentId),
+      }));
       return;
     }
     const { error: deleteError } = await db.from('comments').delete().eq('id', commentId);
@@ -667,7 +731,11 @@ export default function Community({ user, admin = false, profile, notify = () =>
   }
 
   function copyPostLink(postId) {
-    const basePath = isDashboardScope ? '/app/community' : isAnnouncements ? '/app/announcements' : '/community';
+    const basePath = isDashboardScope
+      ? '/app/community'
+      : isAnnouncements
+        ? '/app/announcements'
+        : '/community';
     const url = `${window.location.origin}${basePath}#post-${postId}`;
     navigator.clipboard?.writeText(url).then(
       () => {
@@ -676,7 +744,7 @@ export default function Community({ user, admin = false, profile, notify = () =>
         copiedTimerRef.current = setTimeout(() => setCopiedId(null), 1800);
         inform('Post link copied.');
       },
-      () => inform('Could not copy link.')
+      () => inform('Could not copy link.'),
     );
   }
 
@@ -715,7 +783,9 @@ export default function Community({ user, admin = false, profile, notify = () =>
     const postIds = new Set(posts.map((p) => p.id));
     const liveCount = comments.filter((c) => postIds.has(c.post_id)).length;
     if (!includeStarters) return liveCount;
-    const starterCount = STARTER_PUBLIC_POSTS.reduce((sum, p) => sum + p.starterComments.length, 0) + starterState.comments.length;
+    const starterCount =
+      STARTER_PUBLIC_POSTS.reduce((sum, p) => sum + p.starterComments.length, 0) +
+      starterState.comments.length;
     return liveCount + starterCount;
   }, [posts, comments, includeStarters, starterState.comments.length]);
 
@@ -723,7 +793,8 @@ export default function Community({ user, admin = false, profile, notify = () =>
     const postIds = new Set(posts.map((p) => p.id));
     const liveCount = reposts.filter((r) => postIds.has(r.post_id)).length;
     if (!includeStarters) return liveCount;
-    const starterCount = STARTER_PUBLIC_POSTS.reduce((sum, p) => sum + p.baseReposts, 0) + starterState.reposts.length;
+    const starterCount =
+      STARTER_PUBLIC_POSTS.reduce((sum, p) => sum + p.baseReposts, 0) + starterState.reposts.length;
     return liveCount + starterCount;
   }, [posts, reposts, includeStarters, starterState.reposts.length]);
 
@@ -732,7 +803,13 @@ export default function Community({ user, admin = false, profile, notify = () =>
     const q = query.trim().toLowerCase();
     if (!q) return notices;
     return notices.filter(
-      (item) => String(item.title || '').toLowerCase().includes(q) || String(item.body || '').toLowerCase().includes(q)
+      (item) =>
+        String(item.title || '')
+          .toLowerCase()
+          .includes(q) ||
+        String(item.body || '')
+          .toLowerCase()
+          .includes(q),
     );
   }, [isAnnouncements, notices, query]);
 
@@ -761,12 +838,28 @@ export default function Community({ user, admin = false, profile, notify = () =>
       const author = (p.author_name || nameOf(users[p.user_id])).toLowerCase();
       return (
         author.includes(q) ||
-        String(p.title || '').toLowerCase().includes(q) ||
-        String(p.body || '').toLowerCase().includes(q) ||
-        String(p.category || '').toLowerCase().includes(q)
+        String(p.title || '')
+          .toLowerCase()
+          .includes(q) ||
+        String(p.body || '')
+          .toLowerCase()
+          .includes(q) ||
+        String(p.category || '')
+          .toLowerCase()
+          .includes(q)
       );
     });
-  }, [isPreview, includeStarters, preview, allFeedPosts, isAnnouncements, activeTab, repostsByPost, query, users]);
+  }, [
+    isPreview,
+    includeStarters,
+    preview,
+    allFeedPosts,
+    isAnnouncements,
+    activeTab,
+    repostsByPost,
+    query,
+    users,
+  ]);
 
   const visibleEmpty = visible.length === 0 && filteredNotices.length === 0;
 
@@ -791,7 +884,13 @@ export default function Community({ user, admin = false, profile, notify = () =>
       <main className={'cf-community-container' + (showToolsRail ? ' has-tools' : '')}>
         {!showToolsRail && (
           <header className="cf-community-head">
-            <h1>{isAnnouncements ? 'Announcements' : isDashboardScope ? 'Student Community' : 'Public Community'}</h1>
+            <h1>
+              {isAnnouncements
+                ? 'Announcements'
+                : isDashboardScope
+                  ? 'Student Community'
+                  : 'Public Community'}
+            </h1>
             <div className="cf-community-head-actions">
               {allowed && (
                 <label className="cf-head-search">
@@ -804,13 +903,25 @@ export default function Community({ user, admin = false, profile, notify = () =>
                     onChange={(e) => setQuery(e.target.value)}
                   />
                   {query && (
-                    <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="cf-search-clear">
+                    <button
+                      type="button"
+                      onClick={() => setQuery('')}
+                      aria-label="Clear search"
+                      className="cf-search-clear"
+                    >
                       <X size={13} />
                     </button>
                   )}
                 </label>
               )}
-              <button type="button" className="cf-icon-btn" onClick={reload} disabled={loading} aria-label="Refresh feed" title="Refresh feed">
+              <button
+                type="button"
+                className="cf-icon-btn"
+                onClick={reload}
+                disabled={loading}
+                aria-label="Refresh feed"
+                title="Refresh feed"
+              >
                 <RefreshCw size={16} className={loading ? 'cf-spin' : ''} />
               </button>
             </div>
@@ -823,9 +934,12 @@ export default function Community({ user, admin = false, profile, notify = () =>
               <div className="cf-community-card cf-rail-shell">
                 <div className="cf-rail-brandrow">
                   <Link to="/" className="cf-community-wordmark">
-                    <BrandLogo width={116}/>
+                    <BrandLogo width={116} />
                   </Link>
-                  <Link to={user ? '/app' : '/login?next=%2Fcommunity'} className="cf-rail-mobile-cta">
+                  <Link
+                    to={user ? '/app' : '/login?next=%2Fcommunity'}
+                    className="cf-rail-mobile-cta"
+                  >
                     {user ? 'Dashboard' : 'Sign in'}
                   </Link>
                 </div>
@@ -843,8 +957,15 @@ export default function Community({ user, admin = false, profile, notify = () =>
                     <Wrench size={16} aria-hidden="true" />
                     <span>Free tools</span>
                   </Link>
-                  <Link to={user ? '/app' : '/login?next=%2Fcommunity'} className="cf-rail-link cf-rail-account-link">
-                    {user ? <LayoutDashboard size={16} aria-hidden="true" /> : <LogIn size={16} aria-hidden="true" />}
+                  <Link
+                    to={user ? '/app' : '/login?next=%2Fcommunity'}
+                    className="cf-rail-link cf-rail-account-link"
+                  >
+                    {user ? (
+                      <LayoutDashboard size={16} aria-hidden="true" />
+                    ) : (
+                      <LogIn size={16} aria-hidden="true" />
+                    )}
                     <span>{user ? 'Dashboard' : 'Sign in'}</span>
                   </Link>
                 </nav>
@@ -859,7 +980,9 @@ export default function Community({ user, admin = false, profile, notify = () =>
                         <Icon size={16} />
                       </span>
                       <span className="cf-tool-item-copy">
-                        <strong>{name} <ToolStatus id={to.split('/').pop()}/></strong>
+                        <strong>
+                          {name} <ToolStatus id={to.split('/').pop()} />
+                        </strong>
                         <small>{desc}</small>
                       </span>
                       <ArrowUpRight className="cf-tool-item-arrow" size={14} aria-hidden="true" />
@@ -870,7 +993,9 @@ export default function Community({ user, admin = false, profile, notify = () =>
                 <div className="cf-rail-foot">
                   {user ? (
                     <Link to="/app" className="cf-rail-profile">
-                      <span className="cf-community-avatar sm self">{initials(currentAuthorName)}</span>
+                      <span className="cf-community-avatar sm self">
+                        {initials(currentAuthorName)}
+                      </span>
                       <span className="cf-rail-profile-copy">
                         <strong>{currentAuthorName}</strong>
                         <small>Open dashboard</small>
@@ -878,7 +1003,10 @@ export default function Community({ user, admin = false, profile, notify = () =>
                       <ArrowUpRight size={14} aria-hidden="true" />
                     </Link>
                   ) : (
-                    <Link to="/login?next=%2Fcommunity" className="cf-community-primary cf-rail-cta">
+                    <Link
+                      to="/login?next=%2Fcommunity"
+                      className="cf-community-primary cf-rail-cta"
+                    >
                       Sign in to post <ArrowRight size={14} />
                     </Link>
                   )}
@@ -907,13 +1035,25 @@ export default function Community({ user, admin = false, profile, notify = () =>
                         onChange={(e) => setQuery(e.target.value)}
                       />
                       {query && (
-                        <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="cf-search-clear">
+                        <button
+                          type="button"
+                          onClick={() => setQuery('')}
+                          aria-label="Clear search"
+                          className="cf-search-clear"
+                        >
                           <X size={13} />
                         </button>
                       )}
                     </label>
                   )}
-                  <button type="button" className="cf-icon-btn" onClick={reload} disabled={loading} aria-label="Refresh feed" title="Refresh feed">
+                  <button
+                    type="button"
+                    className="cf-icon-btn"
+                    onClick={reload}
+                    disabled={loading}
+                    aria-label="Refresh feed"
+                    title="Refresh feed"
+                  >
                     <RefreshCw size={16} className={loading ? 'cf-spin' : ''} />
                   </button>
                 </div>
@@ -950,7 +1090,11 @@ export default function Community({ user, admin = false, profile, notify = () =>
                     <LockKeyhole size={18} />
                   </span>
                   <div>
-                    <strong>{isDashboardScope ? 'Course members only' : 'Sign in to join the Public Community'}</strong>
+                    <strong>
+                      {isDashboardScope
+                        ? 'Course members only'
+                        : 'Sign in to join the Public Community'}
+                    </strong>
                     <p>
                       {isDashboardScope
                         ? 'The main Student Community is reserved for enrolled course members. You can still post and connect freely in the Public Community.'
@@ -973,7 +1117,10 @@ export default function Community({ user, admin = false, profile, notify = () =>
                       <Link to="/login?next=%2Fcommunity" className="cf-community-primary">
                         Sign in <ArrowRight size={16} />
                       </Link>
-                      <Link to="/login?mode=signup&next=%2Fcommunity" className="cf-community-secondary">
+                      <Link
+                        to="/login?mode=signup&next=%2Fcommunity"
+                        className="cf-community-secondary"
+                      >
                         Create account
                       </Link>
                     </>
@@ -1028,11 +1175,14 @@ export default function Community({ user, admin = false, profile, notify = () =>
                       <textarea
                         ref={textareaRef}
                         rows={1}
-                        aria-label={isAnnouncements ? 'Write an announcement' : 'Write a community post'}
+                        aria-label={
+                          isAnnouncements ? 'Write an announcement' : 'Write a community post'
+                        }
                         placeholder={
                           isAnnouncements
                             ? 'Share an official update with students…'
-                            : placeholderByCategory[composeCategory] || placeholderByCategory.Discussion
+                            : placeholderByCategory[composeCategory] ||
+                              placeholderByCategory.Discussion
                         }
                         maxLength={MAX_BODY}
                         value={body}
@@ -1049,7 +1199,9 @@ export default function Community({ user, admin = false, profile, notify = () =>
                       {attachment && (
                         <div className="cf-media-preview">
                           <img src={attachedURL} alt="Selected upload preview" />
-                          <span className="cf-media-badge">Photo · {formatBytes(attachment.file.size)}</span>
+                          <span className="cf-media-badge">
+                            Photo · {formatBytes(attachment.file.size)}
+                          </span>
                           <button
                             type="button"
                             className="cf-media-remove"
@@ -1074,7 +1226,8 @@ export default function Community({ user, admin = false, profile, notify = () =>
                       {submitting && attachment && (
                         <div className="cf-upload-status" role="status">
                           <span className="cf-status-dot" aria-hidden="true" />
-                          Uploading {attachment.kind} ({formatBytes(attachment.file.size)})… Keep this tab open.
+                          Uploading {attachment.kind} ({formatBytes(attachment.file.size)})… Keep
+                          this tab open.
                         </div>
                       )}
 
@@ -1124,7 +1277,9 @@ export default function Community({ user, admin = false, profile, notify = () =>
 
                         <div className="cf-composer-submit">
                           {charCount > 0 && <CharRing count={charCount} max={MAX_BODY} />}
-                          {body.trim().length > 0 && !submitting && <kbd className="cf-kbd">⌘↵</kbd>}
+                          {body.trim().length > 0 && !submitting && (
+                            <kbd className="cf-kbd">⌘↵</kbd>
+                          )}
                           <button type="submit" className="cf-post-btn" disabled={!canSubmit}>
                             {submitting ? 'Posting…' : isAnnouncements ? 'Publish' : 'Post'}
                           </button>
@@ -1137,7 +1292,13 @@ export default function Community({ user, admin = false, profile, notify = () =>
                 {visibleEmpty ? (
                   <div className="cf-empty-feed">
                     <span className="cf-empty-icon" aria-hidden="true">
-                      {query ? <Search size={22} /> : isAnnouncements ? <Megaphone size={22} /> : <MessageCircle size={22} />}
+                      {query ? (
+                        <Search size={22} />
+                      ) : isAnnouncements ? (
+                        <Megaphone size={22} />
+                      ) : (
+                        <MessageCircle size={22} />
+                      )}
                     </span>
                     <h3>
                       {query
@@ -1162,7 +1323,11 @@ export default function Community({ user, admin = false, profile, notify = () =>
                             : 'Share a build update, ask a question, or attach a photo.'}
                     </p>
                     {query ? (
-                      <button type="button" className="cf-community-secondary" onClick={() => setQuery('')}>
+                      <button
+                        type="button"
+                        className="cf-community-secondary"
+                        onClick={() => setQuery('')}
+                      >
                         Clear search
                       </button>
                     ) : (
@@ -1207,9 +1372,16 @@ export default function Community({ user, admin = false, profile, notify = () =>
                                 </div>
                               </div>
                               {notice.title && <h2 className="cf-post-title">{notice.title}</h2>}
-                              {notice.body && <p className="cf-post-text">{renderRichText(notice.body)}</p>}
+                              {notice.body && (
+                                <p className="cf-post-text">{renderRichText(notice.body)}</p>
+                              )}
                               {href && (
-                                <a href={href} target="_blank" rel="noopener noreferrer" className="cf-notice-link">
+                                <a
+                                  href={href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="cf-notice-link"
+                                >
                                   Open link <ArrowUpRight size={14} />
                                 </a>
                               )}
@@ -1226,17 +1398,24 @@ export default function Community({ user, admin = false, profile, notify = () =>
                       const liked = isStarter
                         ? starterState.likes.includes(post.id)
                         : postLikes.some((l) => l.user_id === user?.id);
-                      const likeCount = isStarter ? (post.baseLikes || 0) + (liked ? 1 : 0) : postLikes.length;
+                      const likeCount = isStarter
+                        ? (post.baseLikes || 0) + (liked ? 1 : 0)
+                        : postLikes.length;
                       const postReposts = repostsByPost.get(post.id) || [];
                       const repostedByMe = postReposts.some((r) => r.user_id === user?.id);
-                      const repostCount = isStarter ? (post.baseReposts || 0) + (repostedByMe ? 1 : 0) : postReposts.length;
+                      const repostCount = isStarter
+                        ? (post.baseReposts || 0) + (repostedByMe ? 1 : 0)
+                        : postReposts.length;
                       const latestReposter = postReposts[0]
                         ? postReposts[0].user_id === user?.id
                           ? 'You'
                           : nameOf(users[postReposts[0].user_id])
                         : null;
                       const postReplies = isStarter
-                        ? [...(post.starterComments || []), ...starterState.comments.filter((c) => c.post_id === post.id)]
+                        ? [
+                            ...(post.starterComments || []),
+                            ...starterState.comments.filter((c) => c.post_id === post.id),
+                          ]
                         : comments.filter((c) => c.post_id === post.id);
                       const media = isStarter ? null : mediaMap[post.id];
                       const showTitle = shouldShowTitle(post);
@@ -1254,7 +1433,11 @@ export default function Community({ user, admin = false, profile, notify = () =>
                             </div>
                           )}
                           <div className="cf-post-main">
-                            <span className={'cf-community-avatar' + (post.user_id === user?.id ? ' self' : '')}>
+                            <span
+                              className={
+                                'cf-community-avatar' + (post.user_id === user?.id ? ' self' : '')
+                              }
+                            >
                               {initials(author)}
                             </span>
                             <div className="cf-post-content">
@@ -1264,10 +1447,18 @@ export default function Community({ user, admin = false, profile, notify = () =>
                                   <span className="cf-dot" aria-hidden="true">
                                     ·
                                   </span>
-                                  <time dateTime={post.created_at} title={fullTimestamp(post.created_at)}>
+                                  <time
+                                    dateTime={post.created_at}
+                                    title={fullTimestamp(post.created_at)}
+                                  >
                                     {relativeTime(post.created_at)}
                                   </time>
-                                  <span className={'cf-cat-pill cat-' + String(post.category || 'discussion').toLowerCase()}>
+                                  <span
+                                    className={
+                                      'cf-cat-pill cat-' +
+                                      String(post.category || 'discussion').toLowerCase()
+                                    }
+                                  >
                                     {post.category}
                                   </span>
                                 </div>
@@ -1286,16 +1477,27 @@ export default function Community({ user, admin = false, profile, notify = () =>
                               </div>
 
                               {showTitle && <h2 className="cf-post-title">{post.title}</h2>}
-                              {post.body && <p className="cf-post-text">{renderRichText(post.body)}</p>}
+                              {post.body && (
+                                <p className="cf-post-text">{renderRichText(post.body)}</p>
+                              )}
 
                               {media?.kind === 'image' && (
                                 <button
                                   type="button"
                                   className="cf-media-frame cf-media-image-btn"
-                                  onClick={() => setLightbox({ url: media.url, alt: post.title || 'Community photo' })}
+                                  onClick={() =>
+                                    setLightbox({
+                                      url: media.url,
+                                      alt: post.title || 'Community photo',
+                                    })
+                                  }
                                   aria-label="View full image"
                                 >
-                                  <img src={media.url} alt={post.title || 'Community member photo'} loading="lazy" />
+                                  <img
+                                    src={media.url}
+                                    alt={post.title || 'Community member photo'}
+                                    loading="lazy"
+                                  />
                                 </button>
                               )}
 
@@ -1310,7 +1512,9 @@ export default function Community({ user, admin = false, profile, notify = () =>
                                 >
                                   <MessageCircle size={16} />
                                   <span className="cf-action-label">Reply</span>
-                                  {postReplies.length > 0 && <span className="cf-action-count">{postReplies.length}</span>}
+                                  {postReplies.length > 0 && (
+                                    <span className="cf-action-count">{postReplies.length}</span>
+                                  )}
                                 </button>
                                 <button
                                   type="button"
@@ -1323,7 +1527,9 @@ export default function Community({ user, admin = false, profile, notify = () =>
                                 >
                                   <Repeat2 size={17} />
                                   <span className="cf-action-label">Repost</span>
-                                  {repostCount > 0 && <span className="cf-action-count">{repostCount}</span>}
+                                  {repostCount > 0 && (
+                                    <span className="cf-action-count">{repostCount}</span>
+                                  )}
                                 </button>
                                 <button
                                   type="button"
@@ -1336,7 +1542,9 @@ export default function Community({ user, admin = false, profile, notify = () =>
                                 >
                                   <Heart size={16} fill={liked ? 'currentColor' : 'none'} />
                                   <span className="cf-action-label">Like</span>
-                                  {likeCount > 0 && <span className="cf-action-count">{likeCount}</span>}
+                                  {likeCount > 0 && (
+                                    <span className="cf-action-count">{likeCount}</span>
+                                  )}
                                 </button>
                                 <button
                                   type="button"
@@ -1345,20 +1553,35 @@ export default function Community({ user, admin = false, profile, notify = () =>
                                   aria-label="Copy link to post"
                                   title="Copy link"
                                 >
-                                  {copiedId === post.id ? <Check size={15} /> : <Share2 size={15} />}
+                                  {copiedId === post.id ? (
+                                    <Check size={15} />
+                                  ) : (
+                                    <Share2 size={15} />
+                                  )}
                                   <span>{copiedId === post.id ? 'Copied' : 'Share'}</span>
                                 </button>
                               </div>
 
                               {isExpanded && (
                                 <div className="cf-replies">
-                                  {postReplies.length === 0 && <p className="cf-no-replies">No replies yet. Add the first comment below.</p>}
+                                  {postReplies.length === 0 && (
+                                    <p className="cf-no-replies">
+                                      No replies yet. Add the first comment below.
+                                    </p>
+                                  )}
                                   {postReplies.map((c) => {
                                     const replier = c.author_name || nameOf(users[c.user_id]);
-                                    const canDeleteReply = c.isLocalReply || (!c.isStarter && (admin || c.user_id === user.id));
+                                    const canDeleteReply =
+                                      c.isLocalReply ||
+                                      (!c.isStarter && (admin || c.user_id === user.id));
                                     return (
                                       <div className="cf-reply" key={c.id}>
-                                        <span className={'cf-community-avatar sm' + (c.user_id === user?.id ? ' self' : '')}>
+                                        <span
+                                          className={
+                                            'cf-community-avatar sm' +
+                                            (c.user_id === user?.id ? ' self' : '')
+                                          }
+                                        >
                                           {initials(replier)}
                                         </span>
                                         <div className="cf-reply-body">
@@ -1367,7 +1590,10 @@ export default function Community({ user, admin = false, profile, notify = () =>
                                             <span className="cf-dot" aria-hidden="true">
                                               ·
                                             </span>
-                                            <time dateTime={c.created_at} title={fullTimestamp(c.created_at)}>
+                                            <time
+                                              dateTime={c.created_at}
+                                              title={fullTimestamp(c.created_at)}
+                                            >
                                               {relativeTime(c.created_at)}
                                             </time>
                                           </div>
@@ -1379,7 +1605,9 @@ export default function Community({ user, admin = false, profile, notify = () =>
                                             className="cf-reply-delete"
                                             title="Remove reply"
                                             aria-label="Remove reply"
-                                            onClick={() => deleteReply(c.id, Boolean(c.isLocalReply))}
+                                            onClick={() =>
+                                              deleteReply(c.id, Boolean(c.isLocalReply))
+                                            }
                                           >
                                             <Trash2 size={14} />
                                           </button>
@@ -1388,7 +1616,10 @@ export default function Community({ user, admin = false, profile, notify = () =>
                                     );
                                   })}
 
-                                  <form onSubmit={(e) => reply(e, post.id)} className="cf-reply-form">
+                                  <form
+                                    onSubmit={(e) => reply(e, post.id)}
+                                    className="cf-reply-form"
+                                  >
                                     <span className="cf-community-avatar sm self">
                                       {initials(currentAuthorName)}
                                     </span>
@@ -1400,11 +1631,15 @@ export default function Community({ user, admin = false, profile, notify = () =>
                                       aria-label="Write a reply"
                                       placeholder="Post your reply…"
                                       value={replies[post.id] || ''}
-                                      onChange={(e) => setReplies((v) => ({ ...v, [post.id]: e.target.value }))}
+                                      onChange={(e) =>
+                                        setReplies((v) => ({ ...v, [post.id]: e.target.value }))
+                                      }
                                     />
                                     <button
                                       type="submit"
-                                      disabled={busyReply === post.id || !(replies[post.id] || '').trim()}
+                                      disabled={
+                                        busyReply === post.id || !(replies[post.id] || '').trim()
+                                      }
                                       aria-label="Send reply"
                                     >
                                       <Send size={15} />
@@ -1445,16 +1680,26 @@ export default function Community({ user, admin = false, profile, notify = () =>
                                   <span className="cf-dot" aria-hidden="true">
                                     ·
                                   </span>
-                                  <time dateTime={post.created_at} title={fullTimestamp(post.created_at)}>
+                                  <time
+                                    dateTime={post.created_at}
+                                    title={fullTimestamp(post.created_at)}
+                                  >
                                     {relativeTime(post.created_at)}
                                   </time>
-                                  <span className={'cf-cat-pill cat-' + String(post.category || 'discussion').toLowerCase()}>
+                                  <span
+                                    className={
+                                      'cf-cat-pill cat-' +
+                                      String(post.category || 'discussion').toLowerCase()
+                                    }
+                                  >
                                     {post.category}
                                   </span>
                                 </div>
                               </div>
                               {showTitle && <h2 className="cf-post-title">{post.title}</h2>}
-                              {post.body && <p className="cf-post-text">{renderRichText(post.body)}</p>}
+                              {post.body && (
+                                <p className="cf-post-text">{renderRichText(post.body)}</p>
+                              )}
                               <div className="cf-preview-foot">
                                 <LockKeyhole size={14} />
                                 <span>Sign in to view media, like, reply, and repost.</span>
@@ -1498,7 +1743,9 @@ export default function Community({ user, admin = false, profile, notify = () =>
                   <div className="cf-community-card cf-side-pulse">
                     <span className="cf-side-kicker">Your activity</span>
                     <div className="cf-side-user">
-                      <span className="cf-community-avatar self">{initials(currentAuthorName)}</span>
+                      <span className="cf-community-avatar self">
+                        {initials(currentAuthorName)}
+                      </span>
                       <div>
                         <strong>{currentAuthorName}</strong>
                         <small>{admin ? 'Administrator' : 'Member'}</small>
@@ -1535,14 +1782,19 @@ export default function Community({ user, admin = false, profile, notify = () =>
             ) : (
               <>
                 <div className="cf-community-card cf-community-invite">
-                  <span className="cf-side-kicker">{isDashboardScope ? 'Student space' : 'Public Community'}</span>
+                  <span className="cf-side-kicker">
+                    {isDashboardScope ? 'Student space' : 'Public Community'}
+                  </span>
                   <h3>{isDashboardScope ? 'Enrolled members only.' : 'Build in public.'}</h3>
                   <p>
                     {isDashboardScope
                       ? 'Enrolled students get access to the private Student Community inside the dashboard.'
                       : 'Sign in free to publish updates and photos — and join every thread.'}
                   </p>
-                  <Link to={isDashboardScope ? '/courses' : '/login?next=%2Fcommunity'} className="cf-community-primary">
+                  <Link
+                    to={isDashboardScope ? '/courses' : '/login?next=%2Fcommunity'}
+                    className="cf-community-primary"
+                  >
                     {isDashboardScope ? 'Explore courses' : 'Sign in'} <ArrowRight size={15} />
                   </Link>
                 </div>
@@ -1571,7 +1823,12 @@ export default function Community({ user, admin = false, profile, notify = () =>
           aria-label="Full size image preview"
           onClick={() => setLightbox(null)}
         >
-          <button type="button" className="cf-lightbox-close" onClick={() => setLightbox(null)} aria-label="Close image preview">
+          <button
+            type="button"
+            className="cf-lightbox-close"
+            onClick={() => setLightbox(null)}
+            aria-label="Close image preview"
+          >
             <X size={20} />
           </button>
           <img src={lightbox.url} alt={lightbox.alt} onClick={(e) => e.stopPropagation()} />

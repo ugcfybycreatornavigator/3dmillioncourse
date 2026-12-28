@@ -16,8 +16,6 @@ interface EnrollmentFormModalProps {
   scrollTick?: number;
 }
 
-
-
 interface ResizableIframe extends HTMLIFrameElement {
   iframeResizer?: { disconnect?: () => void };
 }
@@ -43,7 +41,13 @@ function getDirectFormUrl(formId: string, embedded: boolean): string {
   );
 }
 
-export function EnrollmentFormModal({ isOpen, course, onClose, workshop = false, scrollTick = 0 }: EnrollmentFormModalProps) {
+export function EnrollmentFormModal({
+  isOpen,
+  course,
+  onClose,
+  workshop = false,
+  scrollTick = 0,
+}: EnrollmentFormModalProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const mountedRef = useRef(false);
@@ -59,8 +63,13 @@ export function EnrollmentFormModal({ isOpen, course, onClose, workshop = false,
     if (!isOpen) return;
     function submitted(event: MessageEvent) {
       const frame = hostRef.current?.querySelector('iframe');
-      if (event.origin !== window.location.origin || !frame?.contentWindow ||
-          event.source !== frame.contentWindow || event.data !== 'enrollment:submitted') return;
+      if (
+        event.origin !== window.location.origin ||
+        !frame?.contentWindow ||
+        event.source !== frame.contentWindow ||
+        event.data !== 'enrollment:submitted'
+      )
+        return;
       window.location.assign(workshop ? '/thankyou-workshop' : '/payment/start');
     }
     window.addEventListener('message', submitted);
@@ -88,7 +97,7 @@ export function EnrollmentFormModal({ isOpen, course, onClose, workshop = false,
         observer.disconnect();
       }
     });
-    observer.observe(embed, {childList: true, subtree: true});
+    observer.observe(embed, { childList: true, subtree: true });
     function mountDirectIframe() {
       if (embed.querySelector('iframe')) return;
       const frame = document.createElement('iframe');
@@ -165,14 +174,28 @@ export function EnrollmentFormModal({ isOpen, course, onClose, workshop = false,
               {workshop ? 'Reserve Your Workshop Seat' : course?.title || '3D Printing Millionaire'}
             </h2>
           </div>
-          <button type="button" className="sw5-modal-close" aria-label="Close enrollment form" onClick={onClose}>×</button>
+          <button
+            type="button"
+            className="sw5-modal-close"
+            aria-label="Close enrollment form"
+            onClick={onClose}
+          >
+            ×
+          </button>
         </div>
         <div className={'sw5-deftform-frame' + (iframeReady ? ' is-ready' : '')}>
-          {!iframeReady && <div className="sw5-deftform-skeleton" aria-hidden="true">
-            <span className="lbl"/><span className="fld"/><span className="lbl"/><span className="fld"/>
-            <span className="lbl"/><span className="fld"/><span className="cta"/>
-          </div>}
-          <div className="sw5-deftform-host" ref={hostRef}/>
+          {!iframeReady && (
+            <div className="sw5-deftform-skeleton" aria-hidden="true">
+              <span className="lbl" />
+              <span className="fld" />
+              <span className="lbl" />
+              <span className="fld" />
+              <span className="lbl" />
+              <span className="fld" />
+              <span className="cta" />
+            </div>
+          )}
+          <div className="sw5-deftform-host" ref={hostRef} />
         </div>
       </div>
     </section>

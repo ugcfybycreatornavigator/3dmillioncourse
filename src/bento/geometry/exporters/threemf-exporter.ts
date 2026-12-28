@@ -1,6 +1,6 @@
-import JSZip from "jszip";
-import type { MeshTransferData } from "@/bento/features/tray/types/tray";
-import { validateMeshData } from "@/bento/geometry/validation/mesh-validator";
+import JSZip from 'jszip';
+import type { MeshTransferData } from '@/bento/features/tray/types/tray';
+import { validateMeshData } from '@/bento/geometry/validation/mesh-validator';
 
 const CONTENT_TYPES_XML = `<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
@@ -19,11 +19,11 @@ const RELS_XML = `<?xml version="1.0" encoding="UTF-8"?>
  */
 export async function generateThreeMF(
   mesh: MeshTransferData,
-  modelName = "Bento3D Tray"
+  modelName = 'Bento3D Tray',
 ): Promise<Uint8Array> {
   const validation = validateMeshData(mesh);
   if (!validation.valid) {
-    throw new Error(`Cannot export invalid 3MF: ${validation.errors.join(" ")}`);
+    throw new Error(`Cannot export invalid 3MF: ${validation.errors.join(' ')}`);
   }
 
   const { positions, triangleCount } = mesh;
@@ -54,13 +54,13 @@ export async function generateThreeMF(
 
   const vertexLines = uniqueVertices
     .map(([x, y, z]) => `          <vertex x="${x}" y="${y}" z="${z}" />`)
-    .join("\n");
+    .join('\n');
 
   const triangleLines = triangles
     .map(([v1, v2, v3]) => `          <triangle v1="${v1}" v2="${v2}" v3="${v3}" />`)
-    .join("\n");
+    .join('\n');
 
-  const safeTitle = modelName.replace(/[<>&"']/g, "");
+  const safeTitle = modelName.replace(/[<>&"']/g, '');
 
   const modelXml = `<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
@@ -84,13 +84,13 @@ ${triangleLines}
 </model>`;
 
   const zip = new JSZip();
-  zip.file("[Content_Types].xml", CONTENT_TYPES_XML);
-  zip.folder("_rels")?.file(".rels", RELS_XML);
-  zip.folder("3D")?.file("3dmodel.model", modelXml);
+  zip.file('[Content_Types].xml', CONTENT_TYPES_XML);
+  zip.folder('_rels')?.file('.rels', RELS_XML);
+  zip.folder('3D')?.file('3dmodel.model', modelXml);
 
   return zip.generateAsync({
-    type: "uint8array",
-    compression: "DEFLATE",
+    type: 'uint8array',
+    compression: 'DEFLATE',
     compressionOptions: { level: 6 },
   });
 }

@@ -1,4 +1,4 @@
-export const brand = "3D Printing Millionaire";
+export const brand = '3D Printing Millionaire';
 
 export function sender(address: string) {
   return { name: brand, address };
@@ -6,15 +6,16 @@ export function sender(address: string) {
 
 // Rebrand queued copy without changing email addresses or links.
 function normalize(value: string) {
-  return value.replace(/https?:\/\/\S+|\S+@\S+|\b(?:courseflow|3dmillionaire)\b/gi,
-    word => /^(courseflow|3dmillionaire)$/i.test(word) ? brand : word);
+  return value.replace(/https?:\/\/\S+|\S+@\S+|\b(?:courseflow|3dmillionaire)\b/gi, (word) =>
+    /^(courseflow|3dmillionaire)$/i.test(word) ? brand : word,
+  );
 }
 
 export function brandedEmail(subject: string, body: string) {
   const title = normalize(subject).trim();
   const text = normalize(body);
   return {
-    subject: title.includes(brand) ? title : title ? brand + " | " + title : brand,
-    text: text.includes(brand) ? text : text + "\n\nTeam " + brand,
+    subject: title.includes(brand) ? title : title ? brand + ' | ' + title : brand,
+    text: text.includes(brand) ? text : text + '\n\nTeam ' + brand,
   };
 }

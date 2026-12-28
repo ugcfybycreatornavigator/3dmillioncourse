@@ -1,10 +1,6 @@
 // Only intercept transient playback URLs. Never cache media or keys.
-self.addEventListener("install", (event) =>
-  event.waitUntil(self.skipWaiting()),
-);
-self.addEventListener("activate", (event) =>
-  event.waitUntil(self.clients.claim()),
-);
+self.addEventListener('install', (event) => event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
 const sessions = new Map();
 const warmCache = new Map();
@@ -13,10 +9,10 @@ const HEAD_BYTES = 1024 * 1024;
 const TAIL_BYTES = 512 * 1024;
 
 function fetchRange(url, first, last, signal) {
-  return fetch(url + "/" + first + "-" + last, {
+  return fetch(url + '/' + first + '-' + last, {
     signal,
-    referrerPolicy: "no-referrer",
-    cache: "no-store",
+    referrerPolicy: 'no-referrer',
+    cache: 'no-store',
   })
     .then((r) => (r.ok ? r.arrayBuffer() : null))
     .catch(() => null);
@@ -53,34 +49,32 @@ function ensureWarm(session) {
   return entry;
 }
 
-self.addEventListener("message", (event) => {
+self.addEventListener('message', (event) => {
   const data = event.data;
-  if (!data || typeof data !== "object") return;
-  if (data.type === "lesson-register" && data.path && data.session) {
+  if (!data || typeof data !== 'object') return;
+  if (data.type === 'lesson-register' && data.path && data.session) {
     sessions.set(data.path, { session: data.session, at: Date.now() });
     if (sessions.size > 16) {
       const oldest = sessions.keys().next().value;
       if (oldest) sessions.delete(oldest);
     }
     ensureWarm({ url: data.session.url, size: data.session.size });
-  } else if (data.type === "lesson-warm" && data.session) {
+  } else if (data.type === 'lesson-warm' && data.session) {
     ensureWarm({ url: data.session.url, size: data.session.size });
-  } else if (data.type === "lesson-clear") {
+  } else if (data.type === 'lesson-clear') {
     sessions.clear();
     warmCache.clear();
   }
 });
 
-self.addEventListener("fetch", (event) => {
+self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (
     url.origin !== self.location.origin ||
     !/^\/lesson-stream\/[a-f0-9-]{36}\.mp4$/.test(url.pathname)
   )
     return;
-  event.respondWith(
-    streamVideo(event, url.pathname).catch(() => Response.error()),
-  );
+  event.respondWith(streamVideo(event, url.pathname).catch(() => Response.error()));
 });
 
 async function session(event, path) {
@@ -101,7 +95,7 @@ async function session(event, path) {
       port1.close();
       resolve(data);
     };
-    client.postMessage({ type: "lesson-stream", path }, [port2]);
+    client.postMessage({ type: 'lesson-stream', path }, [port2]);
   });
 }
 
@@ -109,30 +103,24 @@ async function streamVideo(event, path) {
   const activeSession = await session(event, path);
   const { url, size, key, nonce } = activeSession;
   const request = event.request;
-  const range = request.headers.get("range");
+  const range = request.headers.get('range');
   const match = range?.match(/^bytes=(\d*)-(\d*)$/);
-  const start = !match
-    ? 0
-    : match[1]
-      ? Number(match[1])
-      : Math.max(0, size - Number(match[2]));
-  const end =
-    match?.[1] && match[2] ? Math.min(size - 1, Number(match[2])) : size - 1;
+  const start = !match ? 0 : match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+  const end = match?.[1] && match[2] ? Math.min(size - 1, Number(match[2])) : size - 1;
   if (start > end || (range && !match))
     return new Response(null, {
       status: 416,
-      headers: { "Content-Range": "bytes */" + size },
+      headers: { 'Content-Range': 'bytes */' + size },
     });
   const headers = {
-    "Content-Type": "video/mp4",
-    "Accept-Ranges": "bytes",
-    "Cache-Control": "private, no-store",
-    "Content-Length": String(end - start + 1),
+    'Content-Type': 'video/mp4',
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': 'private, no-store',
+    'Content-Length': String(end - start + 1),
   };
-  if (range)
-    headers["Content-Range"] = "bytes " + start + "-" + end + "/" + size;
+  if (range) headers['Content-Range'] = 'bytes ' + start + '-' + end + '/' + size;
   const abort = new AbortController();
-  request.signal.addEventListener("abort", () => abort.abort(), { once: true });
+  request.signal.addEventListener('abort', () => abort.abort(), { once: true });
 
   const warm = ensureWarm(activeSession);
 
@@ -153,26 +141,22 @@ async function streamVideo(event, path) {
           } else if (aligned >= warm.tailStart) {
             const tailBuf = await warm.tail;
             if (tailBuf?.byteLength === warm.size - warm.tailStart) {
-              bytes = tailBuf.slice(
-                aligned - warm.tailStart,
-                last - warm.tailStart + 1,
-              );
+              bytes = tailBuf.slice(aligned - warm.tailStart, last - warm.tailStart + 1);
             }
           }
         }
         if (!bytes) {
-          const response = await fetch(url + "/" + aligned + "-" + last, {
+          const response = await fetch(url + '/' + aligned + '-' + last, {
             signal: AbortSignal.any([abort.signal, AbortSignal.timeout(15000)]),
-            referrerPolicy: "no-referrer",
-            cache: "no-store",
+            referrerPolicy: 'no-referrer',
+            cache: 'no-store',
           });
-          if (!response.ok) throw Error("Media unavailable");
+          if (!response.ok) throw Error('Media unavailable');
           bytes = await response.arrayBuffer();
         }
-        if (bytes.byteLength !== last - aligned + 1)
-          throw Error("Incomplete media");
+        if (bytes.byteLength !== last - aligned + 1) throw Error('Incomplete media');
         const plain = await crypto.subtle.decrypt(
-          { name: "AES-CTR", counter, length: 64 },
+          { name: 'AES-CTR', counter, length: 64 },
           key,
           bytes,
         );
@@ -188,10 +172,7 @@ async function streamVideo(event, path) {
   const body = new ReadableStream({
     async pull(controller) {
       while (queue.length < 4 && offset <= end) {
-        const last = Math.min(
-          end,
-          offset + (offset === start ? 128 : 1024) * 1024 - 1,
-        );
+        const last = Math.min(end, offset + (offset === start ? 128 : 1024) * 1024 - 1);
         queue.push(read(offset, last).catch((error) => ({ error })));
         offset = last + 1;
       }

@@ -40,7 +40,9 @@ function filterSegment(contacts: any[], segmentKey: string, customIds: string[] 
   const eligible: any[] = [];
 
   for (const c of contacts) {
-    const email = String(c.email || '').trim().toLowerCase();
+    const email = String(c.email || '')
+      .trim()
+      .toLowerCase();
     if (!isValidEmail(email)) continue;
     if (seen.has(email)) continue;
     if (!c.marketing_consent || c.unsubscribed || c.suppressed) continue;
@@ -82,7 +84,14 @@ function filterSegment(contacts: any[], segmentKey: string, customIds: string[] 
   return eligible;
 }
 
-async function logAudit(db: any, actorId: string, action: string, entityType: string, entityId: string | null, detail: Record<string, unknown> = {}) {
+async function logAudit(
+  db: any,
+  actorId: string,
+  action: string,
+  entityType: string,
+  entityId: string | null,
+  detail: Record<string, unknown> = {},
+) {
   await db.from('marketing_audit_logs').insert({
     actor_id: actorId,
     action,
@@ -139,7 +148,7 @@ function listsResFallback() {
   return [];
 }
 
-Deno.serve(async req => {
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return reply({ error: 'Method not allowed' }, 405);
 
@@ -160,21 +169,41 @@ Deno.serve(async req => {
     const action = cleanStr(body.action, 60);
 
     if (action === 'status' || action === 'test_connection') {
-      const [mr, settingsRes, contactsRes, campaignsRes, templatesRes, automationsRes, auditRes] = await Promise.all([
-        getManyReachSnapshot(),
-        db.from('marketing_settings').select('*').eq('id', 1).maybeSingle(),
-        db.from('marketing_contacts').select('*').order('created_at', { ascending: false }).limit(2000),
-        db.from('marketing_campaigns').select('*').order('created_at', { ascending: false }).limit(200),
-        db.from('marketing_templates').select('*').order('is_system', { ascending: false }).order('name'),
-        db.from('marketing_automations').select('*').order('category').order('title'),
-        db.from('marketing_audit_logs').select('*').order('created_at', { ascending: false }).limit(40),
-      ]);
+      const [mr, settingsRes, contactsRes, campaignsRes, templatesRes, automationsRes, auditRes] =
+        await Promise.all([
+          getManyReachSnapshot(),
+          db.from('marketing_settings').select('*').eq('id', 1).maybeSingle(),
+          db
+            .from('marketing_contacts')
+            .select('*')
+            .order('created_at', { ascending: false })
+            .limit(2000),
+          db
+            .from('marketing_campaigns')
+            .select('*')
+            .order('created_at', { ascending: false })
+            .limit(200),
+          db
+            .from('marketing_templates')
+            .select('*')
+            .order('is_system', { ascending: false })
+            .order('name'),
+          db.from('marketing_automations').select('*').order('category').order('title'),
+          db
+            .from('marketing_audit_logs')
+            .select('*')
+            .order('created_at', { ascending: false })
+            .limit(40),
+        ]);
 
-      await db.from('marketing_settings').upsert({
-        id: 1,
-        last_error: mr.error,
-        updated_at: new Date().toISOString(),
-      }, { onConflict: 'id' });
+      await db.from('marketing_settings').upsert(
+        {
+          id: 1,
+          last_error: mr.error,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'id' },
+      );
 
       return reply({
         manyreach: mr,
@@ -193,13 +222,16 @@ Deno.serve(async req => {
       const senderName = cleanStr(body.default_sender_name, 160) || null;
       const { data, error } = await db
         .from('marketing_settings')
-        .upsert({
-          id: 1,
-          default_sender_id: senderId,
-          default_sender_email: senderEmail,
-          default_sender_name: senderName,
-          updated_at: new Date().toISOString(),
-        }, { onConflict: 'id' })
+        .upsert(
+          {
+            id: 1,
+            default_sender_id: senderId,
+            default_sender_email: senderEmail,
+            default_sender_name: senderName,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'id' },
+        )
         .select('*')
         .single();
       if (error) throw error;
@@ -209,25 +241,39 @@ Deno.serve(async req => {
 
     if (action === 'sync_sources') {
       // Pull existing contacts from crm_leads, paid orders, and enrollments + profiles without duplicating
-      const [leadsRes, ordersRes, enrollRes, profilesRes, coursesRes, existingRes] = await Promise.all([
-        db.from('crm_leads').select('id, name, email, source, stage, email_opt_in, created_at, course_id'),
-        db.from('orders').select('id, buyer_email, buyer_name, course_id, status, created_at').eq('status', 'paid'),
-        db.from('enrollments').select('user_id, course_id, created_at'),
-        db.from('profiles').select('id, name'),
-        db.from('courses').select('id, title'),
-        db.from('marketing_contacts').select('email, marketing_consent, unsubscribed, suppressed, workshop_status, source_type'),
-      ]);
+      const [leadsRes, ordersRes, enrollRes, profilesRes, coursesRes, existingRes] =
+        await Promise.all([
+          db
+            .from('crm_leads')
+            .select('id, name, email, source, stage, email_opt_in, created_at, course_id'),
+          db
+            .from('orders')
+            .select('id, buyer_email, buyer_name, course_id, status, created_at')
+            .eq('status', 'paid'),
+          db.from('enrollments').select('user_id, course_id, created_at'),
+          db.from('profiles').select('id, name'),
+          db.from('courses').select('id, title'),
+          db
+            .from('marketing_contacts')
+            .select(
+              'email, marketing_consent, unsubscribed, suppressed, workshop_status, source_type',
+            ),
+        ]);
 
       const courseMap = new Map((coursesRes.data || []).map((c: any) => [c.id, c.title]));
       const profileMap = new Map((profilesRes.data || []).map((p: any) => [p.id, p.name]));
-      const existingMap = new Map((existingRes.data || []).map((c: any) => [String(c.email).toLowerCase(), c]));
+      const existingMap = new Map(
+        (existingRes.data || []).map((c: any) => [String(c.email).toLowerCase(), c]),
+      );
       const byEmail = new Map<string, any>();
 
       // 1. Existing registered users / enrollments
       for (const en of enrollRes.data || []) {
         // Orders contain emails for paid students; enrollments link to user_id
         const name = profileMap.get(en.user_id) || '';
-        const matchingOrder = (ordersRes.data || []).find((o: any) => o.course_id === en.course_id && o.buyer_email);
+        const matchingOrder = (ordersRes.data || []).find(
+          (o: any) => o.course_id === en.course_id && o.buyer_email,
+        );
         if (matchingOrder && isValidEmail(String(matchingOrder.buyer_email).toLowerCase())) {
           const email = String(matchingOrder.buyer_email).toLowerCase();
           const { firstName, lastName } = splitName(matchingOrder.buyer_name || name);
@@ -280,11 +326,24 @@ Deno.serve(async req => {
           email,
           first_name: prev?.first_name || firstName || null,
           last_name: prev?.last_name || lastName || null,
-          source_type: prev?.source_type === 'paid_student' ? 'paid_student' : isWorkshop ? 'workshop_registration' : 'registered_customer',
+          source_type:
+            prev?.source_type === 'paid_student'
+              ? 'paid_student'
+              : isWorkshop
+                ? 'workshop_registration'
+                : 'registered_customer',
           source_ref_id: prev?.source_ref_id || lead.id,
-          course_name: prev?.course_name || (lead.course_id ? courseMap.get(lead.course_id) : '3D Printing Millionaire'),
-          enrollment_status: prev?.enrollment_status || (lead.stage === 'converted' ? 'enrolled' : lead.stage || 'prospect'),
-          workshop_status: isWorkshop ? (existing?.workshop_status && existing.workshop_status !== 'none' ? existing.workshop_status : 'registered') : (existing?.workshop_status || 'none'),
+          course_name:
+            prev?.course_name ||
+            (lead.course_id ? courseMap.get(lead.course_id) : '3D Printing Millionaire'),
+          enrollment_status:
+            prev?.enrollment_status ||
+            (lead.stage === 'converted' ? 'enrolled' : lead.stage || 'prospect'),
+          workshop_status: isWorkshop
+            ? existing?.workshop_status && existing.workshop_status !== 'none'
+              ? existing.workshop_status
+              : 'registered'
+            : existing?.workshop_status || 'none',
           marketing_consent: consent,
           registration_date: prev?.registration_date || lead.created_at,
         });
@@ -298,19 +357,32 @@ Deno.serve(async req => {
         if (upsertErr) throw upsertErr;
       }
 
-      await db.from('marketing_settings').upsert({
-        id: 1,
-        last_sync_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      }, { onConflict: 'id' });
+      await db.from('marketing_settings').upsert(
+        {
+          id: 1,
+          last_sync_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'id' },
+      );
 
-      await logAudit(db, user.id, 'contacts.synced_sources', 'contacts', null, { synced: records.length });
-      const { data: allContacts } = await db.from('marketing_contacts').select('*').order('created_at', { ascending: false });
+      await logAudit(db, user.id, 'contacts.synced_sources', 'contacts', null, {
+        synced: records.length,
+      });
+      const { data: allContacts } = await db
+        .from('marketing_contacts')
+        .select('*')
+        .order('created_at', { ascending: false });
       return reply({ imported: records.length, contacts: allContacts || [] });
     }
 
     if (action === 'add_contact' || action === 'import_contacts') {
-      const incoming = action === 'add_contact' ? [body.contact] : Array.isArray(body.contacts) ? body.contacts : [];
+      const incoming =
+        action === 'add_contact'
+          ? [body.contact]
+          : Array.isArray(body.contacts)
+            ? body.contacts
+            : [];
       const validRows: any[] = [];
       const seen = new Set<string>();
 
@@ -333,10 +405,17 @@ Deno.serve(async req => {
       }
 
       if (!validRows.length) return reply({ error: 'No valid email addresses provided.' }, 400);
-      const { error } = await db.from('marketing_contacts').upsert(validRows, { onConflict: 'email' });
+      const { error } = await db
+        .from('marketing_contacts')
+        .upsert(validRows, { onConflict: 'email' });
       if (error) throw error;
-      await logAudit(db, user.id, 'contacts.imported', 'contacts', null, { count: validRows.length });
-      const { data: allContacts } = await db.from('marketing_contacts').select('*').order('created_at', { ascending: false });
+      await logAudit(db, user.id, 'contacts.imported', 'contacts', null, {
+        count: validRows.length,
+      });
+      const { data: allContacts } = await db
+        .from('marketing_contacts')
+        .select('*')
+        .order('created_at', { ascending: false });
       return reply({ imported: validRows.length, contacts: allContacts || [] });
     }
 
@@ -387,7 +466,8 @@ Deno.serve(async req => {
         if (typeof body[field] === 'boolean') patch[field] = body[field];
       }
       if (typeof body.workshop_status === 'string') patch.workshop_status = body.workshop_status;
-      if (typeof body.suppression_reason === 'string') patch.suppression_reason = cleanStr(body.suppression_reason, 200);
+      if (typeof body.suppression_reason === 'string')
+        patch.suppression_reason = cleanStr(body.suppression_reason, 200);
 
       const { data: updated, error } = await db
         .from('marketing_contacts')
@@ -398,7 +478,10 @@ Deno.serve(async req => {
       if (error) throw error;
 
       // Sync unsubscribe/suppression to ManyReach blacklist if API key configured
-      if ((patch.unsubscribed === true || patch.suppressed === true) && Deno.env.get('MANYREACH_API_KEY')?.trim()) {
+      if (
+        (patch.unsubscribed === true || patch.suppressed === true) &&
+        Deno.env.get('MANYREACH_API_KEY')?.trim()
+      ) {
         try {
           await manyreach.blacklistEmails([updated.email]);
         } catch {
@@ -475,15 +558,24 @@ Deno.serve(async req => {
         }
       }
 
-      await db.from('marketing_settings').upsert({
-        id: 1,
-        last_sync_at: new Date().toISOString(),
-        last_error: errors[0] || null,
-        updated_at: new Date().toISOString(),
-      }, { onConflict: 'id' });
+      await db.from('marketing_settings').upsert(
+        {
+          id: 1,
+          last_sync_at: new Date().toISOString(),
+          last_error: errors[0] || null,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'id' },
+      );
 
-      await logAudit(db, user.id, 'contacts.synced_manyreach', 'contacts', null, { syncedCount, errors });
-      const { data: refreshed } = await db.from('marketing_contacts').select('*').order('created_at', { ascending: false });
+      await logAudit(db, user.id, 'contacts.synced_manyreach', 'contacts', null, {
+        syncedCount,
+        errors,
+      });
+      const { data: refreshed } = await db
+        .from('marketing_contacts')
+        .select('*')
+        .order('created_at', { ascending: false });
       return reply({ synced: syncedCount, errors, contacts: refreshed || [] });
     }
 
@@ -493,14 +585,20 @@ Deno.serve(async req => {
       const subject = cleanStr(body.subject, 500);
       const htmlBody = cleanStr(body.body, 100000);
       if (!senderId || !isValidEmail(toEmail) || !subject || !htmlBody) {
-        return reply({ error: 'Sender, valid recipient email, subject, and body are required.' }, 400);
+        return reply(
+          { error: 'Sender, valid recipient email, subject, and body are required.' },
+          400,
+        );
       }
       const res = await manyreach.sendTestEmail(senderId, {
         to: [toEmail],
         subject,
         body: htmlBody,
       });
-      await logAudit(db, user.id, 'campaign.test_email_sent', 'sender', String(senderId), { toEmail, subject });
+      await logAudit(db, user.id, 'campaign.test_email_sent', 'sender', String(senderId), {
+        toEmail,
+        subject,
+      });
       return reply({ result: res });
     }
 
@@ -512,7 +610,9 @@ Deno.serve(async req => {
       const senderName = cleanStr(body.sender_name, 160);
       const senderId = body.sender_id ? Number(body.sender_id) : null;
       const segmentKey = cleanStr(body.segment_key, 60) || 'all_eligible';
-      const customIds: string[] = Array.isArray(body.custom_contact_ids) ? body.custom_contact_ids : [];
+      const customIds: string[] = Array.isArray(body.custom_contact_ids)
+        ? body.custom_contact_ids
+        : [];
       const deliveryMode = cleanStr(body.delivery_mode, 20) || 'draft'; // 'draft' | 'now' | 'schedule'
 
       if (!name || !subject || !htmlBody || !senderEmail) {
@@ -569,7 +669,10 @@ Deno.serve(async req => {
       let finalStatus = created?.status || 'Draft';
       if (deliveryMode === 'now' || deliveryMode === 'schedule') {
         if (!body.confirmed) {
-          return reply({ error: 'Explicit administrator confirmation is required to start the campaign.' }, 400);
+          return reply(
+            { error: 'Explicit administrator confirmation is required to start the campaign.' },
+            400,
+          );
         }
         await manyreach.startCampaign(campaignId);
         finalStatus = deliveryMode === 'schedule' ? 'Scheduled' : 'Running';
@@ -577,22 +680,25 @@ Deno.serve(async req => {
 
       const { data: savedCampaign, error: saveErr } = await db
         .from('marketing_campaigns')
-        .upsert({
-          manyreach_campaign_id: campaignId,
-          name,
-          subject,
-          html_body: htmlBody,
-          sender_id: senderId,
-          sender_email: senderEmail,
-          sender_name: senderName,
-          segment_key: segmentKey,
-          recipient_count: eligible.length,
-          status: finalStatus,
-          scheduled_at: body.scheduled_at || null,
-          schedule_timezone: cleanStr(body.schedule_timezone, 80) || 'Asia/Kolkata',
-          created_by: user.id,
-          updated_at: new Date().toISOString(),
-        }, { onConflict: 'manyreach_campaign_id' })
+        .upsert(
+          {
+            manyreach_campaign_id: campaignId,
+            name,
+            subject,
+            html_body: htmlBody,
+            sender_id: senderId,
+            sender_email: senderEmail,
+            sender_name: senderName,
+            segment_key: segmentKey,
+            recipient_count: eligible.length,
+            status: finalStatus,
+            scheduled_at: body.scheduled_at || null,
+            schedule_timezone: cleanStr(body.schedule_timezone, 80) || 'Asia/Kolkata',
+            created_by: user.id,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'manyreach_campaign_id' },
+        )
         .select('*')
         .single();
 
@@ -603,7 +709,11 @@ Deno.serve(async req => {
         status: finalStatus,
       });
 
-      return reply({ campaign: savedCampaign, manyreachCampaign: created, recipientCount: eligible.length });
+      return reply({
+        campaign: savedCampaign,
+        manyreachCampaign: created,
+        recipientCount: eligible.length,
+      });
     }
 
     if (action === 'start_campaign' || action === 'pause_campaign') {
@@ -651,18 +761,26 @@ Deno.serve(async req => {
       if (!name || !subject || !htmlBody) {
         return reply({ error: 'Template name, subject, and HTML body are required.' }, 400);
       }
-      const slug = cleanStr(body.slug, 100) || name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const slug =
+        cleanStr(body.slug, 100) ||
+        name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '');
       const { data, error } = await db
         .from('marketing_templates')
-        .upsert({
-          ...(id ? { id } : {}),
-          slug,
-          name,
-          category,
-          subject,
-          html_body: htmlBody,
-          updated_at: new Date().toISOString(),
-        }, { onConflict: id ? 'id' : 'slug' })
+        .upsert(
+          {
+            ...(id ? { id } : {}),
+            slug,
+            name,
+            category,
+            subject,
+            html_body: htmlBody,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: id ? 'id' : 'slug' },
+        )
         .select('*')
         .single();
       if (error) throw error;
@@ -677,7 +795,9 @@ Deno.serve(async req => {
         .from('marketing_automations')
         .update({
           enabled: Boolean(body.enabled),
-          manyreach_campaign_id: body.manyreach_campaign_id ? Number(body.manyreach_campaign_id) : null,
+          manyreach_campaign_id: body.manyreach_campaign_id
+            ? Number(body.manyreach_campaign_id)
+            : null,
           manyreach_campaign_name: cleanStr(body.manyreach_campaign_name, 200) || null,
           sender_id: body.sender_id ? Number(body.sender_id) : null,
           updated_at: new Date().toISOString(),
@@ -702,7 +822,8 @@ Deno.serve(async req => {
         .single();
       if (autoErr || !auto) return reply({ error: 'Automation not found.' }, 404);
       if (!auto.enabled) return reply({ error: 'Enable this automation before running it.' }, 400);
-      if (!auto.manyreach_campaign_id) return reply({ error: 'Map a ManyReach campaign to this automation first.' }, 400);
+      if (!auto.manyreach_campaign_id)
+        return reply({ error: 'Map a ManyReach campaign to this automation first.' }, 400);
 
       const segmentByKey: Record<string, string> = {
         workshop_intro: 'workshop_registrants',
@@ -717,13 +838,18 @@ Deno.serve(async req => {
         db.from('marketing_contacts').select('*'),
         db.from('marketing_automation_enrollments').select('email').eq('automation_key', key),
       ]);
-      const alreadyEnrolled = new Set((enrolledRes.data || []).map((r: any) => String(r.email).toLowerCase()));
+      const alreadyEnrolled = new Set(
+        (enrolledRes.data || []).map((r: any) => String(r.email).toLowerCase()),
+      );
       const eligible = filterSegment(contactsRes.data || [], segmentKey).filter(
-        c => !alreadyEnrolled.has(String(c.email).toLowerCase()),
+        (c) => !alreadyEnrolled.has(String(c.email).toLowerCase()),
       );
 
       if (eligible.length === 0) {
-        return reply({ enrolled: 0, message: 'No new eligible contacts to enroll (duplicates prevented).' });
+        return reply({
+          enrolled: 0,
+          message: 'No new eligible contacts to enroll (duplicates prevented).',
+        });
       }
 
       let newlyInserted = 0;
@@ -753,7 +879,7 @@ Deno.serve(async req => {
         .from('marketing_automations')
         .update({
           last_run_at: new Date().toISOString(),
-          enrolled_count: totalEnrolled ?? ((auto.enrolled_count || 0) + newlyInserted),
+          enrolled_count: totalEnrolled ?? (auto.enrolled_count || 0) + newlyInserted,
           updated_at: new Date().toISOString(),
         })
         .eq('key', key)

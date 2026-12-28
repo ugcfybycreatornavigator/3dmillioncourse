@@ -1,4 +1,4 @@
-import type { MeshTransferData } from "@/bento/features/tray/types/tray";
+import type { MeshTransferData } from '@/bento/features/tray/types/tray';
 
 export interface MeshValidationReport {
   valid: boolean;
@@ -15,7 +15,7 @@ export function validateMeshData(mesh: MeshTransferData | null): MeshValidationR
   if (!mesh) {
     return {
       valid: false,
-      errors: ["No mesh data available."],
+      errors: ['No mesh data available.'],
       triangleCount: 0,
       volumeMm3: 0,
       boundsSize: [0, 0, 0],
@@ -25,28 +25,28 @@ export function validateMeshData(mesh: MeshTransferData | null): MeshValidationR
   const errors: string[] = [];
 
   if (!mesh.isManifold) {
-    errors.push("Mesh is not a valid manifold solid.");
+    errors.push('Mesh is not a valid manifold solid.');
   }
   if (mesh.triangleCount <= 0 || mesh.positions.length < 9) {
-    errors.push("Mesh contains no triangles.");
+    errors.push('Mesh contains no triangles.');
   }
   if (mesh.volumeMm3 <= 0 || !Number.isFinite(mesh.volumeMm3)) {
-    errors.push("Mesh volume must be positive and finite.");
+    errors.push('Mesh volume must be positive and finite.');
   }
   if (mesh.positions.length !== mesh.normals.length) {
-    errors.push("Vertex position and normal buffer lengths do not match.");
+    errors.push('Vertex position and normal buffer lengths do not match.');
   }
 
   for (let i = 0; i < mesh.positions.length; i++) {
     if (!Number.isFinite(mesh.positions[i])) {
-      errors.push("Mesh contains non-finite vertex coordinates.");
+      errors.push('Mesh contains non-finite vertex coordinates.');
       break;
     }
   }
 
   const [sx, sy, sz] = mesh.bounds.size;
   if (sx <= 0 || sy <= 0 || sz <= 0) {
-    errors.push("Mesh bounding box has zero or negative extent.");
+    errors.push('Mesh bounding box has zero or negative extent.');
   }
 
   return {

@@ -1,5 +1,5 @@
-import type { MeshTransferData } from "@/bento/features/tray/types/tray";
-import { validateMeshData } from "@/bento/geometry/validation/mesh-validator";
+import type { MeshTransferData } from '@/bento/features/tray/types/tray';
+import { validateMeshData } from '@/bento/geometry/validation/mesh-validator';
 
 /**
  * Generates a Binary STL buffer in millimeter coordinates (Z-up, resting on Z = 0).
@@ -11,7 +11,7 @@ import { validateMeshData } from "@/bento/geometry/validation/mesh-validator";
 export function generateBinarySTL(mesh: MeshTransferData): Uint8Array {
   const validation = validateMeshData(mesh);
   if (!validation.valid) {
-    throw new Error(`Cannot export invalid STL: ${validation.errors.join(" ")}`);
+    throw new Error(`Cannot export invalid STL: ${validation.errors.join(' ')}`);
   }
 
   const triangleCount = mesh.triangleCount;
@@ -20,7 +20,7 @@ export function generateBinarySTL(mesh: MeshTransferData): Uint8Array {
   const view = new DataView(buffer);
 
   // 80-byte header
-  const headerText = "Bento3D Parametric Tray (units: mm, Z-up)";
+  const headerText = 'Bento3D Parametric Tray (units: mm, Z-up)';
   for (let i = 0; i < Math.min(headerText.length, 80); i++) {
     view.setUint8(i, headerText.charCodeAt(i));
   }

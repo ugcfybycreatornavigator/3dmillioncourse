@@ -1,6 +1,16 @@
-import {ToolStatus} from '../lab/ToolAccess';
+import { ToolStatus } from '../lab/ToolAccess';
 import { useEffect, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Box, Heart, IndianRupee, Layers3, LockKeyhole, MessageCircle, Repeat2 } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Box,
+  Heart,
+  IndianRupee,
+  Layers3,
+  LockKeyhole,
+  MessageCircle,
+  Repeat2,
+} from 'lucide-react';
 import { MarketingLink as Link } from './adapters';
 import { db } from '../../lib';
 
@@ -136,7 +146,11 @@ export function PublicCommunitySection() {
   })();
 
   return (
-    <section className="sw5-sec sw5-dark sw5-pcom" id="public-community" aria-labelledby="public-community-heading">
+    <section
+      className="sw5-sec sw5-dark sw5-pcom"
+      id="public-community"
+      aria-labelledby="public-community-heading"
+    >
       <div className="sw5-w">
         <div className="sw5-pcom-head">
           <span className="sw5-pcom-pill">FREE ACCESS &middot; LOGIN ONLY</span>
@@ -163,7 +177,9 @@ export function PublicCommunitySection() {
                     <Icon size={19} />
                   </span>
                   <span className="sw5-pcom-tool-copy">
-                    <strong>{name} <ToolStatus id={href.split('/').pop()}/></strong>
+                    <strong>
+                      {name} <ToolStatus id={href.split('/').pop()} />
+                    </strong>
                     <small>{desc}</small>
                   </span>
                   <ArrowUpRight className="sw5-pcom-tool-arrow" size={16} aria-hidden="true" />

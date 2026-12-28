@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import React, { useEffect, useId, useState } from "react";
+import React, { useEffect, useId, useState } from 'react';
 
 interface DimensionControlProps {
   label: string;
@@ -20,7 +20,7 @@ export function DimensionControl({
   min,
   max,
   step,
-  unit = "mm",
+  unit = 'mm',
   onChange,
   onDragStart,
   onDragEnd,
@@ -31,7 +31,7 @@ export function DimensionControl({
 
   useEffect(() => {
     if (!isFocused) {
-      setDraft(Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/\.?0+$/, ""));
+      setDraft(Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/\.?0+$/, ''));
     }
   }, [value, isFocused]);
 
@@ -43,7 +43,9 @@ export function DimensionControl({
     }
     const clamped = Math.min(max, Math.max(min, parsed));
     onChange(clamped, true);
-    setDraft(Number.isInteger(clamped) ? String(clamped) : clamped.toFixed(2).replace(/\.?0+$/, ""));
+    setDraft(
+      Number.isInteger(clamped) ? String(clamped) : clamped.toFixed(2).replace(/\.?0+$/, ''),
+    );
   };
 
   return (
@@ -68,18 +70,23 @@ export function DimensionControl({
               const next = e.target.value;
               setDraft(next);
               const parsed = parseFloat(next);
-              if (Number.isFinite(parsed) && parsed >= min && parsed <= max && !next.endsWith(".")) {
+              if (
+                Number.isFinite(parsed) &&
+                parsed >= min &&
+                parsed <= max &&
+                !next.endsWith('.')
+              ) {
                 onChange(parsed, false);
               }
             }}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
+              if (e.key === 'Enter') {
                 e.currentTarget.blur();
-              } else if (e.key === "ArrowUp") {
+              } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
                 const next = Math.min(max, Number((value + step).toFixed(3)));
                 onChange(next, true);
-              } else if (e.key === "ArrowDown") {
+              } else if (e.key === 'ArrowDown') {
                 e.preventDefault();
                 const next = Math.max(min, Number((value - step).toFixed(3)));
                 onChange(next, true);

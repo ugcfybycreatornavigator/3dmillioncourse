@@ -3,6 +3,9 @@
 export function viewerMark(userId, phone) {
   const account = parseInt(userId.replaceAll('-', '').slice(0, 10), 16);
   const digits = (phone || '').replace(/\D/g, '');
-  return 'ID ' + String(account).padStart(12, '0') +
-    (digits.length === 4 || digits.length >= 8 ? ' · ••' + digits.slice(-4) : '');
+  return (
+    'ID ' +
+    String(account).padStart(12, '0') +
+    (digits.length === 4 || digits.length >= 8 ? ' · ••' + digits.slice(-4) : '')
+  );
 }

@@ -52,7 +52,7 @@ function buildQuery(params?: Record<string, string | number | boolean | undefine
 }
 
 async function sleep(ms: number): Promise<void> {
-  await new Promise(resolve => setTimeout(resolve, ms));
+  await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export interface RequestOptions {
@@ -63,10 +63,13 @@ export interface RequestOptions {
   apiKey?: string;
 }
 
-export async function manyreachRequest<T = unknown>(path: string, opts: RequestOptions = {}): Promise<T> {
+export async function manyreachRequest<T = unknown>(
+  path: string,
+  opts: RequestOptions = {},
+): Promise<T> {
   const apiKey = opts.apiKey || getManyReachApiKey();
   const method = opts.method || 'GET';
-  const idempotent = opts.idempotent ?? (method === 'GET');
+  const idempotent = opts.idempotent ?? method === 'GET';
   const maxAttempts = idempotent ? 3 : 2; // Never auto-retry ambiguous POST campaign/start beyond an explicit 429 rate-limit wait
   const url = `${MANYREACH_BASE_URL}${path}${buildQuery(opts.query)}`;
 
@@ -79,7 +82,7 @@ export async function manyreachRequest<T = unknown>(path: string, opts: RequestO
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         headers: {
           'X-API-Key': apiKey,
-          'Accept': 'application/json',
+          Accept: 'application/json',
           ...(opts.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
         },
         body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
@@ -207,8 +210,7 @@ export const manyreach = {
       { query: { limit, page } },
     ),
 
-  listLists: (limit = 100) =>
-    manyreachRequest<{ items?: any[] }>('/lists', { query: { limit } }),
+  listLists: (limit = 100) => manyreachRequest<{ items?: any[] }>('/lists', { query: { limit } }),
 
   createList: (payload: { title: string; description?: string; folderId?: number }) =>
     manyreachRequest<any>('/lists', {
@@ -229,7 +231,12 @@ export const manyreach = {
 
   bulkAddProspects: (
     prospects: Record<string, unknown>[],
-    query?: { listId?: number; campaignId?: number; addOnlyIfNew?: boolean; notInOtherCampaign?: boolean },
+    query?: {
+      listId?: number;
+      campaignId?: number;
+      addOnlyIfNew?: boolean;
+      notInOtherCampaign?: boolean;
+    },
   ) =>
     manyreachRequest<any>('/prospects/bulk', {
       method: 'POST',

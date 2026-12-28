@@ -1,19 +1,12 @@
-"use client";
+'use client';
 
-import React from "react";
-import { Link } from "react-router-dom";
-import {
-  Box,
-  Download,
-  Redo2,
-  RotateCcw,
-  Settings,
-  Undo2,
-} from "lucide-react";
-import { useTrayStore } from "@/bento/stores/tray-store";
-import { useHistoryStore } from "@/bento/stores/history-store";
-import { useEditorStore } from "@/bento/stores/editor-store";
-import { useGeometryStore } from "@/bento/stores/geometry-store";
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { Box, Download, Redo2, RotateCcw, Settings, Undo2 } from 'lucide-react';
+import { useTrayStore } from '@/bento/stores/tray-store';
+import { useHistoryStore } from '@/bento/stores/history-store';
+import { useEditorStore } from '@/bento/stores/editor-store';
+import { useGeometryStore } from '@/bento/stores/geometry-store';
 
 export function Header() {
   const undo = useTrayStore((s) => s.undo);
@@ -38,9 +31,7 @@ export function Header() {
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-primary)] text-white shadow-xs">
             <Box className="h-4 w-4" strokeWidth={2.2} />
           </span>
-          <span className="text-[15px] font-semibold tracking-tight">
-            Bento3D
-          </span>
+          <span className="text-[15px] font-semibold tracking-tight">Bento3D</span>
         </Link>
 
         <nav aria-label="Primary" className="hidden sm:flex items-center gap-1">

@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
-import { useEffect, useRef } from "react";
-import { useTrayStore } from "@/bento/stores/tray-store";
-import { useGeometryStore } from "@/bento/stores/geometry-store";
+import { useEffect, useRef } from 'react';
+import { useTrayStore } from '@/bento/stores/tray-store';
+import { useGeometryStore } from '@/bento/stores/geometry-store';
 import type {
   GeometryWorkerRequest,
   GeometryWorkerResponse,
-} from "@/bento/geometry/workers/geometry.worker";
+} from '@/bento/geometry/workers/geometry.worker';
 
 /**
  * Manages the background Web Worker that builds parametric Manifold solids.
@@ -28,19 +28,19 @@ export function useTrayGeometryWorker(): void {
     let worker: Worker | null = null;
     try {
       worker = new Worker(
-        new URL("../../../geometry/workers/geometry.worker.ts", import.meta.url),
-        { type: "module" }
+        new URL('../../../geometry/workers/geometry.worker.ts', import.meta.url),
+        { type: 'module' },
       );
       worker.onmessage = (event: MessageEvent<GeometryWorkerResponse>) => {
         const msg = event.data;
-        if (msg.type === "MESH_READY") {
+        if (msg.type === 'MESH_READY') {
           setMeshResult(msg.data);
-        } else if (msg.type === "MESH_ERROR") {
+        } else if (msg.type === 'MESH_ERROR') {
           setError(msg.error);
         }
       };
       worker.onerror = (err) => {
-        setError(err.message || "Geometry worker encountered an error.");
+        setError(err.message || 'Geometry worker encountered an error.');
       };
       workerRef.current = worker;
     } catch {
@@ -66,18 +66,18 @@ export function useTrayGeometryWorker(): void {
       const worker = workerRef.current;
       if (worker) {
         const req: GeometryWorkerRequest = {
-          type: "BUILD_TRAY",
+          type: 'BUILD_TRAY',
           revision,
           config,
         };
         worker.postMessage(req);
       } else {
         // Fallback to main-thread async execution if Worker is unavailable
-        import("@/bento/geometry/engine/tray-builder")
+        import('@/bento/geometry/engine/tray-builder')
           .then(({ buildTrayMesh }) => buildTrayMesh(config, revision))
           .then((data) => setMeshResult(data))
           .catch((err) =>
-            setError(err instanceof Error ? err.message : "Geometry generation failed.")
+            setError(err instanceof Error ? err.message : 'Geometry generation failed.'),
           );
       }
     };

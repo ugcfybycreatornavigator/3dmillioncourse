@@ -13,8 +13,16 @@ const RAW_STARTERS = [
     likes: 14,
     reposts: 3,
     comments: [
-      { author_name: 'Siddharth Rao', body: 'Definitely go for auto bed leveling. Spending week one testing products instead of turning bed knobs is worth every rupee.', hours: 1.5 },
-      { author_name: 'Meera Iyer', body: 'Agreed. Also check how easily spare nozzles and belts are available locally before picking a model.', hours: 1 },
+      {
+        author_name: 'Siddharth Rao',
+        body: 'Definitely go for auto bed leveling. Spending week one testing products instead of turning bed knobs is worth every rupee.',
+        hours: 1.5,
+      },
+      {
+        author_name: 'Meera Iyer',
+        body: 'Agreed. Also check how easily spare nozzles and belts are available locally before picking a model.',
+        hours: 1,
+      },
     ],
   },
   {
@@ -26,8 +34,16 @@ const RAW_STARTERS = [
     likes: 21,
     reposts: 4,
     comments: [
-      { author_name: 'Neha Joshi', body: 'Clean tolerances make such a difference in person. Did you go with 0.2mm layer height?', hours: 3 },
-      { author_name: 'Rohan Kulkarni', body: 'Yep, 0.2mm with 3 walls — super solid and prints fast.', hours: 2 },
+      {
+        author_name: 'Neha Joshi',
+        body: 'Clean tolerances make such a difference in person. Did you go with 0.2mm layer height?',
+        hours: 3,
+      },
+      {
+        author_name: 'Rohan Kulkarni',
+        body: 'Yep, 0.2mm with 3 walls — super solid and prints fast.',
+        hours: 2,
+      },
     ],
   },
   {
@@ -39,7 +55,11 @@ const RAW_STARTERS = [
     likes: 17,
     reposts: 2,
     comments: [
-      { author_name: 'Vikram Deshmukh', body: 'Indoor decor = matte PLA. Anything near laptops, balconies, or cars in Indian summers = PETG every time.', hours: 7 },
+      {
+        author_name: 'Vikram Deshmukh',
+        body: 'Indoor decor = matte PLA. Anything near laptops, balconies, or cars in Indian summers = PETG every time.',
+        hours: 7,
+      },
     ],
   },
   {
@@ -51,8 +71,16 @@ const RAW_STARTERS = [
     likes: 26,
     reposts: 6,
     comments: [
-      { author_name: 'Karan Malhotra', body: 'Same realization hit me last month. Also add 10–15 minutes of your own cleanup and packing time.', hours: 12 },
-      { author_name: 'Divya Menon', body: 'Packing tape, kraft boxes, and courier pickups add up surprisingly fast.', hours: 10 },
+      {
+        author_name: 'Karan Malhotra',
+        body: 'Same realization hit me last month. Also add 10–15 minutes of your own cleanup and packing time.',
+        hours: 12,
+      },
+      {
+        author_name: 'Divya Menon',
+        body: 'Packing tape, kraft boxes, and courier pickups add up surprisingly fast.',
+        hours: 10,
+      },
     ],
   },
   {
@@ -64,7 +92,11 @@ const RAW_STARTERS = [
     likes: 9,
     reposts: 1,
     comments: [
-      { author_name: 'Harsh Patel', body: 'Yes, white filament absorbs moisture faster because of the pigment. Four hours of drying usually clears it completely.', hours: 17 },
+      {
+        author_name: 'Harsh Patel',
+        body: 'Yes, white filament absorbs moisture faster because of the pigment. Four hours of drying usually clears it completely.',
+        hours: 17,
+      },
     ],
   },
   {
@@ -76,8 +108,16 @@ const RAW_STARTERS = [
     likes: 34,
     reposts: 5,
     comments: [
-      { author_name: 'Aditya Bansal', body: 'Congrats! Local cafes and salons are seriously underrated first customers.', hours: 23 },
-      { author_name: 'Sneha Reddy', body: 'Once one cafe puts them on tables, nearby spots start asking automatically.', hours: 20 },
+      {
+        author_name: 'Aditya Bansal',
+        body: 'Congrats! Local cafes and salons are seriously underrated first customers.',
+        hours: 23,
+      },
+      {
+        author_name: 'Sneha Reddy',
+        body: 'Once one cafe puts them on tables, nearby spots start asking automatically.',
+        hours: 20,
+      },
     ],
   },
   {
@@ -89,7 +129,11 @@ const RAW_STARTERS = [
     likes: 12,
     reposts: 2,
     comments: [
-      { author_name: 'Pooja Agarwal', body: '100% worth it. One broken replacement costs more than ten better boxes, plus unboxing looks way more professional.', hours: 28 },
+      {
+        author_name: 'Pooja Agarwal',
+        body: '100% worth it. One broken replacement costs more than ten better boxes, plus unboxing looks way more professional.',
+        hours: 28,
+      },
     ],
   },
   {
@@ -101,7 +145,11 @@ const RAW_STARTERS = [
     likes: 18,
     reposts: 4,
     comments: [
-      { author_name: 'Manish Tiwari', body: 'Watch the first 3 layers closely, keep flammable items clear, use a smart plug, and mount a cheap smoke alarm nearby.', hours: 35 },
+      {
+        author_name: 'Manish Tiwari',
+        body: 'Watch the first 3 layers closely, keep flammable items clear, use a smart plug, and mount a cheap smoke alarm nearby.',
+        hours: 35,
+      },
     ],
   },
   {
@@ -113,7 +161,11 @@ const RAW_STARTERS = [
     likes: 15,
     reposts: 3,
     comments: [
-      { author_name: 'Ritesh Sinha', body: 'Write down batch numbers when ordering, and buy 2–3 rolls at once for your best-selling neutral colors.', hours: 42 },
+      {
+        author_name: 'Ritesh Sinha',
+        body: 'Write down batch numbers when ordering, and buy 2–3 rolls at once for your best-selling neutral colors.',
+        hours: 42,
+      },
     ],
   },
   {
@@ -125,7 +177,11 @@ const RAW_STARTERS = [
     likes: 29,
     reposts: 8,
     comments: [
-      { author_name: 'Gaurav Bhatt', body: 'Dish soap genuinely fixes 90% of mysterious first-layer lifting.', hours: 50 },
+      {
+        author_name: 'Gaurav Bhatt',
+        body: 'Dish soap genuinely fixes 90% of mysterious first-layer lifting.',
+        hours: 50,
+      },
     ],
   },
   {
@@ -137,7 +193,11 @@ const RAW_STARTERS = [
     likes: 11,
     reposts: 1,
     comments: [
-      { author_name: 'Aakash Gupta', body: 'Yes, for planters 0.6mm is a huge upgrade. Two walls already feel noticeably stiffer than three walls on 0.4mm.', hours: 60 },
+      {
+        author_name: 'Aakash Gupta',
+        body: 'Yes, for planters 0.6mm is a huge upgrade. Two walls already feel noticeably stiffer than three walls on 0.4mm.',
+        hours: 60,
+      },
     ],
   },
   {
@@ -149,7 +209,11 @@ const RAW_STARTERS = [
     likes: 27,
     reposts: 5,
     comments: [
-      { author_name: 'Neha Joshi', body: 'Keeping the catalog short makes it way easier for office admins to approve quickly.', hours: 68 },
+      {
+        author_name: 'Neha Joshi',
+        body: 'Keeping the catalog short makes it way easier for office admins to approve quickly.',
+        hours: 68,
+      },
     ],
   },
   {
@@ -161,7 +225,11 @@ const RAW_STARTERS = [
     likes: 13,
     reposts: 2,
     comments: [
-      { author_name: 'Meera Iyer', body: 'Good for storage, yes — they keep dry spools dry. To rescue an already wet spool, you still need gentle heat.', hours: 78 },
+      {
+        author_name: 'Meera Iyer',
+        body: 'Good for storage, yes — they keep dry spools dry. To rescue an already wet spool, you still need gentle heat.',
+        hours: 78,
+      },
     ],
   },
   {
@@ -173,7 +241,11 @@ const RAW_STARTERS = [
     likes: 19,
     reposts: 4,
     comments: [
-      { author_name: 'Harsh Patel', body: 'Scarf seam + outer-wall speed around 120mm/s looks super clean.', hours: 88 },
+      {
+        author_name: 'Harsh Patel',
+        body: 'Scarf seam + outer-wall speed around 120mm/s looks super clean.',
+        hours: 88,
+      },
     ],
   },
   {
@@ -185,7 +257,11 @@ const RAW_STARTERS = [
     likes: 16,
     reposts: 2,
     comments: [
-      { author_name: 'Pooja Agarwal', body: 'Charge a small one-time setup fee under 15 units, and waive it on larger bulk orders.', hours: 99 },
+      {
+        author_name: 'Pooja Agarwal',
+        body: 'Charge a small one-time setup fee under 15 units, and waive it on larger bulk orders.',
+        hours: 99,
+      },
     ],
   },
   {
@@ -197,7 +273,11 @@ const RAW_STARTERS = [
     likes: 23,
     reposts: 6,
     comments: [
-      { author_name: 'Tanvi Kapoor', body: 'Window side-light also brings out matte layer textures much better than ceiling LEDs.', hours: 110 },
+      {
+        author_name: 'Tanvi Kapoor',
+        body: 'Window side-light also brings out matte layer textures much better than ceiling LEDs.',
+        hours: 110,
+      },
     ],
   },
   {
@@ -209,7 +289,11 @@ const RAW_STARTERS = [
     likes: 20,
     reposts: 5,
     comments: [
-      { author_name: 'Vikram Deshmukh', body: 'Margins are great when something saves a customer from replacing a ₹2,000 part.', hours: 122 },
+      {
+        author_name: 'Vikram Deshmukh',
+        body: 'Margins are great when something saves a customer from replacing a ₹2,000 part.',
+        hours: 122,
+      },
     ],
   },
   {
@@ -221,7 +305,11 @@ const RAW_STARTERS = [
     likes: 22,
     reposts: 3,
     comments: [
-      { author_name: 'Siddharth Rao', body: 'Extra walls always beat higher infill percentage for real mechanical strength.', hours: 134 },
+      {
+        author_name: 'Siddharth Rao',
+        body: 'Extra walls always beat higher infill percentage for real mechanical strength.',
+        hours: 134,
+      },
     ],
   },
   {
@@ -233,7 +321,11 @@ const RAW_STARTERS = [
     likes: 10,
     reposts: 1,
     comments: [
-      { author_name: 'Gaurav Bhatt', body: 'Almost certainly the fan. Turn it off for the first hour and add small mouse-ear brims on the four corners.', hours: 146 },
+      {
+        author_name: 'Gaurav Bhatt',
+        body: 'Almost certainly the fan. Turn it off for the first hour and add small mouse-ear brims on the four corners.',
+        hours: 146,
+      },
     ],
   },
   {
@@ -245,7 +337,11 @@ const RAW_STARTERS = [
     likes: 24,
     reposts: 4,
     comments: [
-      { author_name: 'Arjun Sengupta', body: 'Checking bounding-box dimensions before quoting should be rule #1.', hours: 160 },
+      {
+        author_name: 'Arjun Sengupta',
+        body: 'Checking bounding-box dimensions before quoting should be rule #1.',
+        hours: 160,
+      },
     ],
   },
   {
@@ -257,7 +353,11 @@ const RAW_STARTERS = [
     likes: 14,
     reposts: 3,
     comments: [
-      { author_name: 'Manish Tiwari', body: 'Two spare nozzles, a silicone sock, spare PTFE tubing, and a backup build plate cover most emergencies.', hours: 173 },
+      {
+        author_name: 'Manish Tiwari',
+        body: 'Two spare nozzles, a silicone sock, spare PTFE tubing, and a backup build plate cover most emergencies.',
+        hours: 173,
+      },
     ],
   },
   {
@@ -269,7 +369,11 @@ const RAW_STARTERS = [
     likes: 18,
     reposts: 2,
     comments: [
-      { author_name: 'Aakash Gupta', body: '0.20mm for practical items, 0.12–0.16mm only for sloped curves or display collectibles.', hours: 187 },
+      {
+        author_name: 'Aakash Gupta',
+        body: '0.20mm for practical items, 0.12–0.16mm only for sloped curves or display collectibles.',
+        hours: 187,
+      },
     ],
   },
   {
@@ -281,7 +385,11 @@ const RAW_STARTERS = [
     likes: 11,
     reposts: 1,
     comments: [
-      { author_name: 'Ritesh Sinha', body: 'Set 3 top interface layers and keep interface spacing around 0.4–0.5mm. They peel off much cleaner.', hours: 200 },
+      {
+        author_name: 'Ritesh Sinha',
+        body: 'Set 3 top interface layers and keep interface spacing around 0.4–0.5mm. They peel off much cleaner.',
+        hours: 200,
+      },
     ],
   },
   {
@@ -293,7 +401,11 @@ const RAW_STARTERS = [
     likes: 31,
     reposts: 5,
     comments: [
-      { author_name: 'Divya Menon', body: 'Repeat orders mean you nailed quality and delivery speed. Congrats!', hours: 215 },
+      {
+        author_name: 'Divya Menon',
+        body: 'Repeat orders mean you nailed quality and delivery speed. Congrats!',
+        hours: 215,
+      },
     ],
   },
   {
@@ -305,7 +417,11 @@ const RAW_STARTERS = [
     likes: 25,
     reposts: 6,
     comments: [
-      { author_name: 'Karan Malhotra', body: 'Standardizing on one model saves tons of maintenance headaches once you scale.', hours: 229 },
+      {
+        author_name: 'Karan Malhotra',
+        body: 'Standardizing on one model saves tons of maintenance headaches once you scale.',
+        hours: 229,
+      },
     ],
   },
   {
@@ -317,7 +433,11 @@ const RAW_STARTERS = [
     likes: 28,
     reposts: 9,
     comments: [
-      { author_name: 'Sneha Reddy', body: 'Also great reason to build your own variations using parametric tools so your catalog stays unique.', hours: 242 },
+      {
+        author_name: 'Sneha Reddy',
+        body: 'Also great reason to build your own variations using parametric tools so your catalog stays unique.',
+        hours: 242,
+      },
     ],
   },
   {
@@ -329,7 +449,11 @@ const RAW_STARTERS = [
     likes: 12,
     reposts: 2,
     comments: [
-      { author_name: 'Harsh Patel', body: 'Medium gel CA applied sparingly works cleanly for cosmetic seams; 2-part epoxy for load-bearing parts.', hours: 257 },
+      {
+        author_name: 'Harsh Patel',
+        body: 'Medium gel CA applied sparingly works cleanly for cosmetic seams; 2-part epoxy for load-bearing parts.',
+        hours: 257,
+      },
     ],
   },
   {
@@ -341,7 +465,11 @@ const RAW_STARTERS = [
     likes: 26,
     reposts: 5,
     comments: [
-      { author_name: 'Nikhil Jain', body: 'Totally works — kills almost all table vibration noise on fast infill.', hours: 271 },
+      {
+        author_name: 'Nikhil Jain',
+        body: 'Totally works — kills almost all table vibration noise on fast infill.',
+        hours: 271,
+      },
     ],
   },
   {
@@ -353,7 +481,11 @@ const RAW_STARTERS = [
     likes: 15,
     reposts: 2,
     comments: [
-      { author_name: 'Aditya Bansal', body: 'Serious buyers rarely mind. Sending a quick slicer preview photo before collecting the advance builds instant trust.', hours: 284 },
+      {
+        author_name: 'Aditya Bansal',
+        body: 'Serious buyers rarely mind. Sending a quick slicer preview photo before collecting the advance builds instant trust.',
+        hours: 284,
+      },
     ],
   },
   {
@@ -365,7 +497,11 @@ const RAW_STARTERS = [
     likes: 20,
     reposts: 3,
     comments: [
-      { author_name: 'Aarav Mehta', body: 'Printing a small 10-minute tolerance strip before big runs saves so much plastic.', hours: 298 },
+      {
+        author_name: 'Aarav Mehta',
+        body: 'Printing a small 10-minute tolerance strip before big runs saves so much plastic.',
+        hours: 298,
+      },
     ],
   },
   {
@@ -377,7 +513,11 @@ const RAW_STARTERS = [
     likes: 13,
     reposts: 1,
     comments: [
-      { author_name: 'Siddharth Rao', body: 'Matte PLA is mildly abrasive over long runs — a hardened steel nozzle is cheap peace of mind.', hours: 312 },
+      {
+        author_name: 'Siddharth Rao',
+        body: 'Matte PLA is mildly abrasive over long runs — a hardened steel nozzle is cheap peace of mind.',
+        hours: 312,
+      },
     ],
   },
   {
@@ -389,7 +529,11 @@ const RAW_STARTERS = [
     likes: 17,
     reposts: 3,
     comments: [
-      { author_name: 'Ananya Sharma', body: 'Same — logging actual filament weight and time kept our bulk quotes profitable.', hours: 326 },
+      {
+        author_name: 'Ananya Sharma',
+        body: 'Same — logging actual filament weight and time kept our bulk quotes profitable.',
+        hours: 326,
+      },
     ],
   },
   {
@@ -401,7 +545,11 @@ const RAW_STARTERS = [
     likes: 16,
     reposts: 4,
     comments: [
-      { author_name: 'Tanvi Kapoor', body: 'Print little filament color swatch cards to send along with B2B quote requests — super useful!', hours: 340 },
+      {
+        author_name: 'Tanvi Kapoor',
+        body: 'Print little filament color swatch cards to send along with B2B quote requests — super useful!',
+        hours: 340,
+      },
     ],
   },
   {
@@ -413,7 +561,11 @@ const RAW_STARTERS = [
     likes: 11,
     reposts: 1,
     comments: [
-      { author_name: 'Omkar Joshi', body: '0.25mm for sliding fits and ~0.30mm for snap hinges on a well-calibrated machine.', hours: 354 },
+      {
+        author_name: 'Omkar Joshi',
+        body: '0.25mm for sliding fits and ~0.30mm for snap hinges on a well-calibrated machine.',
+        hours: 354,
+      },
     ],
   },
   {
@@ -425,7 +577,11 @@ const RAW_STARTERS = [
     likes: 33,
     reposts: 6,
     comments: [
-      { author_name: 'Pooja Agarwal', body: 'Organic momentum proves product-market fit way better than rushing into ads.', hours: 368 },
+      {
+        author_name: 'Pooja Agarwal',
+        body: 'Organic momentum proves product-market fit way better than rushing into ads.',
+        hours: 368,
+      },
     ],
   },
   {
@@ -437,7 +593,11 @@ const RAW_STARTERS = [
     likes: 28,
     reposts: 7,
     comments: [
-      { author_name: 'Rohan Kulkarni', body: 'Those four neutral shades easily cover 80% of real customer orders.', hours: 382 },
+      {
+        author_name: 'Rohan Kulkarni',
+        body: 'Those four neutral shades easily cover 80% of real customer orders.',
+        hours: 382,
+      },
     ],
   },
   {
@@ -449,7 +609,11 @@ const RAW_STARTERS = [
     likes: 19,
     reposts: 4,
     comments: [
-      { author_name: 'Sameer Khan', body: '100% yes if you have frequent voltage dips. Even 15–20 minutes of backup saves long overnight jobs.', hours: 396 },
+      {
+        author_name: 'Sameer Khan',
+        body: '100% yes if you have frequent voltage dips. Even 15–20 minutes of backup saves long overnight jobs.',
+        hours: 396,
+      },
     ],
   },
   {
@@ -461,7 +625,11 @@ const RAW_STARTERS = [
     likes: 21,
     reposts: 4,
     comments: [
-      { author_name: 'Isha Malhotra', body: 'Bundles are the easiest way to absorb flat shipping costs cleanly.', hours: 410 },
+      {
+        author_name: 'Isha Malhotra',
+        body: 'Bundles are the easiest way to absorb flat shipping costs cleanly.',
+        hours: 410,
+      },
     ],
   },
   {
@@ -473,7 +641,11 @@ const RAW_STARTERS = [
     likes: 14,
     reposts: 2,
     comments: [
-      { author_name: 'Devika Chatterjee', body: 'Adaptive layer height on curves + one light coat of filler primer cuts sanding time drastically.', hours: 424 },
+      {
+        author_name: 'Devika Chatterjee',
+        body: 'Adaptive layer height on curves + one light coat of filler primer cuts sanding time drastically.',
+        hours: 424,
+      },
     ],
   },
   {
@@ -485,7 +657,11 @@ const RAW_STARTERS = [
     likes: 30,
     reposts: 5,
     comments: [
-      { author_name: 'Kabir Verma', body: 'Hitting a 30-unit deadline with zero reprints is a massive milestone. Nice job!', hours: 438 },
+      {
+        author_name: 'Kabir Verma',
+        body: 'Hitting a 30-unit deadline with zero reprints is a massive milestone. Nice job!',
+        hours: 438,
+      },
     ],
   },
 ];

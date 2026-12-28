@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import React from "react";
-import { DimensionControl } from "@/bento/components/ui/DimensionControl";
-import { TRAY_LIMITS } from "@/bento/features/tray/utilities/constraints";
-import { useTrayStore } from "@/bento/stores/tray-store";
-import { useHistoryStore } from "@/bento/stores/history-store";
+import React from 'react';
+import { DimensionControl } from '@/bento/components/ui/DimensionControl';
+import { TRAY_LIMITS } from '@/bento/features/tray/utilities/constraints';
+import { useTrayStore } from '@/bento/stores/tray-store';
+import { useHistoryStore } from '@/bento/stores/history-store';
 
 export function DimensionsSection() {
   const dimensions = useTrayStore((s) => s.config.dimensions);

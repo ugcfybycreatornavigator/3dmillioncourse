@@ -1,4 +1,4 @@
-import Module, { type ManifoldToplevel } from "manifold-3d";
+import Module, { type ManifoldToplevel } from 'manifold-3d';
 
 let wasmPromise: Promise<ManifoldToplevel> | null = null;
 
@@ -12,23 +12,25 @@ export async function getManifold(): Promise<ManifoldToplevel> {
     // Checking `process` is unreliable in Next.js client bundles because it may
     // be shimmed, which previously sent the browser down Manifold's Node path.
     const isNode =
-      typeof process !== "undefined" &&
+      typeof process !== 'undefined' &&
       Boolean(process.versions?.node) &&
-      typeof window === "undefined" &&
-      typeof WorkerGlobalScope === "undefined";
+      typeof window === 'undefined' &&
+      typeof WorkerGlobalScope === 'undefined';
 
     wasmPromise = Module(
       isNode
         ? undefined
-        : { locateFile: () => new URL("/wasm/manifold.wasm", globalThis.location.origin).href }
-    ).then((wasm) => {
-      wasm.setup();
-      return wasm;
-    }).catch((error) => {
-      // Permit a genuine retry after a transient asset/network failure.
-      wasmPromise = null;
-      throw error;
-    });
+        : { locateFile: () => new URL('/wasm/manifold.wasm', globalThis.location.origin).href },
+    )
+      .then((wasm) => {
+        wasm.setup();
+        return wasm;
+      })
+      .catch((error) => {
+        // Permit a genuine retry after a transient asset/network failure.
+        wasmPromise = null;
+        throw error;
+      });
   }
   return wasmPromise;
 }

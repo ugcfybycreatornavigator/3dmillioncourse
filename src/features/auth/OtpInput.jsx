@@ -42,7 +42,8 @@ export default function OtpInput({
 
     onChange(next);
     const nextEmpty = next.findIndex((digit, idx) => idx >= start && !digit);
-    const focusTarget = nextEmpty >= 0 ? nextEmpty : Math.min(start + digits.length, OTP_LENGTH - 1);
+    const focusTarget =
+      nextEmpty >= 0 ? nextEmpty : Math.min(start + digits.length, OTP_LENGTH - 1);
     focusBox(focusTarget);
 
     if (next.every((digit) => /^\d$/.test(digit))) {

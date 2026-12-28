@@ -1,13 +1,13 @@
-export type SplitAxis = "horizontal" | "vertical";
+export type SplitAxis = 'horizontal' | 'vertical';
 
 export interface CompartmentLeaf {
-  type: "leaf";
+  type: 'leaf';
   id: string;
   label?: string;
 }
 
 export interface CompartmentSplit {
-  type: "split";
+  type: 'split';
   id: string;
   axis: SplitAxis;
   /** Position of the divider as a fraction (0..1) of the parent's inner span along `axis`. */
@@ -71,8 +71,16 @@ export interface TrayStackingSettings {
 }
 
 export interface TrayConfig {
-  product?: "Partition" | "Wall Tray" | "Carrying Tray" | "Gridfinity"
-    | "Box" | "Box (No Hardware)" | "Slide Box" | "Folding Box" | "Folding Tray";
+  product?:
+    | 'Partition'
+    | 'Wall Tray'
+    | 'Carrying Tray'
+    | 'Gridfinity'
+    | 'Box'
+    | 'Box (No Hardware)'
+    | 'Slide Box'
+    | 'Folding Box'
+    | 'Folding Tray';
   version: number;
   dimensions: TrayDimensions;
   walls: TrayWallSettings;
@@ -84,7 +92,7 @@ export interface TrayConfig {
 export interface ValidationIssue {
   field: string;
   message: string;
-  severity: "error" | "warning";
+  severity: 'error' | 'warning';
 }
 
 export interface MeshTransferData {

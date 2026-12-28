@@ -90,7 +90,9 @@
   border: 1px solid #dfd7c6;
   border-radius: 10px;
   padding: 10px 13px;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 .helpdesk :is(input:not([hidden]), select, textarea)::placeholder {
   color: #8c8374;
@@ -232,7 +234,9 @@
 }
 .help-chevron {
   color: var(--muted);
-  transition: transform 0.15s ease, color 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    color 0.15s ease;
 }
 .helpdesk .help-ticket-row:hover .help-chevron {
   color: var(--accent);
@@ -254,7 +258,7 @@
   justify-self: start;
 }
 .help-status:before {
-  content: "";
+  content: '';
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -603,7 +607,9 @@ dialog.support-popup {
   border-radius: 22px;
   background: var(--canvas, #f8f6f0);
   color: var(--ink);
-  box-shadow: 0 28px 90px #0d132d3b, 0 4px 16px #0d132d12;
+  box-shadow:
+    0 28px 90px #0d132d3b,
+    0 4px 16px #0d132d12;
   overflow: hidden;
   outline: none;
 }
@@ -659,7 +665,9 @@ dialog.support-popup:focus-visible {
   border: none;
   background: transparent;
   color: var(--muted);
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 .support-top button:hover {
   background: var(--tint, #fcfaf5);
@@ -696,7 +704,7 @@ dialog.support-popup:focus-visible {
 .support-body .help-compose textarea {
   max-height: 30dvh;
 }
-.support-body .help-compose textarea[rows="5"] {
+.support-body .help-compose textarea[rows='5'] {
   min-height: 112px;
 }
 @media (max-width: 640px) {

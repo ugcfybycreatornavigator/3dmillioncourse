@@ -1,5 +1,5 @@
-import { create } from "zustand";
-import type { MeshTransferData } from "@/bento/features/tray/types/tray";
+import { create } from 'zustand';
+import type { MeshTransferData } from '@/bento/features/tray/types/tray';
 
 interface GeometryStoreState {
   meshData: MeshTransferData | null;

@@ -1,7 +1,7 @@
-import { create } from "zustand";
+import { create } from 'zustand';
 
-export type MobilePanelTab = "viewport" | "dimensions" | "layout" | "walls";
-export type WorkspaceMode = "size" | "grid" | "download";
+export type MobilePanelTab = 'viewport' | 'dimensions' | 'layout' | 'walls';
+export type WorkspaceMode = 'size' | 'grid' | 'download';
 
 interface EditorStoreState {
   selectedCellId: string | null;
@@ -21,12 +21,12 @@ interface EditorStoreState {
 }
 
 export const useEditorStore = create<EditorStoreState>((set) => ({
-  selectedCellId: "cell-0-0",
+  selectedCellId: 'cell-0-0',
   hoveredCellId: null,
-  mobileTab: "viewport",
+  mobileTab: 'viewport',
   settingsOpen: false,
   exportOpen: false,
-  workspaceMode: "size",
+  workspaceMode: 'size',
   productGalleryOpen: false,
   setSelectedCellId: (selectedCellId) => set({ selectedCellId }),
   setHoveredCellId: (hoveredCellId) => set({ hoveredCellId }),

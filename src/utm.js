@@ -1,28 +1,28 @@
 export const UTM_KEYS = [
-  "utm_source",
-  "utm_medium",
-  "utm_campaign",
-  "utm_adset",
-  "utm_content",
-  "utm_term",
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_adset',
+  'utm_content',
+  'utm_term',
 ];
 
 export const META_UTM_PARAMS =
-  "utm_source=facebook&utm_medium=paid_social&utm_campaign={{campaign.name}}&utm_adset={{adset.name}}&utm_content={{ad.name}}&utm_term={{placement}}";
+  'utm_source=facebook&utm_medium=paid_social&utm_campaign={{campaign.name}}&utm_adset={{adset.name}}&utm_content={{ad.name}}&utm_term={{placement}}';
 
-const STORAGE_KEY = "cf-utm-v1";
+const STORAGE_KEY = 'cf-utm-v1';
 
 function readStored() {
   try {
-    const parsed = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "{}");
-    return parsed && typeof parsed === "object" ? parsed : {};
+    const parsed = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '{}');
+    return parsed && typeof parsed === 'object' ? parsed : {};
   } catch {
     return {};
   }
 }
 
 export function captureUtmParams(
-  search = typeof window !== "undefined" ? window.location.search : "",
+  search = typeof window !== 'undefined' ? window.location.search : '',
 ) {
   const stored = readStored();
   if (!search) return stored;

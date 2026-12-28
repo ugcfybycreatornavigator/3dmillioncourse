@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import React, { useEffect, useMemo, useRef } from "react";
-import * as THREE from "three";
-import { useGeometryStore } from "@/bento/stores/geometry-store";
-import { useViewportStore } from "@/bento/stores/viewport-store";
+import React, { useEffect, useMemo, useRef } from 'react';
+import * as THREE from 'three';
+import { useGeometryStore } from '@/bento/stores/geometry-store';
+import { useViewportStore } from '@/bento/stores/viewport-store';
 
 export function TrayMesh() {
   const meshData = useGeometryStore((s) => s.meshData);
@@ -21,14 +21,8 @@ export function TrayMesh() {
   useEffect(() => {
     if (!meshData) return;
 
-    geometry.setAttribute(
-      "position",
-      new THREE.BufferAttribute(meshData.positions, 3)
-    );
-    geometry.setAttribute(
-      "normal",
-      new THREE.BufferAttribute(meshData.normals, 3)
-    );
+    geometry.setAttribute('position', new THREE.BufferAttribute(meshData.positions, 3));
+    geometry.setAttribute('normal', new THREE.BufferAttribute(meshData.normals, 3));
     geometry.computeBoundingBox();
     geometry.computeBoundingSphere();
   }, [geometry, meshData]);

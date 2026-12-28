@@ -59,7 +59,11 @@ export function isMissingDeviceRpc(error) {
   if (!error) return false;
   const code = String(error.code || '');
   const text = `${error.message || ''} ${error.details || ''}`;
-  return code === 'PGRST202' || code === '42883' || /could not find the function|function .* does not exist/i.test(text);
+  return (
+    code === 'PGRST202' ||
+    code === '42883' ||
+    /could not find the function|function .* does not exist/i.test(text)
+  );
 }
 
 export async function registerDevice(db) {
@@ -70,7 +74,9 @@ export async function registerDevice(db) {
   });
   if (error) {
     if (isMissingDeviceRpc(error)) {
-      console.warn('[3dmillionaire] 2-device limit RPC missing; apply supabase/migrations/202612190005_device_session_limit.sql');
+      console.warn(
+        '[3dmillionaire] 2-device limit RPC missing; apply supabase/migrations/202612190005_device_session_limit.sql',
+      );
       return { allowed: true, max_devices: MAX_ACTIVE_DEVICES, unconfigured: true };
     }
     throw error;
@@ -108,7 +114,8 @@ export async function replaceDevice(db, oldDeviceId) {
     p_new_label: getDeviceLabel(),
   });
   if (error) {
-    if (isMissingDeviceRpc(error)) return { allowed: true, max_devices: MAX_ACTIVE_DEVICES, unconfigured: true };
+    if (isMissingDeviceRpc(error))
+      return { allowed: true, max_devices: MAX_ACTIVE_DEVICES, unconfigured: true };
     throw error;
   }
   return {

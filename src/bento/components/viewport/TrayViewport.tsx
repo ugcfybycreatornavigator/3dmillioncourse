@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import React, { useEffect, useRef, useState } from "react";
-import { Canvas, useThree } from "@react-three/fiber";
-import { GizmoHelper, GizmoViewport, Grid, OrbitControls } from "@react-three/drei";
-import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-import * as THREE from "three";
+import React, { useEffect, useRef, useState } from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
+import { GizmoHelper, GizmoViewport, Grid, OrbitControls } from '@react-three/drei';
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import * as THREE from 'three';
 import {
   Crosshair,
   Grid3x3,
@@ -13,11 +13,11 @@ import {
   RotateCcw,
   TriangleAlert,
   BoxSelect,
-} from "lucide-react";
-import { TrayMesh } from "@/bento/components/viewport/TrayMesh";
-import { useGeometryStore } from "@/bento/stores/geometry-store";
-import { useViewportStore } from "@/bento/stores/viewport-store";
-import { useTrayStore } from "@/bento/stores/tray-store";
+} from 'lucide-react';
+import { TrayMesh } from '@/bento/components/viewport/TrayMesh';
+import { useGeometryStore } from '@/bento/stores/geometry-store';
+import { useViewportStore } from '@/bento/stores/viewport-store';
+import { useTrayStore } from '@/bento/stores/tray-store';
 
 interface CanvasErrorBoundaryProps {
   onError: (message: string) => void;
@@ -39,9 +39,7 @@ class CanvasErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error) {
-    this.props.onError(
-      error?.message || "WebGL could not be initialized in this browser."
-    );
+    this.props.onError(error?.message || 'WebGL could not be initialized in this browser.');
   }
 
   render() {
@@ -58,11 +56,11 @@ function CameraController() {
   const hasInitializedRef = useRef(false);
   const framedProduct = useRef<string | undefined>(undefined);
   const mesh = useGeometryStore((state) => state.meshData);
-  const product = useTrayStore((state) => state.config.product ?? "Partition");
+  const product = useTrayStore((state) => state.config.product ?? 'Partition');
 
   useEffect(() => {
     if (!(camera instanceof THREE.PerspectiveCamera) || !size.height) return;
-    camera.zoom = Math.min(1, (size.width / size.height) / 0.95);
+    camera.zoom = Math.min(1, size.width / size.height / 0.95);
     camera.updateProjectionMatrix();
   }, [camera, size.width, size.height]);
 
@@ -75,7 +73,7 @@ function CameraController() {
       ? new THREE.Vector3(
           (bounds.min[0] + bounds.max[0]) / 2,
           bounds.max[2] * 0.4,
-          -(bounds.min[1] + bounds.max[1]) / 2
+          -(bounds.min[1] + bounds.max[1]) / 2,
         )
       : new THREE.Vector3(0, height * 0.4, 0);
 
@@ -99,10 +97,7 @@ function CameraController() {
   };
 
   useEffect(() => {
-    if (
-      mesh?.revision !== useTrayStore.getState().revision ||
-      framedProduct.current === product
-    )
+    if (mesh?.revision !== useTrayStore.getState().revision || framedProduct.current === product)
       return;
     framedProduct.current = product;
     fitToCurrentDimensions(false);
@@ -185,7 +180,7 @@ export function TrayViewport() {
     <div className="tray-viewport">
       {/* Keep Canvas mounted during webglcontextlost so webglcontextrestored can fire */}
       <div
-        className={`tray-canvas-wrap${webglError ? " is-hidden" : ""}`}
+        className={`tray-canvas-wrap${webglError ? ' is-hidden' : ''}`}
         aria-hidden={Boolean(webglError)}
       >
         <CanvasErrorBoundary
@@ -200,7 +195,7 @@ export function TrayViewport() {
             camera={{ fov: 40, near: 1, far: 3000, position: [180, 160, 190] }}
             gl={{
               antialias: true,
-              powerPreference: "default",
+              powerPreference: 'default',
               failIfMajorPerformanceCaveat: false,
               toneMapping: THREE.ACESFilmicToneMapping,
               toneMappingExposure: 1.0,
@@ -213,7 +208,7 @@ export function TrayViewport() {
                 e.preventDefault();
                 if (!mountedRef.current) return;
                 setWebglError(
-                  "The graphics context was interrupted. Reload the 3D view if it does not resume automatically."
+                  'The graphics context was interrupted. Reload the 3D view if it does not resume automatically.',
                 );
               };
 
@@ -222,16 +217,16 @@ export function TrayViewport() {
                 setWebglError(null);
               };
 
-              canvas.addEventListener("webglcontextlost", handleLost);
-              canvas.addEventListener("webglcontextrestored", handleRestored);
+              canvas.addEventListener('webglcontextlost', handleLost);
+              canvas.addEventListener('webglcontextrestored', handleRestored);
               listenerCleanupRef.current = () => {
-                canvas.removeEventListener("webglcontextlost", handleLost);
-                canvas.removeEventListener("webglcontextrestored", handleRestored);
+                canvas.removeEventListener('webglcontextlost', handleLost);
+                canvas.removeEventListener('webglcontextrestored', handleRestored);
               };
             }}
             className="touch-none"
           >
-            <color attach="background" args={["#eaedf2"]} />
+            <color attach="background" args={['#eaedf2']} />
 
             {/* Studio CAD Lighting */}
             <ambientLight intensity={0.68} />
@@ -278,8 +273,8 @@ export function TrayViewport() {
             <CameraController />
             <GizmoHelper alignment="bottom-right" margin={[54, 58]}>
               <GizmoViewport
-                axisColors={["#d95883", "#3f81ca", "#359574"]}
-                labels={["X", "Z", "−Y"]}
+                axisColors={['#d95883', '#3f81ca', '#359574']}
+                labels={['X', 'Z', '−Y']}
                 labelColor="#fff"
                 axisHeadScale={0.9}
               />
@@ -296,11 +291,7 @@ export function TrayViewport() {
             </span>
             <strong>3D viewport paused</strong>
             <p>{webglError}</p>
-            <button
-              type="button"
-              className="cad-btn-primary"
-              onClick={handleReloadViewport}
-            >
+            <button type="button" className="cad-btn-primary" onClick={handleReloadViewport}>
               <RotateCcw aria-hidden="true" />
               <span>Reload 3D view</span>
             </button>
@@ -333,7 +324,7 @@ export function TrayViewport() {
             title="Toggle build plate grid"
             aria-label="Toggle grid"
             aria-pressed={showGrid}
-            className={showGrid ? "active" : ""}
+            className={showGrid ? 'active' : ''}
           >
             <Grid3x3 aria-hidden="true" />
           </button>
@@ -343,7 +334,7 @@ export function TrayViewport() {
             title="Toggle wireframe"
             aria-label="Toggle wireframe"
             aria-pressed={showWireframe}
-            className={showWireframe ? "active" : ""}
+            className={showWireframe ? 'active' : ''}
           >
             <BoxSelect aria-hidden="true" />
           </button>
@@ -356,13 +347,16 @@ export function TrayViewport() {
           {meshData && (
             <div className="viewport-readout font-mono-num">
               <span>
-                {meshData.bounds.size[0].toFixed(1)} ×{" "}
-                {meshData.bounds.size[1].toFixed(1)} ×{" "}
+                {meshData.bounds.size[0].toFixed(1)} × {meshData.bounds.size[1].toFixed(1)} ×{' '}
                 {meshData.bounds.size[2].toFixed(1)} mm
               </span>
-              <span className="viewport-readout-sep" aria-hidden="true">·</span>
+              <span className="viewport-readout-sep" aria-hidden="true">
+                ·
+              </span>
               <span>{(meshData.volumeMm3 / 1000).toFixed(1)} cm³</span>
-              <span className="viewport-readout-sep viewport-readout-tris" aria-hidden="true">·</span>
+              <span className="viewport-readout-sep viewport-readout-tris" aria-hidden="true">
+                ·
+              </span>
               <span className="viewport-readout-tris">
                 {meshData.triangleCount.toLocaleString()} tris
               </span>

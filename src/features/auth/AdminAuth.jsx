@@ -9,16 +9,27 @@ function isMissingRpc(error) {
   if (!error) return false;
   const code = String(error.code || '');
   const text = `${error.message || ''} ${error.details || ''}`;
-  return code === 'PGRST202' || code === '42883' || /could not find the function|function .* does not exist/i.test(text);
+  return (
+    code === 'PGRST202' ||
+    code === '42883' ||
+    /could not find the function|function .* does not exist/i.test(text)
+  );
 }
 
 function adminAuthErrorMessage(err) {
   const code = err?.code || '';
   const raw = err?.message || String(err);
-  if (code === 'otp_expired' || /otp.*expired|token.*expired|token.*invalid|expired or is invalid/i.test(raw)) {
+  if (
+    code === 'otp_expired' ||
+    /otp.*expired|token.*expired|token.*invalid|expired or is invalid/i.test(raw)
+  ) {
     return 'That code is invalid or has expired. Double-check the 6 digits or request a new code.';
   }
-  if (code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit' || err?.status === 429) {
+  if (
+    code === 'over_email_send_rate_limit' ||
+    code === 'over_request_rate_limit' ||
+    err?.status === 429
+  ) {
     const wait = raw.match(/after\s+(\d+)\s+second/i);
     return wait
       ? `Please wait ${wait[1]} seconds before requesting another email.`
@@ -28,7 +39,11 @@ function adminAuthErrorMessage(err) {
     return 'Your email address has not been verified yet.';
   }
   if (code === 'invalid_credentials') return 'Incorrect email or password.';
-  if (code === 'otp_disabled' || code === 'signups_not_allowed' || /signups not allowed for otp/i.test(raw)) {
+  if (
+    code === 'otp_disabled' ||
+    code === 'signups_not_allowed' ||
+    /signups not allowed for otp/i.test(raw)
+  ) {
     return 'Email sign-in is unavailable. Use your password or contact support.';
   }
   return raw;
@@ -39,7 +54,9 @@ async function syncAdminAccess() {
   const { data, error } = await db.rpc('claim_admin_access');
   if (error) {
     if (isMissingRpc(error)) {
-      console.warn('[3dmillionaire] claim_admin_access RPC missing; apply supabase/migrations/202612190007_admin_allowlist.sql');
+      console.warn(
+        '[3dmillionaire] claim_admin_access RPC missing; apply supabase/migrations/202612190007_admin_allowlist.sql',
+      );
       return null;
     }
     throw error;
@@ -136,12 +153,18 @@ export default function AdminAuth({
     clearFeedback();
     try {
       const otpType = mode === 'verify-otp' ? 'email' : 'signup';
-      const { data, error } = await db.auth.verifyOtp({ email: pendingEmail, token: code, type: otpType });
+      const { data, error } = await db.auth.verifyOtp({
+        email: pendingEmail,
+        token: code,
+        type: otpType,
+      });
       if (error) throw error;
       if (data?.session) {
         await syncAdminAccess().catch(() => {});
         refreshRole?.();
-        notify(otpType === 'email' ? 'Signed in to Admin Studio.' : 'Admin account email verified.');
+        notify(
+          otpType === 'email' ? 'Signed in to Admin Studio.' : 'Admin account email verified.',
+        );
         if (mountedRef.current) nav('/admin', { replace: true });
       } else {
         notify('Email verified. Please sign in to continue.');
@@ -212,7 +235,9 @@ export default function AdminAuth({
     clearFeedback();
     try {
       if (mode === 'forgot') {
-        const { error } = await db.auth.resetPasswordForEmail(cleanEmail, { redirectTo: location.origin + '/reset' });
+        const { error } = await db.auth.resetPasswordForEmail(cleanEmail, {
+          redirectTo: location.origin + '/reset',
+        });
         if (error) throw error;
         if (mountedRef.current) {
           setAuthInfo('If an account exists for that email, a password reset link has been sent.');
@@ -244,7 +269,11 @@ export default function AdminAuth({
       }
     } catch (err) {
       if (mountedRef.current) {
-        if (mode === 'login' && loginMethod === 'password' && (err?.code === 'email_not_confirmed' || /email not confirmed/i.test(err?.message || ''))) {
+        if (
+          mode === 'login' &&
+          loginMethod === 'password' &&
+          (err?.code === 'email_not_confirmed' || /email not confirmed/i.test(err?.message || ''))
+        ) {
           setEmail(cleanEmail);
           setNeedsVerify(true);
         }
@@ -296,8 +325,8 @@ export default function AdminAuth({
   const heading = isVerify
     ? 'Check your inbox'
     : mode === 'forgot'
-        ? 'Reset admin password'
-        : 'Admin sign in';
+      ? 'Reset admin password'
+      : 'Admin sign in';
 
   return (
     <div className="authlayout">
@@ -310,7 +339,10 @@ export default function AdminAuth({
             <br />
             academy safely.
           </h1>
-          <p>Sign in with your password or a 6-digit email code. Admin access is granted only to authorized emails.</p>
+          <p>
+            Sign in with your password or a 6-digit email code. Admin access is granted only to
+            authorized emails.
+          </p>
         </div>
         <span>3dmillionaire / ADMIN STUDIO</span>
       </div>
@@ -331,8 +363,8 @@ export default function AdminAuth({
           ) : (
             <p className="muted">
               {mode === 'forgot'
-                  ? 'Enter your admin email to receive a password reset link.'
-                  : 'Sign in with your password or a one-time 6-digit email code.'}
+                ? 'Enter your admin email to receive a password reset link.'
+                : 'Sign in with your password or a one-time 6-digit email code.'}
             </p>
           )}
 
@@ -386,8 +418,16 @@ export default function AdminAuth({
               </button>
               <div className="otp-resend">
                 <span>Didn&apos;t receive a code?</span>
-                <button type="button" onClick={resendCode} disabled={cooldown > 0 || resending || busy}>
-                  {resending ? 'Sending…' : cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
+                <button
+                  type="button"
+                  onClick={resendCode}
+                  disabled={cooldown > 0 || resending || busy}
+                >
+                  {resending
+                    ? 'Sending…'
+                    : cooldown > 0
+                      ? `Resend code in ${cooldown}s`
+                      : 'Resend code'}
                 </button>
               </div>
               <div className="authswitch">
@@ -489,11 +529,10 @@ export default function AdminAuth({
                   : mode === 'forgot'
                     ? 'Send reset email'
                     : loginMethod === 'otp'
-                        ? 'Send 6-digit login code'
-                        : 'Sign in to Admin Studio'}
+                      ? 'Send 6-digit login code'
+                      : 'Sign in to Admin Studio'}
                 <ArrowRight size={17} />
               </button>
-
             </form>
           )}
 
@@ -502,10 +541,14 @@ export default function AdminAuth({
               <ChevronLeft size={16} aria-hidden="true" /> Back to website
             </Link>
             {mode === 'forgot' && (
-              <button type="button" onClick={() => switchMode('login')}>Back to sign in</button>
+              <button type="button" onClick={() => switchMode('login')}>
+                Back to sign in
+              </button>
             )}
             {db && mode === 'login' && loginMethod === 'password' && (
-              <button type="button" onClick={() => switchMode('forgot')}>Forgot password?</button>
+              <button type="button" onClick={() => switchMode('forgot')}>
+                Forgot password?
+              </button>
             )}
           </div>
         </div>
@@ -525,8 +568,9 @@ export function AdminAccessDenied({ email, checking, onRecheck, onSignOut }) {
           <span className="kicker">ADMIN ACCESS REQUIRED</span>
           <h1 id="admin-denied-title">This account is not an administrator</h1>
           <p>
-            You are signed in as <strong className="auth-email">{email || 'your account'}</strong>, which is not yet on
-            the administrator allowlist. Once authorized in Supabase, click &ldquo;Check access again&rdquo;.
+            You are signed in as <strong className="auth-email">{email || 'your account'}</strong>,
+            which is not yet on the administrator allowlist. Once authorized in Supabase, click
+            &ldquo;Check access again&rdquo;.
           </p>
         </div>
         <div className="device-gate-actions">

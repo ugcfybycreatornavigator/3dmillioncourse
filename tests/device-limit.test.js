@@ -4,22 +4,25 @@ import fs from 'node:fs';
 
 const migration = fs.readFileSync(
   new URL('../supabase/migrations/202612190005_device_session_limit.sql', import.meta.url),
-  'utf8'
+  'utf8',
 );
 const devices = fs.readFileSync(
   new URL('../src/features/auth/devices.js', import.meta.url),
-  'utf8'
+  'utf8',
 );
 const gate = fs.readFileSync(
   new URL('../src/features/auth/DeviceLimitGate.jsx', import.meta.url),
-  'utf8'
+  'utf8',
 );
 const app = fs.readFileSync(new URL('../src/main.jsx', import.meta.url), 'utf8');
 
 test('device limit migration locks down user_devices table and enforces max 2 devices atomically', () => {
   assert.match(migration, /create table if not exists public\.user_devices/);
   assert.match(migration, /alter table public\.user_devices enable row level security;/);
-  assert.match(migration, /revoke all on table public\.user_devices from public, anon, authenticated;/);
+  assert.match(
+    migration,
+    /revoke all on table public\.user_devices from public, anon, authenticated;/,
+  );
   assert.match(migration, /v_max_devices constant integer := 2;/);
   assert.match(migration, /pg_advisory_xact_lock\(hashtextextended\(v_uid::text, 0\)\)/);
   assert.match(migration, /set search_path = ''/);
@@ -33,8 +36,14 @@ test('device limit migration locks down user_devices table and enforces max 2 de
     'list_user_devices',
   ]) {
     assert.match(migration, new RegExp(`function public\\.${fn}\\(`));
-    assert.match(migration, new RegExp(`revoke all on function public\\.${fn}\\([^)]*\\) from public, anon;`));
-    assert.match(migration, new RegExp(`grant execute on function public\\.${fn}\\([^)]*\\) to authenticated;`));
+    assert.match(
+      migration,
+      new RegExp(`revoke all on function public\\.${fn}\\([^)]*\\) from public, anon;`),
+    );
+    assert.match(
+      migration,
+      new RegExp(`grant execute on function public\\.${fn}\\([^)]*\\) to authenticated;`),
+    );
   }
 });
 
@@ -71,9 +80,15 @@ test('app enforces 2-device limit in Auth, Protected, signout, heartbeat, and Ac
   assert.match(app, /const publicUser=deviceStatus==='allowed'\?user:null;/);
 });
 
-test('device listing qualifies the stale timestamp against the device table',()=>{
-  const fix=fs.readFileSync(new URL('../supabase/migrations/202612210005_list_user_devices.sql',import.meta.url),'utf8');
-  assert.match(fix,/delete from public\.user_devices as stale\s+where stale\.user_id = v_uid\s+and stale\.last_seen_at </);
-  assert.match(fix,/where d\.user_id = v_uid/);
-  assert.doesNotMatch(gate,/202612190005_device_session_limit\.sql/);
+test('device listing qualifies the stale timestamp against the device table', () => {
+  const fix = fs.readFileSync(
+    new URL('../supabase/migrations/202612210005_list_user_devices.sql', import.meta.url),
+    'utf8',
+  );
+  assert.match(
+    fix,
+    /delete from public\.user_devices as stale\s+where stale\.user_id = v_uid\s+and stale\.last_seen_at </,
+  );
+  assert.match(fix, /where d\.user_id = v_uid/);
+  assert.doesNotMatch(gate, /202612190005_device_session_limit\.sql/);
 });

@@ -141,7 +141,8 @@ export function calculatePrintCost(input: PrintInput): Calculation {
   const missing = input.finalPrice == null || input.finalPrice === '';
   const price = missing ? null : numeric('finalPrice', input.finalPrice, true);
   const finalSellingPrice = errors.finalPrice ? null : price;
-  if (Object.keys(errors).some((k) => k !== 'finalPrice')) return { result: null, errors, materialRows };
+  if (Object.keys(errors).some((k) => k !== 'finalPrice'))
+    return { result: null, errors, materialRows };
   const materials = materialRows.filter((row): row is MaterialResult => row !== null);
   const totalObjectWeight = materials.reduce((sum, m) => sum + m.grams, 0);
   const materialCost = materials.reduce((sum, m) => sum + m.cost, 0);
@@ -203,8 +204,12 @@ export function formatPrice(
 }
 
 // Old saves have a batch shipping charge and decimal hours. Preserve compatible inputs only.
-export function restorePrint(fields: PrintInput | Record<string, Numeric>, title: string): PrintInput {
-  if (Array.isArray(fields.materials) && typeof fields.settings === 'object') return fields as PrintInput;
+export function restorePrint(
+  fields: PrintInput | Record<string, Numeric>,
+  title: string,
+): PrintInput {
+  if (Array.isArray(fields.materials) && typeof fields.settings === 'object')
+    return fields as PrintInput;
   const old = fields as Record<string, Numeric>;
   const total = Number(old.printHours) * 60;
   const quantity = Number(old.quantity);

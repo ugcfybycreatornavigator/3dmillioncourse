@@ -1,5 +1,5 @@
-import type { TrayConfig } from "@/bento/features/tray/types/tray";
-import { createLeaf } from "@/bento/geometry/compartments/partition";
+import type { TrayConfig } from '@/bento/features/tray/types/tray';
+import { createLeaf } from '@/bento/geometry/compartments/partition';
 
 export const CURRENT_CONFIG_VERSION = 1;
 
@@ -26,6 +26,6 @@ export function createDefaultTrayConfig(): TrayConfig {
       lipHeight: 3.0,
       clearance: 0.25,
     },
-    layout: createLeaf("cell-0-0"),
+    layout: createLeaf('cell-0-0'),
   };
 }

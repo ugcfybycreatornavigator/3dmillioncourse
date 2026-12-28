@@ -5,19 +5,19 @@ import type {
   ComputedDivider,
   LayoutNode,
   SplitAxis,
-} from "@/bento/features/tray/types/tray";
-import { TRAY_LIMITS, clamp } from "@/bento/features/tray/utilities/constraints";
+} from '@/bento/features/tray/types/tray';
+import { TRAY_LIMITS, clamp } from '@/bento/features/tray/utilities/constraints';
 
 let idCounter = 1;
-export function nextNodeId(prefix = "node"): string {
+export function nextNodeId(prefix = 'node'): string {
   idCounter += 1;
   return `${prefix}-${Date.now().toString(36)}-${idCounter}`;
 }
 
 export function createLeaf(id?: string): CompartmentLeaf {
   return {
-    type: "leaf",
-    id: id ?? nextNodeId("cell"),
+    type: 'leaf',
+    id: id ?? nextNodeId('cell'),
   };
 }
 
@@ -35,9 +35,9 @@ export function createGridLayout(rows: number, cols: number): LayoutNode {
     const firstCount = Math.floor(colCount / 2);
     const ratio = firstCount / colCount;
     return {
-      type: "split",
+      type: 'split',
       id: `split-v-${rowIdx}-${colStart}-${colCount}`,
-      axis: "vertical",
+      axis: 'vertical',
       ratio,
       first: buildRow(rowIdx, colStart, firstCount),
       second: buildRow(rowIdx, colStart + firstCount, colCount - firstCount),
@@ -51,9 +51,9 @@ export function createGridLayout(rows: number, cols: number): LayoutNode {
     const firstCount = Math.floor(rowCount / 2);
     const ratio = firstCount / rowCount;
     return {
-      type: "split",
+      type: 'split',
       id: `split-h-${rowStart}-${rowCount}`,
-      axis: "horizontal",
+      axis: 'horizontal',
       ratio,
       first: buildRows(rowStart, firstCount),
       second: buildRows(rowStart + firstCount, rowCount - firstCount),
@@ -77,24 +77,15 @@ export function computePartition(
   layout: LayoutNode,
   innerWidth: number,
   innerDepth: number,
-  dividerThickness: number
+  dividerThickness: number,
 ): PartitionResult {
   const compartments: ComputedCompartment[] = [];
   const dividers: ComputedDivider[] = [];
   let hasUndersizedCompartment = false;
 
-  function traverse(
-    node: LayoutNode,
-    x: number,
-    y: number,
-    width: number,
-    depth: number
-  ): void {
-    if (node.type === "leaf") {
-      if (
-        width < TRAY_LIMITS.minCompartmentSize ||
-        depth < TRAY_LIMITS.minCompartmentSize
-      ) {
+  function traverse(node: LayoutNode, x: number, y: number, width: number, depth: number): void {
+    if (node.type === 'leaf') {
+      if (width < TRAY_LIMITS.minCompartmentSize || depth < TRAY_LIMITS.minCompartmentSize) {
         hasUndersizedCompartment = true;
       }
       compartments.push({
@@ -109,14 +100,14 @@ export function computePartition(
 
     const ratio = clamp(node.ratio, 0.05, 0.95);
 
-    if (node.axis === "vertical") {
+    if (node.axis === 'vertical') {
       const usableWidth = Math.max(0, width - dividerThickness);
       const firstWidth = usableWidth * ratio;
       const secondWidth = usableWidth - firstWidth;
 
       dividers.push({
         splitId: node.id,
-        axis: "vertical",
+        axis: 'vertical',
         x: x + firstWidth,
         y,
         width: dividerThickness,
@@ -129,13 +120,7 @@ export function computePartition(
       });
 
       traverse(node.first, x, y, firstWidth, depth);
-      traverse(
-        node.second,
-        x + firstWidth + dividerThickness,
-        y,
-        secondWidth,
-        depth
-      );
+      traverse(node.second, x + firstWidth + dividerThickness, y, secondWidth, depth);
     } else {
       const usableDepth = Math.max(0, depth - dividerThickness);
       const firstDepth = usableDepth * ratio;
@@ -143,7 +128,7 @@ export function computePartition(
 
       dividers.push({
         splitId: node.id,
-        axis: "horizontal",
+        axis: 'horizontal',
         x,
         y: y + firstDepth,
         width,
@@ -156,13 +141,7 @@ export function computePartition(
       });
 
       traverse(node.first, x, y, width, firstDepth);
-      traverse(
-        node.second,
-        x,
-        y + firstDepth + dividerThickness,
-        width,
-        secondDepth
-      );
+      traverse(node.second, x, y + firstDepth + dividerThickness, width, secondDepth);
     }
   }
 
@@ -176,18 +155,18 @@ export function computePartition(
 export function splitCompartment(
   layout: LayoutNode,
   targetId: string,
-  axis: SplitAxis
+  axis: SplitAxis,
 ): { nextLayout: LayoutNode; newLeafId: string | null } {
   let newLeafId: string | null = null;
 
   function visit(node: LayoutNode): LayoutNode {
-    if (node.type === "leaf") {
+    if (node.type === 'leaf') {
       if (node.id === targetId) {
         const secondLeaf = createLeaf();
         newLeafId = secondLeaf.id;
         const splitNode: CompartmentSplit = {
-          type: "split",
-          id: nextNodeId("split"),
+          type: 'split',
+          id: nextNodeId('split'),
           axis,
           ratio: 0.5,
           first: node,
@@ -212,26 +191,26 @@ export function splitCompartment(
  */
 export function removeCompartment(
   layout: LayoutNode,
-  targetId: string
+  targetId: string,
 ): { nextLayout: LayoutNode; fallbackSelectedId: string | null } {
-  if (layout.type === "leaf") {
+  if (layout.type === 'leaf') {
     return { nextLayout: layout, fallbackSelectedId: layout.id };
   }
 
   let fallbackSelectedId: string | null = null;
 
   function firstLeafId(node: LayoutNode): string {
-    return node.type === "leaf" ? node.id : firstLeafId(node.first);
+    return node.type === 'leaf' ? node.id : firstLeafId(node.first);
   }
 
   function visit(node: LayoutNode): LayoutNode {
-    if (node.type === "leaf") return node;
+    if (node.type === 'leaf') return node;
 
-    if (node.first.type === "leaf" && node.first.id === targetId) {
+    if (node.first.type === 'leaf' && node.first.id === targetId) {
       fallbackSelectedId = firstLeafId(node.second);
       return node.second;
     }
-    if (node.second.type === "leaf" && node.second.id === targetId) {
+    if (node.second.type === 'leaf' && node.second.id === targetId) {
       fallbackSelectedId = firstLeafId(node.first);
       return node.first;
     }
@@ -254,12 +233,12 @@ export function updateSplitRatio(
   splitId: string,
   ratio: number,
   minRatio = 0.08,
-  maxRatio = 0.92
+  maxRatio = 0.92,
 ): LayoutNode {
   const clamped = clamp(ratio, minRatio, maxRatio);
 
   function visit(node: LayoutNode): LayoutNode {
-    if (node.type === "leaf") return node;
+    if (node.type === 'leaf') return node;
     if (node.id === splitId) {
       return { ...node, ratio: clamped };
     }
@@ -274,11 +253,11 @@ export function updateSplitRatio(
 }
 
 export function countCompartments(layout: LayoutNode): number {
-  if (layout.type === "leaf") return 1;
+  if (layout.type === 'leaf') return 1;
   return countCompartments(layout.first) + countCompartments(layout.second);
 }
 
 export function collectLeafIds(layout: LayoutNode): string[] {
-  if (layout.type === "leaf") return [layout.id];
+  if (layout.type === 'leaf') return [layout.id];
   return [...collectLeafIds(layout.first), ...collectLeafIds(layout.second)];
 }

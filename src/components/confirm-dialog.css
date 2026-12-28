@@ -7,7 +7,9 @@ dialog.cf-dialog {
   border-radius: 20px;
   background: #fff;
   color: var(--ink, #191812);
-  box-shadow: 0 28px 90px #0d132d3b, 0 4px 18px #0d132d14;
+  box-shadow:
+    0 28px 90px #0d132d3b,
+    0 4px 18px #0d132d14;
   overflow: hidden;
   outline: none;
 }
@@ -67,7 +69,9 @@ dialog.cf-dialog::backdrop {
   border: 0;
   background: transparent;
   color: var(--muted, #625b4f);
-  transition: background-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 .cf-dialog-close:hover {

@@ -62,31 +62,71 @@ export function PrinterBuildShowcase() {
 
         <div className="sw5-production-line" role="list" aria-label="Complete 3D printing process">
           {[
-            { number: '01', eyebrow: 'PREPARE', title: 'Design & Slice', detail: 'Model prepared into printable layers', status: 'FILE READY', tone: 'cyan' },
-            { number: '02', eyebrow: 'PRODUCE', title: '3D Printing', detail: 'Object built precisely, layer by layer', status: 'PRINTING', tone: 'amber' },
-            { number: '03', eyebrow: 'DELIVER', title: 'Finished Product', detail: 'A real product, ready to sell', status: 'READY TO SELL', tone: 'emerald' },
+            {
+              number: '01',
+              eyebrow: 'PREPARE',
+              title: 'Design & Slice',
+              detail: 'Model prepared into printable layers',
+              status: 'FILE READY',
+              tone: 'cyan',
+            },
+            {
+              number: '02',
+              eyebrow: 'PRODUCE',
+              title: '3D Printing',
+              detail: 'Object built precisely, layer by layer',
+              status: 'PRINTING',
+              tone: 'amber',
+            },
+            {
+              number: '03',
+              eyebrow: 'DELIVER',
+              title: 'Finished Product',
+              detail: 'A real product, ready to sell',
+              status: 'READY TO SELL',
+              tone: 'emerald',
+            },
           ].map((stage, index) => (
-            <div className={`sw5-process-card sw5-process-${stage.tone}${index === stageIndex ? ' is-active' : ''}`} role="listitem" key={stage.number}>
+            <div
+              className={`sw5-process-card sw5-process-${stage.tone}${index === stageIndex ? ' is-active' : ''}`}
+              role="listitem"
+              key={stage.number}
+            >
               <div className="sw5-process-label">
                 <span>{stage.number}</span>
                 <small>{stage.eyebrow}</small>
               </div>
               <div className="sw5-mini-printer" aria-hidden="true">
-                <div className="sw5-mini-printer-top"><i /><i /></div>
+                <div className="sw5-mini-printer-top">
+                  <i />
+                  <i />
+                </div>
                 <div className="sw5-mini-chamber">
                   <span className="sw5-mini-light" />
-                  <span className="sw5-mini-gantry"><i /></span>
+                  <span className="sw5-mini-gantry">
+                    <i />
+                  </span>
                   <span className={`sw5-mini-object sw5-mini-object-${index + 1}`} />
                   <span className="sw5-mini-bed" />
                 </div>
-                <div className="sw5-mini-console"><i /><span /></div>
+                <div className="sw5-mini-console">
+                  <i />
+                  <span />
+                </div>
               </div>
               <div className="sw5-process-copy">
                 <strong>{stage.title}</strong>
                 <small>{stage.detail}</small>
-                <span><i aria-hidden="true" />{stage.status}</span>
+                <span>
+                  <i aria-hidden="true" />
+                  {stage.status}
+                </span>
               </div>
-              {index < 2 && <span className="sw5-process-arrow" aria-hidden="true">→</span>}
+              {index < 2 && (
+                <span className="sw5-process-arrow" aria-hidden="true">
+                  →
+                </span>
+              )}
             </div>
           ))}
         </div>
@@ -156,28 +196,72 @@ export function PrinterBuildShowcase() {
 
             {/* Multi-Color 4-Spool AMS Rack (Right Side) */}
             <g transform="translate(390, 96)">
-              <rect x="-14" y="-34" width="14" height="84" rx="3" fill="#2d2820" stroke="#4f4739" strokeWidth="1" />
+              <rect
+                x="-14"
+                y="-34"
+                width="14"
+                height="84"
+                rx="3"
+                fill="#2d2820"
+                stroke="#4f4739"
+                strokeWidth="1"
+              />
               <circle cx="0" cy="-22" r="11" fill="#1d1a14" stroke="#38bdf8" strokeWidth="3.5" />
               <circle cx="0" cy="4" r="11" fill="#1d1a14" stroke="#a78bfa" strokeWidth="3.5" />
               <circle cx="0" cy="30" r="11" fill="#1d1a14" stroke="#fb7185" strokeWidth="3.5" />
               <g className="sw5-spool-spin" transform="translate(0, 62)">
                 <circle cx="0" cy="0" r="16" fill="#1d1a14" stroke="#4f4739" strokeWidth="1.8" />
-                <circle cx="0" cy="0" r="11" fill="none" stroke="url(#sw5SpoolGrad)" strokeWidth="5.5" strokeDasharray="10 3" />
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="11"
+                  fill="none"
+                  stroke="url(#sw5SpoolGrad)"
+                  strokeWidth="5.5"
+                  strokeDasharray="10 3"
+                />
                 <circle cx="0" cy="0" r="4" fill="#0f0d0a" stroke="#6d6352" strokeWidth="1.4" />
               </g>
             </g>
 
             {/* Enclosed CoreXY Outer Chassis */}
-            <rect x="64" y="28" width="312" height="274" rx="14" fill="url(#sw5Chassis)" stroke="#554d3e" strokeWidth="1.5" />
+            <rect
+              x="64"
+              y="28"
+              width="312"
+              height="274"
+              rx="14"
+              fill="url(#sw5Chassis)"
+              stroke="#554d3e"
+              strokeWidth="1.5"
+            />
             {/* Top Glass Lid */}
             <path d="M78 28 H362 L352 18 H88 Z" fill="#2b261f" stroke="#5e5544" strokeWidth="1.2" />
             {/* Top Angled Touchscreen */}
-            <rect x="284" y="20" width="54" height="13" rx="3" fill="#0e0c0a" stroke="#d4a142" strokeWidth="1" />
+            <rect
+              x="284"
+              y="20"
+              width="54"
+              height="13"
+              rx="3"
+              fill="#0e0c0a"
+              stroke="#d4a142"
+              strokeWidth="1"
+            />
             <rect x="290" y="24" width="24" height="2.2" rx="1" fill="#38bdf8" />
             <rect x="290" y="28" width="16" height="1.8" rx="1" fill="#34d399" />
 
             {/* Interior Print Chamber */}
-            <rect x="80" y="44" width="280" height="222" rx="8" fill="url(#sw5ChamberBg)" stroke="#3e382d" strokeWidth="1.2" />
+            <rect
+              x="80"
+              y="44"
+              width="280"
+              height="222"
+              rx="8"
+              fill="url(#sw5ChamberBg)"
+              stroke="#3e382d"
+              strokeWidth="1.2"
+            />
 
             {/* Top Chamber LED Bar & Soft Downward Light */}
             <rect x="110" y="48" width="220" height="3.5" rx="1.75" fill="#fde68a" opacity="0.88" />
@@ -191,7 +275,16 @@ export function PrinterBuildShowcase() {
 
             {/* Auxiliary Part Cooling Fan (Left Chamber Wall) */}
             <g transform="translate(86, 152)">
-              <rect x="0" y="0" width="12" height="54" rx="3" fill="#231f18" stroke="#474034" strokeWidth="1" />
+              <rect
+                x="0"
+                y="0"
+                width="12"
+                height="54"
+                rx="3"
+                fill="#231f18"
+                stroke="#474034"
+                strokeWidth="1"
+              />
               <line x1="3" y1="10" x2="9" y2="10" stroke="#756b58" strokeWidth="1.5" />
               <line x1="3" y1="18" x2="9" y2="18" stroke="#756b58" strokeWidth="1.5" />
               <line x1="3" y1="26" x2="9" y2="26" stroke="#756b58" strokeWidth="1.5" />
@@ -200,19 +293,65 @@ export function PrinterBuildShowcase() {
             </g>
 
             {/* Dual Z-Axis Lead Screws */}
-            <line x1="104" y1="54" x2="104" y2="256" stroke="#6c6250" strokeWidth="2.4" strokeDasharray="3 2.5" />
-            <line x1="336" y1="54" x2="336" y2="256" stroke="#6c6250" strokeWidth="2.4" strokeDasharray="3 2.5" />
+            <line
+              x1="104"
+              y1="54"
+              x2="104"
+              y2="256"
+              stroke="#6c6250"
+              strokeWidth="2.4"
+              strokeDasharray="3 2.5"
+            />
+            <line
+              x1="336"
+              y1="54"
+              x2="336"
+              y2="256"
+              stroke="#6c6250"
+              strokeWidth="2.4"
+              strokeDasharray="3 2.5"
+            />
 
             {/* Heated Aluminum Bed + Magnetic Textured PEI Plate */}
-            <rect x="116" y="248" width="208" height="8" rx="2.5" fill="#262119" stroke="#534a3b" strokeWidth="1" />
-            <rect x="122" y="242" width="196" height="6.5" rx="2" fill="url(#sw5PeiBed)" stroke="#7c6c52" strokeWidth="1" />
+            <rect
+              x="116"
+              y="248"
+              width="208"
+              height="8"
+              rx="2.5"
+              fill="#262119"
+              stroke="#534a3b"
+              strokeWidth="1"
+            />
+            <rect
+              x="122"
+              y="242"
+              width="196"
+              height="6.5"
+              rx="2"
+              fill="url(#sw5PeiBed)"
+              stroke="#7c6c52"
+              strokeWidth="1"
+            />
             <rect x="200" y="248" width="40" height="4" rx="1.5" fill="#d4a142" opacity="0.8" />
 
             {/* Stage 4 Completion Aura Behind Product */}
-            <ellipse className="sw5-finish-aura" cx="220" cy="194" rx="76" ry="62" fill="url(#sw5FinishAura)" />
+            <ellipse
+              className="sw5-finish-aura"
+              cx="220"
+              cy="194"
+              rx="76"
+              ry="62"
+              fill="url(#sw5FinishAura)"
+            />
 
             {/* Stage 1 & 2: CAD Wireframe + Dimension Guides */}
-            <g className="sw5-cad-wireframe" stroke="#38bdf8" strokeWidth="1.2" strokeDasharray="3.5 3">
+            <g
+              className="sw5-cad-wireframe"
+              stroke="#38bdf8"
+              strokeWidth="1.2"
+              strokeDasharray="3.5 3"
+            >
               <path d="M188 242 L176 204 Q172 178 192 162 L198 144 L242 144 L248 162 Q268 178 264 204 L252 242 Z" />
               <ellipse cx="220" cy="144" rx="22" ry="5" />
               <line x1="176" y1="194" x2="264" y2="194" opacity="0.65" />
@@ -245,13 +384,30 @@ export function PrinterBuildShowcase() {
                 <path d="M244 241 Q252 198 238 145" />
               </g>
               {/* Glossy Top Rim */}
-              <ellipse cx="220" cy="144" rx="22" ry="5" fill="#fef08a" stroke="#fffbeb" strokeWidth="1" />
+              <ellipse
+                cx="220"
+                cy="144"
+                rx="22"
+                ry="5"
+                fill="#fef08a"
+                stroke="#fffbeb"
+                strokeWidth="1"
+              />
               <ellipse cx="220" cy="144" rx="14" ry="2.6" fill="#7c2d12" opacity="0.55" />
             </g>
 
             {/* Stage 4 Floating Product Complete Tag */}
             <g className="sw5-finish-badge">
-              <rect x="150" y="106" width="140" height="22" rx="11" fill="#064e3b" stroke="#34d399" strokeWidth="1.1" />
+              <rect
+                x="150"
+                y="106"
+                width="140"
+                height="22"
+                rx="11"
+                fill="#064e3b"
+                stroke="#34d399"
+                strokeWidth="1.1"
+              />
               <circle cx="163" cy="117" r="3.5" fill="#34d399" />
               <text
                 x="225"
@@ -268,8 +424,26 @@ export function PrinterBuildShowcase() {
 
             {/* CoreXY Carbon-Fiber X-Axis Gantry + Direct-Drive Toolhead */}
             <g className="sw5-printer-gantry">
-              <rect x="96" y="102" width="248" height="4" rx="2" fill="#2d2922" stroke="#5a5143" strokeWidth="0.8" />
-              <rect x="96" y="110" width="248" height="4" rx="2" fill="#2d2922" stroke="#5a5143" strokeWidth="0.8" />
+              <rect
+                x="96"
+                y="102"
+                width="248"
+                height="4"
+                rx="2"
+                fill="#2d2922"
+                stroke="#5a5143"
+                strokeWidth="0.8"
+              />
+              <rect
+                x="96"
+                y="110"
+                width="248"
+                height="4"
+                rx="2"
+                fill="#2d2922"
+                stroke="#5a5143"
+                strokeWidth="0.8"
+              />
 
               <g className="sw5-printer-head">
                 <path
@@ -278,10 +452,28 @@ export function PrinterBuildShowcase() {
                   strokeWidth="2.2"
                   opacity="0.78"
                 />
-                <rect x="200" y="88" width="40" height="38" rx="7" fill="#1e1b16" stroke="#d4a142" strokeWidth="1.4" />
+                <rect
+                  x="200"
+                  y="88"
+                  width="40"
+                  height="38"
+                  rx="7"
+                  fill="#1e1b16"
+                  stroke="#d4a142"
+                  strokeWidth="1.4"
+                />
                 <circle cx="220" cy="105" r="9.5" fill="#2c271f" stroke="#584f40" strokeWidth="1" />
                 <circle cx="220" cy="105" r="3" fill="#38bdf8" />
-                <rect x="193" y="106" width="7" height="14" rx="2" fill="#2a251d" stroke="#d4a142" strokeWidth="0.9" />
+                <rect
+                  x="193"
+                  y="106"
+                  width="7"
+                  height="14"
+                  rx="2"
+                  fill="#2a251d"
+                  stroke="#d4a142"
+                  strokeWidth="0.9"
+                />
                 <path d="M214 126 H226 L222 138 H218 Z" fill="url(#sw5GoldGrad)" />
                 <g className="sw5-nozzle-spark">
                   <circle cx="220" cy="139" r="13" fill="url(#sw5NozzleGlow)" />
@@ -291,7 +483,16 @@ export function PrinterBuildShowcase() {
             </g>
 
             {/* Bottom Chassis Brand Strip */}
-            <rect x="170" y="278" width="100" height="10" rx="5" fill="#242019" stroke="#473f33" strokeWidth="1" />
+            <rect
+              x="170"
+              y="278"
+              width="100"
+              height="10"
+              rx="5"
+              fill="#242019"
+              stroke="#473f33"
+              strokeWidth="1"
+            />
             <circle cx="182" cy="283" r="2.5" fill="#34d399" />
             <rect x="191" y="281.5" width="66" height="3" rx="1.5" fill="#d4a142" opacity="0.7" />
           </svg>

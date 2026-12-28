@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   LoaderCircle,
   Maximize2,
@@ -11,31 +11,29 @@ import {
   Volume1,
   Volume2,
   VolumeX,
-} from "lucide-react";
-import "./lesson-video.css";
+} from 'lucide-react';
+import './lesson-video.css';
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
-const SPEED_KEY = "cf-player-speed";
-const VOLUME_KEY = "cf-player-volume";
+const SPEED_KEY = 'cf-player-speed';
+const VOLUME_KEY = 'cf-player-volume';
 const CACHE_TTL_MS = 10 * 60 * 1000;
 
 let swPromise = null;
 const resolvedCache = new Map();
 
 function connect() {
-  if (typeof navigator === "undefined" || !navigator.serviceWorker) {
-    return Promise.reject(
-      Error("Use HTTPS or localhost to play this video."),
-    );
+  if (typeof navigator === 'undefined' || !navigator.serviceWorker) {
+    return Promise.reject(Error('Use HTTPS or localhost to play this video.'));
   }
   if (navigator.serviceWorker.controller) return Promise.resolve();
   if (!swPromise) {
     swPromise = (async () => {
-      await navigator.serviceWorker.register("/lesson-stream.js");
+      await navigator.serviceWorker.register('/lesson-stream.js');
       await navigator.serviceWorker.ready;
       if (!navigator.serviceWorker.controller) {
         await new Promise((resolve) =>
-          navigator.serviceWorker.addEventListener("controllerchange", resolve, {
+          navigator.serviceWorker.addEventListener('controllerchange', resolve, {
             once: true,
           }),
         );
@@ -49,29 +47,23 @@ function connect() {
 }
 
 // Warm up Service Worker immediately when the player module loads.
-if (typeof window !== "undefined") {
+if (typeof window !== 'undefined') {
   connect().catch(() => {});
 }
 
 async function resolveVideo(src, signal) {
   const link = new URL(src);
-  const handle = link.pathname.split("/").pop();
-  const raw = link.hash
-    .slice(1)
-    .split("!")[0]
-    .replace(/-/g, "+")
-    .replace(/_/g, "/");
+  const handle = link.pathname.split('/').pop();
+  const raw = link.hash.slice(1).split('!')[0].replace(/-/g, '+').replace(/_/g, '/');
   const bytes = Uint8Array.from(atob(raw), (c) => c.charCodeAt(0));
   // The shared file key contains a wrapped content key and an eight-byte nonce.
   const aes = bytes.slice(0, 16).map((value, i) => value ^ bytes[i + 16]);
-  const key = await crypto.subtle.importKey("raw", aes, "AES-CTR", false, [
-    "decrypt",
-  ]);
-  const response = await fetch("https://g.api.mega.co.nz/cs?id=" + Date.now(), {
-    method: "POST",
-    body: JSON.stringify([{ a: "g", g: 1, ssl: 2, p: handle }]),
+  const key = await crypto.subtle.importKey('raw', aes, 'AES-CTR', false, ['decrypt']);
+  const response = await fetch('https://g.api.mega.co.nz/cs?id=' + Date.now(), {
+    method: 'POST',
+    body: JSON.stringify([{ a: 'g', g: 1, ssl: 2, p: handle }]),
     signal,
-    referrerPolicy: "no-referrer",
+    referrerPolicy: 'no-referrer',
   });
   const [file] = await response.json();
   if (
@@ -79,7 +71,7 @@ async function resolveVideo(src, signal) {
     file.s <= 0 ||
     !/^https:\/\/[\w.-]+\.userstorage\.mega\.co\.nz\//.test(file.g)
   ) {
-    throw Error("Video unavailable");
+    throw Error('Video unavailable');
   }
   return { key, nonce: bytes.slice(16, 24), url: file.g, size: file.s };
 }
@@ -102,7 +94,7 @@ function getResolvedSession(src, signal, force = false) {
 export function clearLessonVideoCache() {
   resolvedCache.clear();
   try {
-    navigator.serviceWorker?.controller?.postMessage({ type: "lesson-clear" });
+    navigator.serviceWorker?.controller?.postMessage({ type: 'lesson-clear' });
   } catch {
     // Ignore when SW is unavailable
   }
@@ -117,7 +109,7 @@ export function preloadLessonVideo(src) {
         const target = navigator.serviceWorker?.controller || reg?.active;
         if (target) {
           target.postMessage({
-            type: "lesson-warm",
+            type: 'lesson-warm',
             session: { url: session.url, size: session.size },
           });
         }
@@ -129,13 +121,13 @@ export function preloadLessonVideo(src) {
 }
 
 function formatClock(seconds) {
-  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
   const whole = Math.floor(seconds);
   const hrs = Math.floor(whole / 3600);
   const mins = Math.floor((whole % 3600) / 60);
   const secs = whole % 60;
-  const mm = hrs > 0 ? String(mins).padStart(2, "0") : String(mins);
-  const ss = String(secs).padStart(2, "0");
+  const mm = hrs > 0 ? String(mins).padStart(2, '0') : String(mins);
+  const ss = String(secs).padStart(2, '0');
   return hrs > 0 ? `${hrs}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
@@ -162,7 +154,7 @@ export default function LessonVideo({
   const hideTimerRef = useRef(null);
   const seekFeedbackTimerRef = useRef(null);
 
-  const [phase, setPhase] = useState("loading");
+  const [phase, setPhase] = useState('loading');
   const [hasStarted, setHasStarted] = useState(false);
   const [revision, retry] = useState(0);
   const [slow, setSlow] = useState(false);
@@ -171,12 +163,8 @@ export default function LessonVideo({
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [bufferedEnd, setBufferedEnd] = useState(0);
-  const [speed, setSpeed] = useState(() =>
-    readSavedNumber(SPEED_KEY, 1, 0.5, 2.5),
-  );
-  const [volume, setVolume] = useState(() =>
-    readSavedNumber(VOLUME_KEY, 1, 0, 1),
-  );
+  const [speed, setSpeed] = useState(() => readSavedNumber(SPEED_KEY, 1, 0.5, 2.5));
+  const [volume, setVolume] = useState(() => readSavedNumber(VOLUME_KEY, 1, 0, 1));
   const [muted, setMuted] = useState(false);
 
   const [controlsVisible, setControlsVisible] = useState(true);
@@ -184,23 +172,22 @@ export default function LessonVideo({
   const [scrubTime, setScrubTime] = useState(null);
   const [hoverX, setHoverX] = useState(null);
   const [dragging, setDragging] = useState(false);
-  const [seekFeedback, setSeekFeedback] = useState("");
+  const [seekFeedback, setSeekFeedback] = useState('');
   const [localFs, setLocalFs] = useState(false);
 
   const activeFs = onToggleFullscreen ? isFullscreen : localFs;
 
   useEffect(() => {
     if (onToggleFullscreen) return;
-    const sync = () =>
-      setLocalFs(document.fullscreenElement === stageRef.current);
-    document.addEventListener("fullscreenchange", sync);
-    return () => document.removeEventListener("fullscreenchange", sync);
+    const sync = () => setLocalFs(document.fullscreenElement === stageRef.current);
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
   }, [onToggleFullscreen]);
 
   const scheduleHide = useCallback(() => {
     clearTimeout(hideTimerRef.current);
     setControlsVisible(true);
-    if (phase === "playing" && !speedOpen && !dragging) {
+    if (phase === 'playing' && !speedOpen && !dragging) {
       hideTimerRef.current = setTimeout(() => {
         setControlsVisible(false);
       }, 2600);
@@ -214,7 +201,7 @@ export default function LessonVideo({
 
   useEffect(() => {
     setSlow(false);
-    if (phase !== "loading") return;
+    if (phase !== 'loading') return;
     const timer = setTimeout(() => setSlow(true), 12000);
     return () => clearTimeout(timer);
   }, [phase, revision, src]);
@@ -231,8 +218,8 @@ export default function LessonVideo({
     const onVisibility = () => {
       if (document.hidden) videoRef.current?.pause();
     };
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => document.removeEventListener("visibilitychange", onVisibility);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
 
   useEffect(() => {
@@ -251,7 +238,7 @@ export default function LessonVideo({
   useEffect(() => {
     const video = videoRef.current;
     const abort = new AbortController();
-    setPhase("loading");
+    setPhase('loading');
     setHasStarted(false);
     setPortrait(false);
     setCurrentTime(0);
@@ -261,7 +248,7 @@ export default function LessonVideo({
     let session, path;
     function supply(event) {
       if (
-        event.data?.type === "lesson-stream" &&
+        event.data?.type === 'lesson-stream' &&
         event.data.path === path &&
         event.source === navigator.serviceWorker.controller
       ) {
@@ -271,21 +258,18 @@ export default function LessonVideo({
 
     const timer = setTimeout(() => {
       abort.abort();
-      setPhase("error");
+      setPhase('error');
     }, 20000);
 
     const forceFresh = revision > 0;
-    Promise.all([
-      connect(),
-      getResolvedSession(src, abort.signal, forceFresh),
-    ])
+    Promise.all([connect(), getResolvedSession(src, abort.signal, forceFresh)])
       .then(([, data]) => {
         if (abort.signal.aborted) return;
         session = data;
-        path = "/lesson-stream/" + crypto.randomUUID() + ".mp4";
-        navigator.serviceWorker.addEventListener("message", supply);
+        path = '/lesson-stream/' + crypto.randomUUID() + '.mp4';
+        navigator.serviceWorker.addEventListener('message', supply);
         navigator.serviceWorker.controller?.postMessage({
-          type: "lesson-register",
+          type: 'lesson-register',
           path,
           session: data,
         });
@@ -294,31 +278,31 @@ export default function LessonVideo({
         video.volume = volume;
         video.muted = muted;
         video.play().catch((error) => {
-          if (!abort.signal.aborted && error.name === "NotAllowedError") {
-            setPhase("paused");
+          if (!abort.signal.aborted && error.name === 'NotAllowedError') {
+            setPhase('paused');
           }
         });
       })
       .catch(() => {
-        if (!abort.signal.aborted) setPhase("error");
+        if (!abort.signal.aborted) setPhase('error');
       })
       .finally(() => clearTimeout(timer));
 
     return () => {
       clearTimeout(timer);
       abort.abort();
-      navigator.serviceWorker?.removeEventListener("message", supply);
-      video.removeAttribute("src");
+      navigator.serviceWorker?.removeEventListener('message', supply);
+      video.removeAttribute('src');
       video.load();
     };
   }, [src, revision]);
 
   function togglePlay() {
     const video = videoRef.current;
-    if (!video || phase === "error") return;
+    if (!video || phase === 'error') return;
     scheduleHide();
     if (video.paused || video.ended) {
-      video.play().catch(() => setPhase("error"));
+      video.play().catch(() => setPhase('error'));
     } else {
       video.pause();
     }
@@ -327,16 +311,13 @@ export default function LessonVideo({
   function flashSeek(label) {
     setSeekFeedback(label);
     clearTimeout(seekFeedbackTimerRef.current);
-    seekFeedbackTimerRef.current = setTimeout(() => setSeekFeedback(""), 650);
+    seekFeedbackTimerRef.current = setTimeout(() => setSeekFeedback(''), 650);
   }
 
   function seekBy(delta) {
     const video = videoRef.current;
     if (!video || !Number.isFinite(video.duration)) return;
-    const next = Math.min(
-      Math.max(0, video.currentTime + delta),
-      video.duration,
-    );
+    const next = Math.min(Math.max(0, video.currentTime + delta), video.duration);
     video.currentTime = next;
     setCurrentTime(next);
     flashSeek(delta < 0 ? `${delta}s` : `+${delta}s`);
@@ -436,36 +417,36 @@ export default function LessonVideo({
   }
 
   function handleKeyDown(e) {
-    if (e.target.tagName === "INPUT") return;
+    if (e.target.tagName === 'INPUT') return;
     switch (e.key.toLowerCase()) {
-      case " ":
-      case "k":
+      case ' ':
+      case 'k':
         e.preventDefault();
         togglePlay();
         break;
-      case "arrowleft":
-      case "j":
+      case 'arrowleft':
+      case 'j':
         e.preventDefault();
         seekBy(-10);
         break;
-      case "arrowright":
-      case "l":
+      case 'arrowright':
+      case 'l':
         e.preventDefault();
         seekBy(10);
         break;
-      case "m":
+      case 'm':
         e.preventDefault();
         toggleMute();
         break;
-      case "f":
+      case 'f':
         e.preventDefault();
         toggleFullscreen();
         break;
-      case "arrowup":
+      case 'arrowup':
         e.preventDefault();
         changeVolume(volume + 0.1);
         break;
-      case "arrowdown":
+      case 'arrowdown':
         e.preventDefault();
         changeVolume(volume - 0.1);
         break;
@@ -474,34 +455,27 @@ export default function LessonVideo({
     }
   }
 
-  const playedPct =
-    duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
-  const bufferedPct =
-    duration > 0 ? Math.min(100, (bufferedEnd / duration) * 100) : 0;
-  const isPlaying = phase === "playing";
+  const playedPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
+  const bufferedPct = duration > 0 ? Math.min(100, (bufferedEnd / duration) * 100) : 0;
+  const isPlaying = phase === 'playing';
   const showUi = controlsVisible || !isPlaying || speedOpen || dragging;
 
-  const VolumeIcon =
-    muted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
+  const VolumeIcon = muted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
 
   return (
     <div
       ref={stageRef}
       tabIndex={0}
       role="region"
-      aria-label={title ? `Video player: ${title}` : "Video player"}
-      className={
-        "lesson-video" +
-        (portrait ? " portrait" : "") +
-        (showUi ? " ui-visible" : "")
-      }
+      aria-label={title ? `Video player: ${title}` : 'Video player'}
+      className={'lesson-video' + (portrait ? ' portrait' : '') + (showUi ? ' ui-visible' : '')}
       onMouseMove={scheduleHide}
       onPointerDown={scheduleHide}
       onMouseLeave={() => {
         if (isPlaying && !speedOpen && !dragging) setControlsVisible(false);
       }}
       onKeyDown={(e) => {
-        if ((e.ctrlKey || e.metaKey) && ["s", "p", "u"].includes(e.key.toLowerCase())) {
+        if ((e.ctrlKey || e.metaKey) && ['s', 'p', 'u'].includes(e.key.toLowerCase())) {
           e.preventDefault();
           return;
         }
@@ -554,20 +528,20 @@ export default function LessonVideo({
           }
         }}
         onPlaying={() => {
-          setPhase("playing");
+          setPhase('playing');
           setHasStarted(true);
           onStarted?.();
         }}
         onPause={() => {
-          if (phase !== "error") setPhase("paused");
+          if (phase !== 'error') setPhase('paused');
         }}
-        onEnded={() => setPhase("paused")}
-        onWaiting={() => setPhase("loading")}
-        onCanPlay={(e) => setPhase(e.currentTarget.paused ? "paused" : "playing")}
-        onError={() => setPhase("error")}
+        onEnded={() => setPhase('paused')}
+        onWaiting={() => setPhase('loading')}
+        onCanPlay={(e) => setPhase(e.currentTarget.paused ? 'paused' : 'playing')}
+        onError={() => setPhase('error')}
       />
 
-      {phase === "loading" && !slow && !hasStarted && (
+      {phase === 'loading' && !slow && !hasStarted && (
         <div className="video-loader" role="status" aria-live="polite">
           <div className="video-ring" aria-hidden="true">
             <span />
@@ -577,7 +551,7 @@ export default function LessonVideo({
         </div>
       )}
 
-      {phase === "loading" && !slow && hasStarted && (
+      {phase === 'loading' && !slow && hasStarted && (
         <div className="video-buffering" role="status" aria-label="Buffering">
           <div className="video-ring" aria-hidden="true">
             <span />
@@ -586,7 +560,7 @@ export default function LessonVideo({
         </div>
       )}
 
-      {phase === "paused" && (
+      {phase === 'paused' && (
         <button
           type="button"
           className="video-center-play"
@@ -600,7 +574,7 @@ export default function LessonVideo({
         </button>
       )}
 
-      {(phase === "error" || (phase === "loading" && slow)) && (
+      {(phase === 'error' || (phase === 'loading' && slow)) && (
         <button
           type="button"
           className="video-status video-retry"
@@ -624,7 +598,7 @@ export default function LessonVideo({
       >
         <div
           ref={barRef}
-          className={"video-progress" + (dragging ? " is-dragging" : "")}
+          className={'video-progress' + (dragging ? ' is-dragging' : '')}
           role="slider"
           tabIndex={0}
           aria-label="Seek timeline"
@@ -644,26 +618,15 @@ export default function LessonVideo({
           }}
         >
           {hoverX !== null && scrubTime !== null && (
-            <span
-              className="video-scrub-tip"
-              style={{ left: `${hoverX}%` }}
-              aria-hidden="true"
-            >
+            <span className="video-scrub-tip" style={{ left: `${hoverX}%` }} aria-hidden="true">
               {formatClock(scrubTime)}
             </span>
           )}
           <div className="video-track">
-            <div
-              className="video-buffered"
-              style={{ width: `${bufferedPct}%` }}
-            />
+            <div className="video-buffered" style={{ width: `${bufferedPct}%` }} />
             <div className="video-played" style={{ width: `${playedPct}%` }} />
           </div>
-          <span
-            className="video-thumb"
-            style={{ left: `${playedPct}%` }}
-            aria-hidden="true"
-          />
+          <span className="video-thumb" style={{ left: `${playedPct}%` }} aria-hidden="true" />
         </div>
 
         <div className="video-bar">
@@ -671,8 +634,8 @@ export default function LessonVideo({
             <button
               type="button"
               className="video-btn"
-              aria-label={isPlaying ? "Pause" : "Play"}
-              title={isPlaying ? "Pause (K)" : "Play (K)"}
+              aria-label={isPlaying ? 'Pause' : 'Play'}
+              title={isPlaying ? 'Pause (K)' : 'Play (K)'}
               onClick={togglePlay}
             >
               {isPlaying ? (
@@ -708,7 +671,7 @@ export default function LessonVideo({
               <button
                 type="button"
                 className="video-btn"
-                aria-label={muted || volume === 0 ? "Unmute" : "Mute"}
+                aria-label={muted || volume === 0 ? 'Unmute' : 'Mute'}
                 title="Mute (M)"
                 onClick={toggleMute}
               >
@@ -752,10 +715,10 @@ export default function LessonVideo({
                       type="button"
                       role="menuitemradio"
                       aria-checked={speed === s}
-                      className={speed === s ? "active" : undefined}
+                      className={speed === s ? 'active' : undefined}
                       onClick={() => changeSpeed(s)}
                     >
-                      <span>{s === 1 ? "Normal" : `${s}×`}</span>
+                      <span>{s === 1 ? 'Normal' : `${s}×`}</span>
                     </button>
                   ))}
                 </div>
@@ -765,8 +728,8 @@ export default function LessonVideo({
             <button
               type="button"
               className="video-btn"
-              aria-label={activeFs ? "Exit fullscreen" : "Fullscreen"}
-              title={activeFs ? "Exit fullscreen (F)" : "Fullscreen (F)"}
+              aria-label={activeFs ? 'Exit fullscreen' : 'Fullscreen'}
+              title={activeFs ? 'Exit fullscreen (F)' : 'Fullscreen (F)'}
               onClick={toggleFullscreen}
             >
               {activeFs ? <Minimize2 size={17} /> : <Maximize2 size={17} />}

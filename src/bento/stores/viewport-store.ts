@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { create } from 'zustand';
 
 interface ViewportStoreState {
   showGrid: boolean;
@@ -25,9 +25,7 @@ export const useViewportStore = create<ViewportStoreState>((set) => ({
   setShowGrid: (showGrid) => set({ showGrid }),
   setShowWireframe: (showWireframe) => set({ showWireframe }),
   setShowBoundsOverlay: (showBoundsOverlay) => set({ showBoundsOverlay }),
-  triggerResetCamera: () =>
-    set((s) => ({ resetCameraNonce: s.resetCameraNonce + 1 })),
-  triggerFitCamera: () =>
-    set((s) => ({ fitCameraNonce: s.fitCameraNonce + 1 })),
+  triggerResetCamera: () => set((s) => ({ resetCameraNonce: s.resetCameraNonce + 1 })),
+  triggerFitCamera: () => set((s) => ({ fitCameraNonce: s.fitCameraNonce + 1 })),
   setWebglError: (webglError) => set({ webglError }),
 }));

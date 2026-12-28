@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
@@ -17,32 +17,32 @@ import {
   ShieldCheck,
   Users,
   X,
-} from "lucide-react";
-import { list } from "../../lib";
-import { orderedLessons } from "../../hierarchy";
-import { LAUNCH_NAV, TOOL_NAV } from "../lab/Lab";
-import "./universal-search.css";
+} from 'lucide-react';
+import { list } from '../../lib';
+import { orderedLessons } from '../../hierarchy';
+import { LAUNCH_NAV, TOOL_NAV } from '../lab/Lab';
+import './universal-search.css';
 
 const TABS = [
-  { id: "all", label: "All" },
-  { id: "class", label: "Classes" },
-  { id: "lesson", label: "Lessons" },
-  { id: "tool", label: "Tools" },
-  { id: "page", label: "Pages" },
+  { id: 'all', label: 'All' },
+  { id: 'class', label: 'Classes' },
+  { id: 'lesson', label: 'Lessons' },
+  { id: 'tool', label: 'Tools' },
+  { id: 'page', label: 'Pages' },
 ];
 
 const TYPE_LABEL = {
-  class: "Class",
-  lesson: "Lesson",
-  tool: "Tool",
-  page: "Page",
+  class: 'Class',
+  lesson: 'Lesson',
+  tool: 'Tool',
+  page: 'Page',
 };
 
-const RECENT_KEY = "cf-recent-searches-v1";
+const RECENT_KEY = 'cf-recent-searches-v1';
 
 function readRecent() {
   try {
-    const raw = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+    const raw = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
     return Array.isArray(raw) ? raw.slice(0, 4) : [];
   } catch {
     return [];
@@ -59,104 +59,104 @@ function writeRecent(items) {
 
 const STATIC_PAGES = [
   {
-    id: "page-overview",
-    type: "page",
-    title: "Overview",
-    subtitle: "Learning summary & next steps",
-    keywords: "home dashboard progress stats",
-    to: "/app",
+    id: 'page-overview',
+    type: 'page',
+    title: 'Overview',
+    subtitle: 'Learning summary & next steps',
+    keywords: 'home dashboard progress stats',
+    to: '/app',
     icon: LayoutDashboard,
   },
   {
-    id: "page-learning",
-    type: "page",
-    title: "My learning",
-    subtitle: "All enrolled classes and progress",
-    keywords: "courses classes library enrolled videos",
-    to: "/app/learning",
+    id: 'page-learning',
+    type: 'page',
+    title: 'My learning',
+    subtitle: 'All enrolled classes and progress',
+    keywords: 'courses classes library enrolled videos',
+    to: '/app/learning',
     icon: BookOpen,
   },
   {
-    id: "page-community",
-    type: "page",
-    title: "Community",
-    subtitle: "Discussions, questions & wins",
-    keywords: "forum posts peers chat discussion",
-    to: "/app/community",
+    id: 'page-community',
+    type: 'page',
+    title: 'Community',
+    subtitle: 'Discussions, questions & wins',
+    keywords: 'forum posts peers chat discussion',
+    to: '/app/community',
     icon: Users,
   },
   {
-    id: "page-announcements",
-    type: "page",
-    title: "Announcements",
-    subtitle: "Updates from the academy team",
-    keywords: "news updates notices",
-    to: "/app/announcements",
+    id: 'page-announcements',
+    type: 'page',
+    title: 'Announcements',
+    subtitle: 'Updates from the academy team',
+    keywords: 'news updates notices',
+    to: '/app/announcements',
     icon: Megaphone,
   },
   {
-    id: "page-tools",
-    type: "page",
-    title: "3D Tools overview",
-    subtitle: "Calculators, diagnostics & 3D utilities",
-    keywords: "tools utilities stl print",
-    to: "/app/tools",
+    id: 'page-tools',
+    type: 'page',
+    title: '3D Tools overview',
+    subtitle: 'Calculators, diagnostics & 3D utilities',
+    keywords: 'tools utilities stl print',
+    to: '/app/tools',
     icon: Box,
   },
   {
-    id: "page-launchpad",
-    type: "page",
-    title: "Business Launchpad",
-    subtitle: "Setup, checklist, pricing & planning",
-    keywords: "business launchpad startup plan pricing",
-    to: "/app/launchpad",
+    id: 'page-launchpad',
+    type: 'page',
+    title: 'Business Launchpad',
+    subtitle: 'Setup, checklist, pricing & planning',
+    keywords: 'business launchpad startup plan pricing',
+    to: '/app/launchpad',
     icon: Rocket,
   },
   {
-    id: "page-support",
-    type: "page",
-    title: "Learner support",
-    subtitle: "Open or track a support ticket",
-    keywords: "help ticket issue contact support raise",
-    action: "support",
+    id: 'page-support',
+    type: 'page',
+    title: 'Learner support',
+    subtitle: 'Open or track a support ticket',
+    keywords: 'help ticket issue contact support raise',
+    action: 'support',
     icon: Headphones,
   },
   {
-    id: "page-account",
-    type: "page",
-    title: "Account & settings",
-    subtitle: "Profile, password & active devices",
-    keywords: "profile password email devices settings",
-    to: "/app/account",
+    id: 'page-account',
+    type: 'page',
+    title: 'Account & settings',
+    subtitle: 'Profile, password & active devices',
+    keywords: 'profile password email devices settings',
+    to: '/app/account',
     icon: Settings,
   },
 ];
 
 const STATIC_TOOLS = [
   {
-    id: "tool-bento-builder",
-    type: "tool",
-    title: "Bento Builder",
-    subtitle: "Custom 3D organizer & tray CAD designer",
-    keywords: "bento tray box organizer cad stl 3mf grid",
-    to: "/app/tools/bento-builder",
+    id: 'tool-bento-builder',
+    type: 'tool',
+    title: 'Bento Builder',
+    subtitle: 'Custom 3D organizer & tray CAD designer',
+    keywords: 'bento tray box organizer cad stl 3mf grid',
+    to: '/app/tools/bento-builder',
     icon: Box,
   },
   ...TOOL_NAV.map((t) => ({
     id: `tool-${t.id}`,
-    type: "tool",
+    type: 'tool',
     title: t.name,
-    subtitle: t.description || "3D printing & studio tool",
-    keywords: `${t.name} ${t.description || ""} 3d tool`,
+    subtitle: t.description || '3D printing & studio tool',
+    keywords: `${t.name} ${t.description || ''} 3d tool`,
     to: `/app/tools/${t.id}`,
     icon: t.icon || Box,
   })),
   ...LAUNCH_NAV.map((t) => ({
     id: `launch-${t.id}`,
-    type: "tool",
+    type: 'tool',
     title: t.name,
-    subtitle: t.description || "Business Launchpad module",
-    keywords: `${t.name} ${t.description || ""} business launchpad`,
+    subtitle: t.description || 'Business Launchpad module',
+    keywords: `${t.name} ${t.description || ''} business launchpad`,
     to: `/app/launchpad/${t.id}`,
     icon: t.icon || Rocket,
   })),
@@ -165,8 +165,8 @@ const STATIC_TOOLS = [
 function scoreItem(item, tokens) {
   if (!tokens.length) return 1;
   const title = item.title.toLowerCase();
-  const sub = (item.subtitle || "").toLowerCase();
-  const extra = (item.keywords || "").toLowerCase();
+  const sub = (item.subtitle || '').toLowerCase();
+  const extra = (item.keywords || '').toLowerCase();
   const haystack = `${title} ${sub} ${extra}`;
 
   for (const tok of tokens) {
@@ -174,7 +174,7 @@ function scoreItem(item, tokens) {
   }
 
   let score = 10;
-  const joined = tokens.join(" ");
+  const joined = tokens.join(' ');
   if (title === joined) score += 100;
   else if (title.startsWith(joined)) score += 60;
   else if (title.includes(joined)) score += 40;
@@ -192,13 +192,11 @@ function Highlight({ text, query }) {
   const tokens = clean
     .split(/\s+/)
     .filter(Boolean)
-    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   if (!tokens.length) return text;
-  const regex = new RegExp(`(${tokens.join("|")})`, "ig");
+  const regex = new RegExp(`(${tokens.join('|')})`, 'ig');
   const parts = String(text).split(regex);
-  return parts.map((part, idx) =>
-    idx % 2 === 1 ? <mark key={idx}>{part}</mark> : part,
-  );
+  return parts.map((part, idx) => (idx % 2 === 1 ? <mark key={idx}>{part}</mark> : part));
 }
 
 export default function UniversalSearch({ user, admin, onOpenSupport }) {
@@ -210,8 +208,8 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
 
   const [open, setOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState(false);
-  const [query, setQuery] = useState("");
-  const [tab, setTab] = useState("all");
+  const [query, setQuery] = useState('');
+  const [tab, setTab] = useState('all');
   const [activeIndex, setActiveIndex] = useState(0);
   const [recentIds, setRecentIds] = useState(() => readRecent());
 
@@ -220,7 +218,7 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
   const [indexError, setIndexError] = useState(false);
 
   const isMac =
-    typeof navigator !== "undefined" &&
+    typeof navigator !== 'undefined' &&
     /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
 
   async function loadCatalog(force = false) {
@@ -229,14 +227,13 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
     setLoadingIndex(true);
     setIndexError(false);
     try {
-      const [enrollments, courses, lessons, chapters, subtopics] =
-        await Promise.all([
-          list("enrollments", { user_id: user.id }),
-          list("courses"),
-          list("lessons"),
-          list("chapters"),
-          list("subtopics"),
-        ]);
+      const [enrollments, courses, lessons, chapters, subtopics] = await Promise.all([
+        list('enrollments', { user_id: user.id }),
+        list('courses'),
+        list('lessons'),
+        list('chapters'),
+        list('subtopics'),
+      ]);
 
       if (reqSeqRef.current !== seq) return;
 
@@ -248,15 +245,15 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
         if (!isEnrolled && !c.published) continue;
         items.push({
           id: `course-${c.id}`,
-          type: "class",
+          type: 'class',
           enrolled: isEnrolled,
           title: c.title,
           subtitle: isEnrolled
-            ? [c.category, "Enrolled class"].filter(Boolean).join(" · ")
-            : [c.category, "Explore course"].filter(Boolean).join(" · "),
-          keywords: `${c.description || ""} ${c.category || ""} ${c.instructor || ""} class course`,
+            ? [c.category, 'Enrolled class'].filter(Boolean).join(' · ')
+            : [c.category, 'Explore course'].filter(Boolean).join(' · '),
+          keywords: `${c.description || ''} ${c.category || ''} ${c.instructor || ''} class course`,
           to: isEnrolled ? `/app/learn/${c.id}` : `/course/${c.id}`,
-          badge: isEnrolled ? "Enrolled" : "Explore",
+          badge: isEnrolled ? 'Enrolled' : 'Explore',
           icon: isEnrolled ? BookOpen : Compass,
         });
 
@@ -272,22 +269,16 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
           );
           for (const l of cLessons) {
             const sub = cSubtopics.find((st) => st.id === l.subtopic_id);
-            const ch = cChapters.find(
-              (x) => x.id === (sub?.chapter_id || l.chapter_id),
-            );
+            const ch = cChapters.find((x) => x.id === (sub?.chapter_id || l.chapter_id));
             items.push({
               id: `lesson-${l.id}`,
-              type: "lesson",
+              type: 'lesson',
               enrolled: true,
               title: l.title,
-              subtitle: [
-                c.title,
-                ch?.title,
-                l.duration ? `${l.duration} min` : "",
-              ]
+              subtitle: [c.title, ch?.title, l.duration ? `${l.duration} min` : '']
                 .filter(Boolean)
-                .join(" · "),
-              keywords: `${l.description || ""} ${c.title} ${ch?.title || ""} ${sub?.title || ""} lesson video`,
+                .join(' · '),
+              keywords: `${l.description || ''} ${c.title} ${ch?.title || ''} ${sub?.title || ''} lesson video`,
               to: `/app/learn/${c.id}?lesson=${l.id}`,
               icon: Play,
             });
@@ -297,12 +288,12 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
 
       if (admin) {
         items.push({
-          id: "page-admin",
-          type: "page",
-          title: "Admin studio",
-          subtitle: "Manage courses, learners & support",
-          keywords: "admin studio dashboard settings",
-          to: "/admin",
+          id: 'page-admin',
+          type: 'page',
+          title: 'Admin studio',
+          subtitle: 'Manage courses, learners & support',
+          keywords: 'admin studio dashboard settings',
+          to: '/admin',
           icon: ShieldCheck,
         });
       }
@@ -323,7 +314,7 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
   // Global Cmd/Ctrl + K shortcut
   useEffect(() => {
     function onKeyDown(e) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setMobileExpanded(true);
         setOpen(true);
@@ -334,8 +325,8 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
         });
       }
     }
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
   }, [user.id, admin, courseItems, loadingIndex]);
 
   // Click outside to close
@@ -347,8 +338,8 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
         setMobileExpanded(false);
       }
     }
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
   }, [open, mobileExpanded]);
 
   const allItems = useMemo(
@@ -356,10 +347,7 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
     [courseItems],
   );
 
-  const tokens = useMemo(
-    () => query.trim().toLowerCase().split(/\s+/).filter(Boolean),
-    [query],
-  );
+  const tokens = useMemo(() => query.trim().toLowerCase().split(/\s+/).filter(Boolean), [query]);
 
   const recentItems = useMemo(() => {
     if (tokens.length || !recentIds.length) return [];
@@ -371,14 +359,12 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
     if (!tokens.length) {
       const recentSet = new Set(recentItems.map((i) => i.id));
       const enrolledClasses = (courseItems || [])
-        .filter((i) => i.type === "class" && i.enrolled && !recentSet.has(i.id))
+        .filter((i) => i.type === 'class' && i.enrolled && !recentSet.has(i.id))
         .slice(0, 3);
-      const quickTools = STATIC_TOOLS.filter(
-        (t) => !recentSet.has(t.id),
-      ).slice(0, 3);
+      const quickTools = STATIC_TOOLS.filter((t) => !recentSet.has(t.id)).slice(0, 3);
       const quickPages = STATIC_PAGES.filter(
         (p) =>
-          ["page-learning", "page-support", "page-community"].includes(p.id) &&
+          ['page-learning', 'page-support', 'page-community'].includes(p.id) &&
           !recentSet.has(p.id),
       );
       return [...recentItems, ...enrolledClasses, ...quickTools, ...quickPages];
@@ -400,8 +386,7 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
   }, [matched]);
 
   const visibleResults = useMemo(() => {
-    const rows =
-      tab === "all" ? matched : matched.filter((item) => item.type === tab);
+    const rows = tab === 'all' ? matched : matched.filter((item) => item.type === tab);
     return rows.slice(0, 14);
   }, [matched, tab]);
 
@@ -412,22 +397,19 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
   useEffect(() => {
     if (!open || !listRef.current) return;
     const activeEl = listRef.current.querySelector('[data-active="true"]');
-    activeEl?.scrollIntoView({ block: "nearest" });
+    activeEl?.scrollIntoView({ block: 'nearest' });
   }, [activeIndex, open]);
 
   function selectItem(item) {
-    const nextRecent = [
-      item.id,
-      ...recentIds.filter((id) => id !== item.id),
-    ].slice(0, 4);
+    const nextRecent = [item.id, ...recentIds.filter((id) => id !== item.id)].slice(0, 4);
     setRecentIds(nextRecent);
     writeRecent(nextRecent);
 
     setOpen(false);
     setMobileExpanded(false);
-    setQuery("");
+    setQuery('');
     inputRef.current?.blur();
-    if (item.action === "support") {
+    if (item.action === 'support') {
       onOpenSupport?.();
       return;
     }
@@ -435,7 +417,7 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
   }
 
   function handleInputKeyDown(e) {
-    if (e.key === "Escape") {
+    if (e.key === 'Escape') {
       e.preventDefault();
       setOpen(false);
       setMobileExpanded(false);
@@ -443,19 +425,15 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
       return;
     }
     if (!open) return;
-    if (e.key === "ArrowDown") {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex((i) => (visibleResults.length ? (i + 1) % visibleResults.length : 0));
+    } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setActiveIndex((i) =>
-        visibleResults.length ? (i + 1) % visibleResults.length : 0,
+        visibleResults.length ? (i - 1 + visibleResults.length) % visibleResults.length : 0,
       );
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setActiveIndex((i) =>
-        visibleResults.length
-          ? (i - 1 + visibleResults.length) % visibleResults.length
-          : 0,
-      );
-    } else if (e.key === "Enter" && visibleResults.length > 0) {
+    } else if (e.key === 'Enter' && visibleResults.length > 0) {
       e.preventDefault();
       selectItem(visibleResults[activeIndex] || visibleResults[0]);
     }
@@ -474,7 +452,7 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
   return (
     <div
       ref={containerRef}
-      className={`usearch ${open ? "is-open" : ""} ${mobileExpanded ? "usearch-mobile-open" : ""}`}
+      className={`usearch ${open ? 'is-open' : ''} ${mobileExpanded ? 'usearch-mobile-open' : ''}`}
     >
       {mobileExpanded && (
         <div
@@ -528,7 +506,7 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
             aria-label="Clear search"
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
-              setQuery("");
+              setQuery('');
               inputRef.current?.focus();
             }}
           >
@@ -536,7 +514,7 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
           </button>
         ) : (
           <kbd className="usearch-kbd" aria-hidden="true">
-            {isMac ? "⌘K" : "Ctrl K"}
+            {isMac ? '⌘K' : 'Ctrl K'}
           </kbd>
         )}
         {mobileExpanded && (
@@ -560,7 +538,7 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
         role="region"
         aria-label="Search results"
         onMouseDown={(e) => {
-          if (e.target.tagName !== "INPUT") e.preventDefault();
+          if (e.target.tagName !== 'INPUT') e.preventDefault();
         }}
       >
         <div className="usearch-tabs" role="tablist" aria-label="Filter results">
@@ -573,7 +551,7 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
                 role="tab"
                 tabIndex={open ? 0 : -1}
                 aria-selected={tab === t.id}
-                className={tab === t.id ? "active" : undefined}
+                className={tab === t.id ? 'active' : undefined}
                 onClick={() => setTab(t.id)}
               >
                 <span>{t.label}</span>
@@ -587,9 +565,7 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
 
         {!tokens.length && (
           <div className="usearch-section-label">
-            <span>
-              {recentItems.length > 0 ? "Recent & quick jump" : "Quick jump"}
-            </span>
+            <span>{recentItems.length > 0 ? 'Recent & quick jump' : 'Quick jump'}</span>
             <div className="usearch-section-right">
               {loadingIndex && (
                 <span className="usearch-loading-inline">
@@ -630,12 +606,7 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
           </div>
         )}
 
-        <div
-          ref={listRef}
-          id="usearch-listbox"
-          role="listbox"
-          className="usearch-results"
-        >
+        <div ref={listRef} id="usearch-listbox" role="listbox" className="usearch-results">
           {visibleResults.length > 0 ? (
             visibleResults.map((item, idx) => {
               const isRecent = recentItems.some((r) => r.id === item.id);
@@ -650,13 +621,11 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
                   tabIndex={open ? 0 : -1}
                   aria-selected={isActive}
                   data-active={isActive}
-                  className={`usearch-item ${isActive ? "active" : ""}`}
+                  className={`usearch-item ${isActive ? 'active' : ''}`}
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={() => selectItem(item)}
                 >
-                  <span
-                    className={`usearch-item-icon ${isRecent ? "t-recent" : `t-${item.type}`}`}
-                  >
+                  <span className={`usearch-item-icon ${isRecent ? 't-recent' : `t-${item.type}`}`}>
                     <Icon size={17} />
                   </span>
                   <span className="usearch-item-copy">
@@ -672,11 +641,7 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
                   <span className={`usearch-badge t-${item.type}`}>
                     {item.badge || TYPE_LABEL[item.type]}
                   </span>
-                  <ArrowRight
-                    size={14}
-                    className="usearch-arrow"
-                    aria-hidden="true"
-                  />
+                  <ArrowRight size={14} className="usearch-arrow" aria-hidden="true" />
                 </button>
               );
             })
@@ -685,13 +650,13 @@ export default function UniversalSearch({ user, admin, onOpenSupport }) {
               <Search size={22} aria-hidden="true" />
               <strong>No matches for "{query.trim()}"</strong>
               <p>
-                Try searching a class name, lesson topic, 3D tool, or{" "}
-                {tab !== "all" ? (
-                  <button type="button" onClick={() => setTab("all")}>
+                Try searching a class name, lesson topic, 3D tool, or{' '}
+                {tab !== 'all' ? (
+                  <button type="button" onClick={() => setTab('all')}>
                     search all categories
                   </button>
                 ) : (
-                  "another keyword"
+                  'another keyword'
                 )}
                 .
               </p>

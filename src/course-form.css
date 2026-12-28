@@ -127,7 +127,7 @@
   cursor: pointer;
 }
 .compose-status input:before {
-  content: "";
+  content: '';
   display: block;
   width: 18px;
   height: 18px;
@@ -149,7 +149,7 @@
 .course-compose footer .btn {
   min-height: 46px;
 }
-.course-compose [role="alert"] {
+.course-compose [role='alert'] {
   color: #a23023;
 }
 @container (max-width:740px) {
@@ -206,7 +206,7 @@
     grid-row: 1;
   }
   .adminshell .course-list td:nth-child(3)::before {
-    content: "Lessons ";
+    content: 'Lessons ';
     font-weight: 400;
   }
   .adminshell .course-list td:last-child {

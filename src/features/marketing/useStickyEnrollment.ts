@@ -2,7 +2,10 @@
 
 import { useEffect, useState, type RefObject } from 'react';
 
-export function useStickyEnrollment(rootRef: RefObject<HTMLElement | null>, heroButtonSelector: string) {
+export function useStickyEnrollment(
+  rootRef: RefObject<HTMLElement | null>,
+  heroButtonSelector: string,
+) {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const update = () => {

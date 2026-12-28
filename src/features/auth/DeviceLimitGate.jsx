@@ -1,5 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { MonitorSmartphone, Monitor, Smartphone, Tablet, ShieldAlert, LogOut, RefreshCw, Trash2 } from 'lucide-react';
+import {
+  MonitorSmartphone,
+  Monitor,
+  Smartphone,
+  Tablet,
+  ShieldAlert,
+  LogOut,
+  RefreshCw,
+  Trash2,
+} from 'lucide-react';
 import { getDeviceId, listDevices, MAX_ACTIVE_DEVICES, unregisterDevice } from './devices';
 import { askConfirm } from '../../components/ConfirmDialog';
 
@@ -26,7 +35,12 @@ export function DeviceLimitGate({ devices = [], busyId = '', error = '', onRepla
   const busy = Boolean(busyId);
   return (
     <main className="device-gate-shell">
-      <section className="device-gate-card" role="dialog" aria-modal="true" aria-labelledby="device-gate-title">
+      <section
+        className="device-gate-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="device-gate-title"
+      >
         <div className="device-gate-icon" aria-hidden="true">
           <ShieldAlert size={22} />
         </div>
@@ -36,8 +50,8 @@ export function DeviceLimitGate({ devices = [], busyId = '', error = '', onRepla
             {devices.length || MAX_ACTIVE_DEVICES} of {MAX_ACTIVE_DEVICES} devices active
           </h1>
           <p>
-            Your account can be signed in on up to {MAX_ACTIVE_DEVICES} devices at a time. Choose a device to sign out
-            so you can continue here.
+            Your account can be signed in on up to {MAX_ACTIVE_DEVICES} devices at a time. Choose a
+            device to sign out so you can continue here.
           </p>
         </div>
 
@@ -49,7 +63,9 @@ export function DeviceLimitGate({ devices = [], busyId = '', error = '', onRepla
 
         <div className="device-list" role="list" aria-label="Active devices">
           {devices.length === 0 ? (
-            <div className="device-empty">No device details returned. Refresh or sign out to try again.</div>
+            <div className="device-empty">
+              No device details returned. Refresh or sign out to try again.
+            </div>
           ) : (
             devices.map((device) => {
               const isReplacing = busyId === device.device_id;
@@ -147,9 +163,13 @@ export function ActiveDevicesCard({ db, notify = () => {} }) {
       <div className="device-account-head">
         <div>
           <div className="account-heading">
-            <MonitorSmartphone size={20}/>
+            <MonitorSmartphone size={20} />
             <h2 id="active-devices-title">Active devices</h2>
-            {!loading&&!error&&!unconfigured&&<span>{devices.length} / {MAX_ACTIVE_DEVICES}</span>}
+            {!loading && !error && !unconfigured && (
+              <span>
+                {devices.length} / {MAX_ACTIVE_DEVICES}
+              </span>
+            )}
           </div>
           <p>Stay signed in on up to {MAX_ACTIVE_DEVICES} devices at once.</p>
         </div>
@@ -157,7 +177,7 @@ export function ActiveDevicesCard({ db, notify = () => {} }) {
           type="button"
           className="iconbtn"
           onClick={load}
-          disabled={loading||!!removingId}
+          disabled={loading || !!removingId}
           aria-label="Refresh active devices"
           title="Refresh devices"
         >
@@ -171,10 +191,8 @@ export function ActiveDevicesCard({ db, notify = () => {} }) {
         </div>
       )}
 
-      {error&&!devices.length ? null : unconfigured ? (
-        <div className="device-empty">
-          Device information is temporarily unavailable.
-        </div>
+      {error && !devices.length ? null : unconfigured ? (
+        <div className="device-empty">Device information is temporarily unavailable.</div>
       ) : loading && devices.length === 0 ? (
         <div className="device-empty">Loading active devices…</div>
       ) : devices.length === 0 ? (
@@ -199,7 +217,7 @@ export function ActiveDevicesCard({ db, notify = () => {} }) {
                   <button
                     type="button"
                     className="btn secondary device-row-btn device-remove-btn"
-                    disabled={loading||!!removingId}
+                    disabled={loading || !!removingId}
                     onClick={() => removeDevice(device)}
                   >
                     <Trash2 size={14} aria-hidden="true" />

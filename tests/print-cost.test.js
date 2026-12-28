@@ -10,7 +10,11 @@ import {
 
 function run(input = {}, settings = {}) {
   const defaults = defaultPrint();
-  return calculatePrintCost({ ...defaults, ...input, settings: { ...defaults.settings, ...settings } });
+  return calculatePrintCost({
+    ...defaults,
+    ...input,
+    settings: { ...defaults.settings, ...settings },
+  });
 }
 const close = (actual, expected) =>
   assert.ok(Math.abs(actual - expected) < 1e-10, `${actual} vs ${expected}`);
@@ -19,21 +23,30 @@ for (const [name, grams, time, full, display] of [
     'Calendar with Headphone Stand',
     261,
     655,
-    [182.31090534979424, 227.8886316872428, 312.88863168724276, 1367.3317901234568, 125.25176703420978],
+    [
+      182.31090534979424, 227.8886316872428, 312.88863168724276, 1367.3317901234568,
+      125.25176703420978,
+    ],
     ['₹182.31', '₹227.89', '₹312.89', '₹1,367.33', '₹125.25'],
   ],
   [
     'Rotating Clock',
     67,
     270,
-    [52.82777777777778, 66.03472222222223, 151.03472222222223, 396.20833333333337, 88.0462962962963],
+    [
+      52.82777777777778, 66.03472222222223, 151.03472222222223, 396.20833333333337,
+      88.0462962962963,
+    ],
     ['₹52.83', '₹66.03', '₹151.03', '₹396.21', '₹88.05'],
   ],
   [
     'Standing Calendar',
     301,
     515,
-    [196.0261316872428, 245.0326646090535, 330.03266460905354, 1470.195987654321, 171.28496943545488],
+    [
+      196.0261316872428, 245.0326646090535, 330.03266460905354, 1470.195987654321,
+      171.28496943545488,
+    ],
     ['₹196.03', '₹245.03', '₹330.03', '₹1,470.20', '₹171.28'],
   ],
 ]) {
@@ -116,7 +129,10 @@ for (const [key, bad] of Object.entries({
     for (const value of [...bad, '', Infinity, NaN, 'abc']) {
       const calc = run(
         {},
-        { electricityMode: ['powerWatts', 'tariff'].includes(key) ? 'advanced' : 'simple', [key]: value },
+        {
+          electricityMode: ['powerWatts', 'tariff'].includes(key) ? 'advanced' : 'simple',
+          [key]: value,
+        },
       );
       assert.ok(calc.errors[key]);
       assert.equal(calc.result, null);
@@ -145,12 +161,18 @@ test('filament validation and independent material totals', () => {
 });
 test('only selected electricity mode contributes', () => {
   close(run({}, { ratePerHour: 1.7, powerWatts: -1 }).result.electricityCost, (655 / 60) * 1.7);
-  const r = run({}, { electricityMode: 'advanced', ratePerHour: '', powerWatts: 150, tariff: 8 }).result;
+  const r = run(
+    {},
+    { electricityMode: 'advanced', ratePerHour: '', powerWatts: 150, tariff: 8 },
+  ).result;
   close(r.electricityRatePerHour, 1.2);
   close(r.electricityCost, 13.1);
 });
 test('zero failures, custom multiplier, printer price and packaging', () => {
-  const r = run({}, { failurePercent: 0, printerPrice: 35000, multiplier: 4, packaging: 40 }).result;
+  const r = run(
+    {},
+    { failurePercent: 0, printerPrice: 35000, multiplier: 4, packaging: 40 },
+  ).result;
   assert.equal(r.costAfterFailures, r.productCost);
   close(r.machineWearCost, run().result.machineWearCost / 2);
   close(r.landedCost, r.productCost + 40);

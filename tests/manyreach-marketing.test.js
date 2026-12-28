@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const read = p => readFileSync(path.join(root, p), 'utf8');
+const read = (p) => readFileSync(path.join(root, p), 'utf8');
 
 test('ManyReach API key is server-only and never exposed to browser', () => {
   const client = read('supabase/functions/_shared/manyreach.ts');

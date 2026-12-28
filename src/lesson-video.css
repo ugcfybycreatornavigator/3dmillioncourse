@@ -49,7 +49,9 @@
   max-width: 78%;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: top 0.6s ease, left 0.6s ease;
+  transition:
+    top 0.6s ease,
+    left 0.6s ease;
 }
 
 @media (max-width: 640px) {
@@ -113,7 +115,7 @@
 }
 
 .lesson-video .video-loader::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   background: linear-gradient(
@@ -235,13 +237,19 @@
   background: linear-gradient(135deg, #f8dd8b 0%, #ebc364 42%, #c58b2c 100%);
   color: #191812;
   border: 2px solid #ffffff55;
-  box-shadow: 0 16px 40px #00000066, 0 0 0 6px #19181259;
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+  box-shadow:
+    0 16px 40px #00000066,
+    0 0 0 6px #19181259;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease;
 }
 
 .lesson-video .video-center-play:hover {
   transform: translate(-50%, -50%) scale(1.07);
-  box-shadow: 0 20px 46px #00000075, 0 0 0 8px #f4d27e30;
+  box-shadow:
+    0 20px 46px #00000075,
+    0 0 0 8px #f4d27e30;
 }
 
 .lesson-video .video-center-play:active {
@@ -427,7 +435,7 @@
   gap: 4px;
 }
 
-.video-volume input[type="range"] {
+.video-volume input[type='range'] {
   width: 0;
   opacity: 0;
   padding: 0;
@@ -438,11 +446,13 @@
   border-radius: 999px;
   accent-color: #f4d27e;
   cursor: pointer;
-  transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+  transition:
+    width 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease;
 }
 
-.video-volume:hover input[type="range"],
-.video-volume:focus-within input[type="range"] {
+.video-volume:hover input[type='range'],
+.video-volume:focus-within input[type='range'] {
   width: 68px;
   opacity: 1;
   margin-right: 4px;
@@ -497,7 +507,9 @@
   font-size: 12.5px;
   font-weight: 600;
   color: #e9e4d9;
-  transition: background-color 120ms ease, color 120ms ease;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
 }
 
 .video-speed-menu button:hover {
@@ -546,7 +558,7 @@
     padding: 8px 12px;
   }
 
-  .video-volume input[type="range"] {
+  .video-volume input[type='range'] {
     display: none;
   }
 
@@ -570,7 +582,7 @@
   .video-controls,
   .video-center-play,
   .video-thumb,
-  .video-volume input[type="range"] {
+  .video-volume input[type='range'] {
     animation: none !important;
     transition: none !important;
   }

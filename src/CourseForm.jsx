@@ -1,52 +1,44 @@
-import React, { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, Eye, Globe, Lock } from "lucide-react";
-import "./course-form.css";
-import { askConfirm } from "./components/ConfirmDialog";
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, Eye, Globe, Lock } from 'lucide-react';
+import './course-form.css';
+import { askConfirm } from './components/ConfirmDialog';
 
-export default function CourseForm({
-  courseDirty,
-  course,
-  courses,
-  Cover,
-  onSave,
-  onCancel,
-}) {
+export default function CourseForm({ courseDirty, course, courses, Cover, onSave, onCancel }) {
   const [draft, setDraft] = useState(course);
   const [price, setPrice] = useState(String(course.price / 100));
   const [busy, setBusy] = useState(false);
-  const [broken, setBroken] = useState("");
-  const [error, setError] = useState("");
+  const [broken, setBroken] = useState('');
+  const [error, setError] = useState('');
   const dirty = draft !== course || price !== String(course.price / 100);
   useEffect(() => {
     if (!dirty) return;
     const warn = (e) => {
       e.preventDefault();
-      e.returnValue = "";
+      e.returnValue = '';
     };
     courseDirty.current = true;
-    window.addEventListener("beforeunload", warn);
+    window.addEventListener('beforeunload', warn);
     return () => {
       courseDirty.current = false;
-      window.removeEventListener("beforeunload", warn);
+      window.removeEventListener('beforeunload', warn);
     };
   }, [dirty, courseDirty]);
   async function cancel() {
     if (!dirty) return onCancel();
     const ok = await askConfirm({
-      title: "Discard unsaved changes?",
-      message: "Your unsaved course changes will be lost if you leave now.",
-      confirmLabel: "Discard",
-      tone: "warning",
+      title: 'Discard unsaved changes?',
+      message: 'Your unsaved course changes will be lost if you leave now.',
+      confirmLabel: 'Discard',
+      tone: 'warning',
     });
     if (ok) onCancel();
   }
-  const update = (key, value) =>
-    setDraft((prev) => ({ ...prev, [key]: value }));
+  const update = (key, value) => setDraft((prev) => ({ ...prev, [key]: value }));
   const bind = (key) => ({
     name: key,
-    value: draft[key] ?? "",
+    value: draft[key] ?? '',
     onChange: (e) => {
-      e.target.setCustomValidity("");
+      e.target.setCustomValidity('');
       update(key, e.target.value);
     },
   });
@@ -56,24 +48,22 @@ export default function CourseForm({
     const record = {
       ...draft,
       price: Math.round(Number(price) * 100),
-      cover: draft.cover?.trim() || "",
+      cover: draft.cover?.trim() || '',
     };
-    for (const key of ["title", "category", "instructor", "description"]) {
+    for (const key of ['title', 'category', 'instructor', 'description']) {
       record[key] = draft[key].trim();
       if (!record[key]) {
         const input = e.currentTarget.elements.namedItem(key);
-        input.setCustomValidity("Enter text for this field.");
+        input.setCustomValidity('Enter text for this field.');
         input.reportValidity();
         return;
       }
     }
     setBusy(true);
-    setError("");
+    setError('');
     try {
       if (!(await onSave(record)))
-        setError(
-          "Could not save this course. Your changes are still here. Try again.",
-        );
+        setError('Could not save this course. Your changes are still here. Try again.');
     } finally {
       setBusy(false);
     }
@@ -83,16 +73,11 @@ export default function CourseForm({
   const published = draft.published;
   return (
     <form className="course-compose" onSubmit={submit}>
-      <button
-        type="button"
-        className="textbutton"
-        disabled={busy}
-        onClick={cancel}
-      >
+      <button type="button" className="textbutton" disabled={busy} onClick={cancel}>
         <ArrowLeft size={16} /> Back to courses
       </button>
       <header>
-        <h1>{course.id ? "Edit course" : "Create course"}</h1>
+        <h1>{course.id ? 'Edit course' : 'Create course'}</h1>
         <p>Set up the course listing, then build your curriculum.</p>
       </header>
       <fieldset disabled={busy}>
@@ -101,37 +86,27 @@ export default function CourseForm({
             <h2>Course details</h2>
             <label className="field">
               Course title
-              <input
-                {...bind("title")}
-                required
-                placeholder="e.g. 3D printing fundamentals"
-              />
+              <input {...bind('title')} required placeholder="e.g. 3D printing fundamentals" />
             </label>
             <div className="compose-pair">
               <label className="field">
                 Category
-                <input
-                  {...bind("category")}
-                  required
-                  list="course-categories"
-                />
+                <input {...bind('category')} required list="course-categories" />
               </label>
               <datalist id="course-categories">
-                {[
-                  ...new Set(courses.map((c) => c.category).filter(Boolean)),
-                ].map((v) => (
+                {[...new Set(courses.map((c) => c.category).filter(Boolean))].map((v) => (
                   <option key={v} value={v} />
                 ))}
               </datalist>
               <label className="field">
                 Instructor
-                <input {...bind("instructor")} required />
+                <input {...bind('instructor')} required />
               </label>
             </div>
             <label className="field">
               Description
               <textarea
-                {...bind("description")}
+                {...bind('description')}
                 required
                 rows={4}
                 placeholder="What will students learn to do?"
@@ -140,7 +115,7 @@ export default function CourseForm({
             <label className="field">
               Cover image URL (optional)
               <input
-                {...bind("cover")}
+                {...bind('cover')}
                 type="url"
                 pattern="https?://.+"
                 title="Use an HTTP or HTTPS image URL"
@@ -149,8 +124,7 @@ export default function CourseForm({
             </label>
             {failed && (
               <small role="alert">
-                Image unavailable. Check the URL or clear it to use the default
-                cover.
+                Image unavailable. Check the URL or clear it to use the default cover.
               </small>
             )}
             <label className="field">
@@ -175,40 +149,40 @@ export default function CourseForm({
               </h2>
               <div
                 onErrorCapture={(e) => {
-                  if (e.target.tagName === "IMG") setBroken(cover);
+                  if (e.target.tagName === 'IMG') setBroken(cover);
                 }}
               >
                 <Cover
                   course={{
                     ...draft,
-                    category: draft.category || "Course",
-                    cover: !failed && /^https?:\/\//i.test(cover) ? cover : "",
+                    category: draft.category || 'Course',
+                    cover: !failed && /^https?:\/\//i.test(cover) ? cover : '',
                   }}
                 />
               </div>
               <div className="compose-copy">
-                <span className="kicker">{draft.category || "Category"}</span>
-                <h3>{draft.title.trim() || "Your course title"}</h3>
+                <span className="kicker">{draft.category || 'Category'}</span>
+                <h3>{draft.title.trim() || 'Your course title'}</h3>
                 <p>{draft.instructor}</p>
                 <strong>
                   {Number(price) > 0
-                    ? Number(price).toLocaleString("en-IN", {
-                        style: "currency",
-                        currency: "INR",
+                    ? Number(price).toLocaleString('en-IN', {
+                        style: 'currency',
+                        currency: 'INR',
                         minimumFractionDigits: Number(price) % 1 ? 2 : 0,
                       })
-                    : "Free"}
+                    : 'Free'}
                 </strong>
               </div>
             </section>
             <label className="card compose-status">
               {published ? <Globe size={18} /> : <Lock size={18} />}
               <span>
-                <b>{published ? "Published" : "Draft"}</b>
+                <b>{published ? 'Published' : 'Draft'}</b>
                 <small>
                   {published
-                    ? "Visible in the library after saving."
-                    : "Only admins can see this course."}
+                    ? 'Visible in the library after saving.'
+                    : 'Only admins can see this course.'}
                 </small>
               </span>
               <input
@@ -216,7 +190,7 @@ export default function CourseForm({
                 role="switch"
                 aria-label="Publish course"
                 checked={published}
-                onChange={(e) => update("published", e.target.checked)}
+                onChange={(e) => update('published', e.target.checked)}
               />
             </label>
           </aside>
@@ -228,12 +202,12 @@ export default function CourseForm({
           </button>
           <button className="btn" type="submit">
             {busy
-              ? "Saving…"
+              ? 'Saving…'
               : published
-                ? "Save and publish"
+                ? 'Save and publish'
                 : course.id
-                  ? "Save changes"
-                  : "Save draft"}{" "}
+                  ? 'Save changes'
+                  : 'Save draft'}{' '}
             <ArrowRight size={16} />
           </button>
         </footer>

@@ -1,5 +1,5 @@
-import { create } from "zustand";
-import type { TrayConfig } from "@/bento/features/tray/types/tray";
+import { create } from 'zustand';
+import type { TrayConfig } from '@/bento/features/tray/types/tray';
 
 const MAX_HISTORY = 50;
 

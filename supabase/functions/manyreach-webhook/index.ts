@@ -33,7 +33,7 @@ function extractEventType(payload: any): string {
   ).toLowerCase();
 }
 
-Deno.serve(async req => {
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method === 'GET') {
     return reply({ ok: true, service: 'manyreach-webhook' }, 200);

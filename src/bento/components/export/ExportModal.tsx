@@ -1,20 +1,20 @@
-"use client";
+'use client';
 
-import React, { useEffect, useState } from "react";
-import { CheckCircle2, Download, Loader2, TriangleAlert, X } from "lucide-react";
-import { useEditorStore } from "@/bento/stores/editor-store";
-import { useGeometryStore } from "@/bento/stores/geometry-store";
-import { useTrayStore } from "@/bento/stores/tray-store";
-import { generateBinarySTL } from "@/bento/geometry/exporters/stl-exporter";
-import { generateThreeMF } from "@/bento/geometry/exporters/threemf-exporter";
-import { validateMeshData } from "@/bento/geometry/validation/mesh-validator";
+import React, { useEffect, useState } from 'react';
+import { CheckCircle2, Download, Loader2, TriangleAlert, X } from 'lucide-react';
+import { useEditorStore } from '@/bento/stores/editor-store';
+import { useGeometryStore } from '@/bento/stores/geometry-store';
+import { useTrayStore } from '@/bento/stores/tray-store';
+import { generateBinarySTL } from '@/bento/geometry/exporters/stl-exporter';
+import { generateThreeMF } from '@/bento/geometry/exporters/threemf-exporter';
+import { validateMeshData } from '@/bento/geometry/validation/mesh-validator';
 
 function sanitizeFilename(raw: string): string {
   const cleaned = raw
     .trim()
-    .replace(/[^a-zA-Z0-9_-]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-  return cleaned || "bento3d-tray";
+    .replace(/[^a-zA-Z0-9_-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return cleaned || 'bento3d-tray';
 }
 
 function triggerDownload(bytes: Uint8Array, filename: string, mimeType: string) {
@@ -22,7 +22,7 @@ function triggerDownload(bytes: Uint8Array, filename: string, mimeType: string) 
   copy.set(bytes);
   const blob = new Blob([copy.buffer], { type: mimeType });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
+  const a = document.createElement('a');
   a.href = url;
   a.download = filename;
   document.body.appendChild(a);
@@ -36,22 +36,22 @@ export function ExportModal() {
   const setOpen = useEditorStore((s) => s.setExportOpen);
 
   const dimensions = useTrayStore((s) => s.config.dimensions);
-  const product = useTrayStore((s) => s.config.product ?? "Partition");
+  const product = useTrayStore((s) => s.config.product ?? 'Partition');
   const revision = useTrayStore((s) => s.revision);
   const meshData = useGeometryStore((s) => s.meshData);
   const meshRevision = useGeometryStore((s) => s.meshRevision);
   const isGenerating = useGeometryStore((s) => s.isGenerating);
 
   const [filename, setFilename] = useState(
-    `bento3d-${sanitizeFilename(product).toLowerCase()}-${dimensions.width}x${dimensions.depth}x${dimensions.height}`
+    `bento3d-${sanitizeFilename(product).toLowerCase()}-${dimensions.width}x${dimensions.depth}x${dimensions.height}`,
   );
-  const [exportingFormat, setExportingFormat] = useState<"stl" | "3mf" | null>(null);
+  const [exportingFormat, setExportingFormat] = useState<'stl' | '3mf' | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
       setFilename(
-        `bento3d-${sanitizeFilename(product).toLowerCase()}-${dimensions.width}x${dimensions.depth}x${dimensions.height}`
+        `bento3d-${sanitizeFilename(product).toLowerCase()}-${dimensions.width}x${dimensions.depth}x${dimensions.height}`,
       );
       setExportError(null);
     }
@@ -60,10 +60,10 @@ export function ExportModal() {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === 'Escape') setOpen(false);
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [open, setOpen]);
 
   if (!open) return null;
@@ -74,16 +74,12 @@ export function ExportModal() {
   const handleExportSTL = () => {
     if (!meshData || !isSynced) return;
     setExportError(null);
-    setExportingFormat("stl");
+    setExportingFormat('stl');
     try {
       const bytes = generateBinarySTL(meshData);
-      triggerDownload(
-        bytes,
-        `${sanitizeFilename(filename)}.stl`,
-        "application/sla"
-      );
+      triggerDownload(bytes, `${sanitizeFilename(filename)}.stl`, 'application/sla');
     } catch (err) {
-      setExportError(err instanceof Error ? err.message : "STL export failed.");
+      setExportError(err instanceof Error ? err.message : 'STL export failed.');
     } finally {
       setExportingFormat(null);
     }
@@ -92,16 +88,12 @@ export function ExportModal() {
   const handleExport3MF = async () => {
     if (!meshData || !isSynced) return;
     setExportError(null);
-    setExportingFormat("3mf");
+    setExportingFormat('3mf');
     try {
       const bytes = await generateThreeMF(meshData, sanitizeFilename(filename));
-      triggerDownload(
-        bytes,
-        `${sanitizeFilename(filename)}.3mf`,
-        "model/3mf"
-      );
+      triggerDownload(bytes, `${sanitizeFilename(filename)}.3mf`, 'model/3mf');
     } catch (err) {
-      setExportError(err instanceof Error ? err.message : "3MF export failed.");
+      setExportError(err instanceof Error ? err.message : '3MF export failed.');
     } finally {
       setExportingFormat(null);
     }
@@ -118,7 +110,12 @@ export function ExportModal() {
       <div className="cad-modal" onClick={(e) => e.stopPropagation()}>
         <div className="cad-modal-head">
           <h2 id="export-modal-title">Export 3D Model</h2>
-          <button type="button" onClick={() => setOpen(false)} aria-label="Close export modal" className="cad-modal-close">
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            aria-label="Close export modal"
+            className="cad-modal-close"
+          >
             <X aria-hidden="true" />
           </button>
         </div>
@@ -148,8 +145,7 @@ export function ExportModal() {
             {meshData && (
               <div className="cad-modal-row meta font-mono-num">
                 <span>
-                  {meshData.bounds.size[0].toFixed(1)} ×{" "}
-                  {meshData.bounds.size[1].toFixed(1)} ×{" "}
+                  {meshData.bounds.size[0].toFixed(1)} × {meshData.bounds.size[1].toFixed(1)} ×{' '}
                   {meshData.bounds.size[2].toFixed(1)} mm
                 </span>
                 <span>{meshData.triangleCount.toLocaleString()} triangles</span>
@@ -183,7 +179,7 @@ export function ExportModal() {
               disabled={!isSynced || !validation.valid || exportingFormat !== null}
               className="cad-btn-secondary"
             >
-              {exportingFormat === "stl" ? (
+              {exportingFormat === 'stl' ? (
                 <Loader2 className="cad-spin" aria-hidden="true" />
               ) : (
                 <Download aria-hidden="true" />
@@ -197,7 +193,7 @@ export function ExportModal() {
               disabled={!isSynced || !validation.valid || exportingFormat !== null}
               className="cad-btn-primary"
             >
-              {exportingFormat === "3mf" ? (
+              {exportingFormat === '3mf' ? (
                 <Loader2 className="cad-spin" aria-hidden="true" />
               ) : (
                 <Download aria-hidden="true" />
@@ -207,7 +203,8 @@ export function ExportModal() {
           </div>
 
           <p className="cad-modal-note">
-            Exports use millimeter units (Z-up) ready for Bambu Studio, OrcaSlicer, PrusaSlicer, and Cura.
+            Exports use millimeter units (Z-up) ready for Bambu Studio, OrcaSlicer, PrusaSlicer, and
+            Cura.
           </p>
         </div>
       </div>

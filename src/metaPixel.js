@@ -25,7 +25,7 @@ function ensureScript() {
       const script = document.createElement('script');
       script.async = true;
       script.src = 'https://connect.facebook.net/en_US/fbevents.js';
-      ready = new Promise(resolve => {
+      ready = new Promise((resolve) => {
         script.onload = script.onerror = resolve;
       });
       document.head.appendChild(script);
@@ -54,14 +54,20 @@ function trackSingle(id, event, params) {
 function trackOnce(id, event, storageKey, sentFlag, setSent, params) {
   const paymentId = new URLSearchParams(location.search).get('razorpay_payment_id');
   const key = /^pay_[a-zA-Z0-9]+$/.test(paymentId) ? storageKey + ':' + paymentId : storageKey;
-  try { if (sessionStorage.getItem(key)) return; } catch { /* Storage disabled */ }
+  try {
+    if (sessionStorage.getItem(key)) return;
+  } catch {
+    /* Storage disabled */
+  }
   if (sentFlag && key === storageKey) return;
   trackSingle(id, event, params);
   setSent(true);
   try {
     sessionStorage.setItem(key, '1');
     sessionStorage.setItem(storageKey, '1');
-  } catch { /* Storage disabled */ }
+  } catch {
+    /* Storage disabled */
+  }
 }
 
 export function trackPage(page) {
@@ -71,7 +77,9 @@ export function trackPage(page) {
       return;
     }
     if (page === 'workshop-thanks') {
-      trackOnce(workshopPixelId, 'Lead', workshopLeadKey, workshopLeadSent, v => { workshopLeadSent = v; });
+      trackOnce(workshopPixelId, 'Lead', workshopLeadKey, workshopLeadSent, (v) => {
+        workshopLeadSent = v;
+      });
       return;
     }
     trackSingle(pixelId, 'PageView');
@@ -81,13 +89,26 @@ export function trackPage(page) {
       try {
         sessionStorage.removeItem(purchaseKey);
         sessionStorage.removeItem(workshopLeadKey);
-      } catch { /* Storage disabled */ }
+      } catch {
+        /* Storage disabled */
+      }
       trackSingle(pixelId, 'InitiateCheckout');
     } else if (page === 'thanks') {
       // A return-page conversion is not proof of payment or course entitlement.
-      trackOnce(pixelId, 'Purchase', purchaseKey, purchaseSent, v => { purchaseSent = v; }, { value: 5000, currency: 'INR' });
+      trackOnce(
+        pixelId,
+        'Purchase',
+        purchaseKey,
+        purchaseSent,
+        (v) => {
+          purchaseSent = v;
+        },
+        { value: 5000, currency: 'INR' },
+      );
     }
-  } catch { /* Analytics must never block enrollment. */ }
+  } catch {
+    /* Analytics must never block enrollment. */
+  }
 }
 
 export function useMetaPage(page) {
@@ -101,7 +122,8 @@ export function useMetaPage(page) {
 export function openCheckout(url, replace = false) {
   trackPage('checkout');
   // Give queued events time to dispatch, even on a cold navigation.
-  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-  Promise.race([Promise.resolve(ready).then(() => wait(250)), wait(1500)])
-    .then(() => replace ? location.replace(url) : location.assign(url));
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  Promise.race([Promise.resolve(ready).then(() => wait(250)), wait(1500)]).then(() =>
+    replace ? location.replace(url) : location.assign(url),
+  );
 }

@@ -1,12 +1,9 @@
-import type { Manifold, ManifoldToplevel } from "manifold-3d";
-import type {
-  MeshTransferData,
-  TrayConfig,
-} from "@/bento/features/tray/types/tray";
-import { normalizeTrayConfig } from "@/bento/features/tray/utilities/constraints";
-import { computePartition } from "@/bento/geometry/compartments/partition";
-import { getManifold } from "@/bento/geometry/engine/manifold-loader";
-import { buildProductParts } from "@/bento/geometry/engine/product-parts";
+import type { Manifold, ManifoldToplevel } from 'manifold-3d';
+import type { MeshTransferData, TrayConfig } from '@/bento/features/tray/types/tray';
+import { normalizeTrayConfig } from '@/bento/features/tray/utilities/constraints';
+import { computePartition } from '@/bento/geometry/compartments/partition';
+import { getManifold } from '@/bento/geometry/engine/manifold-loader';
+import { buildProductParts } from '@/bento/geometry/engine/product-parts';
 
 /**
  * Generates a 2D rounded rectangle polygon centered at (cx, cy) in CCW order.
@@ -17,7 +14,7 @@ function createRoundedRectPolygon(
   radius: number,
   cx = 0,
   cy = 0,
-  segmentsPerCorner = 12
+  segmentsPerCorner = 12,
 ): [number, number][] {
   const hw = width / 2;
   const hd = depth / 2;
@@ -43,10 +40,7 @@ function createRoundedRectPolygon(
   for (const corner of corners) {
     for (let i = 0; i <= segmentsPerCorner; i++) {
       const angle = corner.startAngle + (i / segmentsPerCorner) * (Math.PI / 2);
-      pts.push([
-        corner.x + Math.cos(angle) * r,
-        corner.y + Math.sin(angle) * r,
-      ]);
+      pts.push([corner.x + Math.cos(angle) * r, corner.y + Math.sin(angle) * r]);
     }
   }
   return pts;
@@ -62,7 +56,7 @@ function createRoundedRectPolygon(
 function extractMeshData(
   manifold: Manifold,
   revision: number,
-  startTimeMs: number
+  startTimeMs: number,
 ): MeshTransferData {
   const mesh = manifold.getMesh();
   const vertProps = mesh.vertProperties;
@@ -137,7 +131,7 @@ function extractMeshData(
   const bbox = manifold.boundingBox();
   const volumeMm3 = manifold.volume();
   const status = manifold.status();
-  const isManifold = !manifold.isEmpty() && status === "NoError" && volumeMm3 > 0;
+  const isManifold = !manifold.isEmpty() && status === 'NoError' && volumeMm3 > 0;
 
   return {
     revision,
@@ -147,11 +141,7 @@ function extractMeshData(
     bounds: {
       min: [bbox.min[0], bbox.min[1], bbox.min[2]],
       max: [bbox.max[0], bbox.max[1], bbox.max[2]],
-      size: [
-        bbox.max[0] - bbox.min[0],
-        bbox.max[1] - bbox.min[1],
-        bbox.max[2] - bbox.min[2],
-      ],
+      size: [bbox.max[0] - bbox.min[0], bbox.max[1] - bbox.min[1], bbox.max[2] - bbox.min[2]],
     },
     volumeMm3,
     triangleCount,
@@ -176,7 +166,7 @@ function disposeAll(items: Array<{ delete: () => void } | null | undefined>): vo
  */
 export async function buildTrayMesh(
   rawConfig: TrayConfig,
-  revision = 1
+  revision = 1,
 ): Promise<MeshTransferData> {
   const startTime = performance.now();
   const wasm: ManifoldToplevel = await getManifold();
@@ -184,8 +174,7 @@ export async function buildTrayMesh(
 
   const config = normalizeTrayConfig(rawConfig);
   const { width, depth, height } = config.dimensions;
-  const { wallThickness, floorThickness, dividerThickness, dividerHeight } =
-    config.walls;
+  const { wallThickness, floorThickness, dividerThickness, dividerHeight } = config.walls;
   const { outerCornerRadius, internalCornerRadius } = config.corners;
   const { enabled: stackingEnabled, lipHeight, clearance } = config.stacking;
 
@@ -216,9 +205,7 @@ export async function buildTrayMesh(
       disposables.push(footCross);
 
       const footSolid = footCross.extrude(lipHeight + 0.1);
-      const mainBody = outerCross
-        .extrude(height - lipHeight)
-        .translate([0, 0, lipHeight]);
+      const mainBody = outerCross.extrude(height - lipHeight).translate([0, 0, lipHeight]);
       disposables.push(footSolid, mainBody);
 
       outerSolid = Manifold.union([footSolid, mainBody]);
@@ -232,7 +219,7 @@ export async function buildTrayMesh(
       config.layout,
       innerWidth,
       innerDepth,
-      dividerThickness
+      dividerThickness,
     );
 
     const cavities: Manifold[] = [];
@@ -257,12 +244,10 @@ export async function buildTrayMesh(
         internalCornerRadius,
         cx,
         cy,
-        8
+        8,
       );
       const compCross = new CrossSection([compPoly]);
-      const compSolid = compCross
-        .extrude(cavityExtrudeH)
-        .translate([0, 0, floorThickness]);
+      const compSolid = compCross.extrude(cavityExtrudeH).translate([0, 0, floorThickness]);
       disposables.push(compCross, compSolid);
       cavities.push(compSolid);
     }
@@ -271,17 +256,14 @@ export async function buildTrayMesh(
     if (hasRecessedDividers) {
       const upperZ = floorThickness + effectiveDividerH;
       const upperH = height + 1.0 - upperZ;
-      const innerBoundaryRadius = Math.max(
-        internalCornerRadius,
-        outerCornerRadius - wallThickness
-      );
+      const innerBoundaryRadius = Math.max(internalCornerRadius, outerCornerRadius - wallThickness);
       const upperPoly = createRoundedRectPolygon(
         innerWidth,
         innerDepth,
         innerBoundaryRadius,
         0,
         0,
-        12
+        12,
       );
       const upperCross = new CrossSection([upperPoly]);
       const upperSolid = upperCross.extrude(upperH).translate([0, 0, upperZ]);
@@ -292,8 +274,7 @@ export async function buildTrayMesh(
     // 3. Boolean subtraction: outerSolid - union(cavities)
     let finalSolid: Manifold;
     if (cavities.length > 0) {
-      const allCavities =
-        cavities.length === 1 ? cavities[0] : Manifold.union(cavities);
+      const allCavities = cavities.length === 1 ? cavities[0] : Manifold.union(cavities);
       if (cavities.length > 1) {
         disposables.push(allCavities);
       }
@@ -306,23 +287,29 @@ export async function buildTrayMesh(
       disposables.push(finalSolid);
     }
 
-    if (config.product === "Wall Tray") {
+    if (config.product === 'Wall Tray') {
       const radius = Math.min(2.25, innerHeight / 4);
       for (const x of [-innerWidth / 4, innerWidth / 4]) {
         const cylinder = Manifold.cylinder(wallThickness + 2, radius, radius, 32);
         const sideways = cylinder.rotate([-90, 0, 0]);
-        const hole = sideways.translate([x, depth / 2 - wallThickness - 1, floorThickness + innerHeight / 2]);
+        const hole = sideways.translate([
+          x,
+          depth / 2 - wallThickness - 1,
+          floorThickness + innerHeight / 2,
+        ]);
         finalSolid = finalSolid.subtract(hole);
         disposables.push(cylinder, sideways, hole, finalSolid);
       }
     }
 
-    if (config.product === "Carrying Tray") {
+    if (config.product === 'Carrying Tray') {
       // The first BSP divider spans the tray. Its position and orientation are
       // the same ones used to cut the compartment cavities.
       const spine = dividers[0];
-      const alongDepth = spine?.axis === "vertical";
-      const length = spine ? Math.min(82, alongDepth ? spine.depth : spine.width) : width - wallThickness / 2;
+      const alongDepth = spine?.axis === 'vertical';
+      const length = spine
+        ? Math.min(82, alongDepth ? spine.depth : spine.width)
+        : width - wallThickness / 2;
       const gripWidth = Math.max(6, spine ? dividerThickness : 0);
       const attachmentZ = spine ? floorThickness + effectiveDividerH : height;
       const localGrip = Manifold.cube([length, gripWidth, 28], true);
@@ -337,7 +324,7 @@ export async function buildTrayMesh(
       disposables.push(localGrip, opening, raisedOpening, cutGrip, orientedGrip, grip, finalSolid);
     }
 
-    if (config.product === "Gridfinity") {
+    if (config.product === 'Gridfinity') {
       const feet: Manifold[] = [];
       const body = finalSolid.translate([0, 0, 4.75]);
       disposables.push(body);
@@ -362,7 +349,7 @@ export async function buildTrayMesh(
 
     finalSolid = buildProductParts(config, finalSolid, wasm, disposables);
     if (finalSolid.isEmpty()) {
-      throw new Error("Generated tray geometry is empty. Check wall/corner dimensions.");
+      throw new Error('Generated tray geometry is empty. Check wall/corner dimensions.');
     }
 
     return extractMeshData(finalSolid, revision, startTime);

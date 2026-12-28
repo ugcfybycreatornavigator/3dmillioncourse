@@ -1,5 +1,5 @@
-import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
 import type {
   LayoutNode,
   SplitAxis,
@@ -8,19 +8,19 @@ import type {
   TrayDimensions,
   TrayStackingSettings,
   TrayWallSettings,
-} from "@/bento/features/tray/types/tray";
-import { normalizeTrayConfig } from "@/bento/features/tray/utilities/constraints";
+} from '@/bento/features/tray/types/tray';
+import { normalizeTrayConfig } from '@/bento/features/tray/utilities/constraints';
 import {
   CURRENT_CONFIG_VERSION,
   createDefaultTrayConfig,
-} from "@/bento/features/tray/utilities/defaults";
+} from '@/bento/features/tray/utilities/defaults';
 import {
   createGridLayout,
   removeCompartment,
   splitCompartment,
   updateSplitRatio,
-} from "@/bento/geometry/compartments/partition";
-import { useHistoryStore } from "@/bento/stores/history-store";
+} from '@/bento/geometry/compartments/partition';
+import { useHistoryStore } from '@/bento/stores/history-store';
 
 interface TrayStoreState {
   config: TrayConfig;
@@ -123,7 +123,7 @@ export const useTrayStore = create<TrayStoreState>()(
 
       removeCell: (cellId) => {
         const current = get().config;
-        if (current.layout.type === "leaf") return current.layout.id;
+        if (current.layout.type === 'leaf') return current.layout.id;
         const { nextLayout, fallbackSelectedId } = removeCompartment(current.layout, cellId);
         pushSnapshot(current);
         set((s) => ({
@@ -176,7 +176,7 @@ export const useTrayStore = create<TrayStoreState>()(
       },
     }),
     {
-      name: "bento3d-tray-config-v1",
+      name: 'bento3d-tray-config-v1',
       version: CURRENT_CONFIG_VERSION,
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ config: state.config }),
@@ -184,8 +184,8 @@ export const useTrayStore = create<TrayStoreState>()(
         if (
           version !== CURRENT_CONFIG_VERSION ||
           !persistedState ||
-          typeof persistedState !== "object" ||
-          !("config" in persistedState)
+          typeof persistedState !== 'object' ||
+          !('config' in persistedState)
         ) {
           return { config: createDefaultTrayConfig() };
         }
@@ -196,6 +196,6 @@ export const useTrayStore = create<TrayStoreState>()(
           return { config: createDefaultTrayConfig() };
         }
       },
-    }
-  )
+    },
+  ),
 );
